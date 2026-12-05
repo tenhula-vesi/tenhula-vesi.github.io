@@ -1,0 +1,20 @@
+ kirjattu yhteensä; KVS-avain "o" + (n % KEEP)
+let pwr = null; let pwrRaw = null; let pwrCnt = 0; let pwrSince = 0;
+let gv2 = null; let gv2Raw = null; let gv2Cnt = 0; let gv2Since = 0;
+let queue = [];           // hälytykset: {title, prio, tags, body}
+let statusDue = true;
+let busy = false; let nextTry = 0; let fails = 0; let failSince = 0; let lastOk = 0; let lastStatus = 0;
+let wdBoot = false; let rebooting = false; let gwBusy = false; let gwNext = 0;
+let pwrAt = 0;            // uptime, jolloin sähkön tila viimeksi muuttui
+let kokBusy = false; let kokNext = KOK_EVERY; let kokFails = 0; let kokDown = false;
+
+function sys() { return Shelly.getComponentStatus("sys"); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+// Aikavyöhykkeen ero sekunteina (sys.time vs unixtime, pyöristys 15 min)
+function tzOffset(s) {
+  if (!s.unixtime || !s.time) return null;
+  let p = s.time.split(":");
+  let d = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60 - (s.unixtime % 86400);
+  d = Math.round(d / 900) * 900;
+  i

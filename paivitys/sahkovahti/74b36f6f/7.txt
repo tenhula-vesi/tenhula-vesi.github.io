@@ -1,0 +1,29 @@
+(on, u) {
+  let first = (pwr === null);
+  pwr = on;
+  pwrAt = u;
+  statusDue = true;
+  let last = outs.length ? outs[outs.length - 1] : null;
+  let open = last !== null && !last.e && last.eu === null;
+  if (!on) {
+    if (first && open) return;   // käynnistyi uudelleen kesken katkon
+    addOutage(u);
+    notify("Sähköt poikki", "urgent", "rotating_light",
+      "Sähköt katkesivat pumppuhuoneessa" + klo(toUnix(u)) + ".");
+    return;
+  }
+  if (!open) return;
+  last.eu = u; last.e = toUnix(u);
+  save(last);
+  let b = "Sähkö palasi" + klo(last.e) + ".";
+  if (last.su !== null) b += " Katko kesti " + dur(u - last.su) + ".";
+  else if (last.s && last.e) b += " Katko kesti " + dur(last.e - last.s) + ".";
+  if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
+  notify("Sähkö palasi", "default", "white_check_mark", b);
+}
+
+function setGv2(on, u) {
+  let first = (gv2 === null);
+  gv2 = on;
+  if (first) return;
+  if (on) notify("Pumpun moottorinsuoja päällä", "default", "white

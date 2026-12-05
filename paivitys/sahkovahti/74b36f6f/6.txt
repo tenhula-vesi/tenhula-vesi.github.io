@@ -1,0 +1,28 @@
+e && s.unixtime && pwr !== null) { st = true; topic = STATUS; m = { title: "", body: statusBody() }; }
+  if (m === null) return;
+  if (topic === "") {
+    print("ntfy-topic puuttuu KVS:stä, viesti hylätään");
+    if (st) statusDue = false; else unqueue(m);
+    return;
+  }
+  busy = true;
+  Shelly.call("HTTP.Request", m.title ? { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(topic, m), timeout: 10 }
+    : { method: "POST", url: "https://ntfy.sh/" + topic, body: m.body, timeout: 10 },
+    function (r, err) {
+      busy = false;
+      let now = sys().uptime;
+      if (err === 0 && r && r.code === 200) {
+        fails = 0; lastOk = now; nextTry = now + 1;
+        if (st) { statusDue = false; lastStatus = now; } else unqueue(m);
+      } else {
+        fails++;
+        if (fails === 1) failSince = now;
+        let w = 15;
+        for (let k = 1; k < fails && w < 300; k++) w = w * 2;
+        nextTry = now + (w > 300 ? 300 : w);
+      }
+    });
+}
+
+// ---------- tilanmuutokset ----------
+function setPower

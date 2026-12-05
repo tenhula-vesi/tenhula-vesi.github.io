@@ -1,0 +1,22 @@
+== gv2Raw) gv2Cnt++;
+    else { gv2Raw = on; gv2Cnt = 1; gv2Since = s.uptime; }
+    if (gv2Cnt >= GV2_N && on !== gv2) setGv2(on, gv2Since);
+  }
+
+  // vahtikoiran jälkeen kerrotaan nykytila (jonossa olleet hälytykset hävisivät)
+  if (wdBoot && pwr !== null && (gv2 !== null || s.uptime > 60)) {
+    wdBoot = false;
+    notify("Sähkövahti käynnistyi uudelleen", "default", "arrows_counterclockwise",
+      "Sähkövahti käynnistettiin uudelleen, koska WiFi-yhteys reitittimeen oli poikki. Tila nyt: sähkö " +
+      (pwr ? "päällä" : "POIKKI") + ", GV2 " + (gv2 === null ? "ei tietoa" : (gv2 ? "päällä" : "POIS")) + ".");
+  }
+
+  resolve();
+  if (s.unixtime && s.uptime - lastStatus >= STATUS_EVERY) statusDue = true;
+  pump(s);
+  checkKokooja(s);
+
+  // vahtikoira: lähetykset epäonnistuneet yhtäjaksoisesti WD_S sekuntia ensimmäisestä epäonnistumisesta
+  if (fails > 0 && s.uptime - failSince > WD_S && !gwBusy && s.uptime >= gwNext) {
+    gwBusy = true; gwNext = s.uptime + 600;
+    Shelly.call("HTTP.GE

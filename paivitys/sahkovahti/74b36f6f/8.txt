@@ -1,0 +1,28 @@
+_check_mark",
+    "Pumpun moottorinsuoja on taas päällä" + klo(toUnix(u)) + ". Pumppu voi käydä.");
+  else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
+    "Pumpun moottorinsuoja on pois päältä" + klo(toUnix(u)) +
+    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+
+// ---------- pääsilmukka (1 s) ----------
+function tick() {
+  if (rebooting) return;
+  let s = sys();
+
+  let v = Shelly.getComponentStatus("voltmeter", 100).voltage;
+  if (typeof v === "number") {
+    let raw = pwrRaw;                     // hystereesi: kynnysten välissä tila säilyy
+    if (v < V_DOWN) raw = false;
+    else if (v > V_UP) raw = true;
+    if (raw !== null) {
+      if (raw === pwrRaw) pwrCnt++;
+      else { pwrRaw = raw; pwrCnt = 1; pwrSince = s.uptime; }
+      if (pwrCnt >= PWR_N && raw !== pwr) setPower(raw, pwrSince);
+    }
+  }
+
+  let g = Shelly.getComponentStatus("input", GV2_IN).state;
+  if (g === true || g === false) {
+    let on = (g === GV2_ON);
+    if (on =

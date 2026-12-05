@@ -1,0 +1,26 @@
+d(h); st.ts = nowTs(); st.hn = st.hn + 1;
+  readingIn();
+  if (ensureToday() && h > cur[3]) cur[3] = Math.round(h);
+  fanEval(radiatorOn());
+  res.code = 200; res.body = "ok"; res.send();
+});
+
+// Puhaltimen raja-arvot: ilman parametreja näyttää nykyiset, esim. ?h_on=80&t_on=26 muuttaa
+HTTPServer.registerEndpoint("puhallin", function (req, res) {
+  res.code = 200;
+  if (req.query) {
+    let n = { h_on: FAN.h_on, h_off: FAN.h_off, t_on: FAN.t_on, t_off: FAN.t_off, t_min: FAN.t_min };
+    let parts = req.query.split("&");
+    for (let k = 0; k < parts.length; k++) {
+      let kv = parts[k].split("=");
+      if (typeof n[kv[0]] === "number") n[kv[0]] = parseFloat(kv[1]);
+    }
+    let ok = n.h_on <= 100 && n.h_off >= 0 && n.h_off < n.h_on && n.t_on <= 50 && n.t_off >= -20 && n.t_off < n.t_on &&
+      n.t_min >= -20 && n.t_min <= 30;
+    if (ok) {
+      FAN = n;
+      Shelly.call("KVS.Set", { key: "fan", value: JSON.stringify(FAN) });
+      fanEval(radiatorOn());
+    } else res.code = 400;
+  }
+  res.body = (res

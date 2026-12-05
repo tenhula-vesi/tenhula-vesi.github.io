@@ -1,8 +1,8 @@
 {
   "name": "Tenhulan vesivahti",
   "short_name": "Vesivahti",
-  "id": "pumppuhuone.html",
-  "start_url": "pumppuhuone.html",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eef2f7",
