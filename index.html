@@ -668,6 +668,12 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     all.outs=outs;
     return all;
   }
+  // Selaimen virheet (englanniksi, esim. "Failed to fetch") suomeksi
+  function fiErr(e){
+    var m=String(e&&e.message||e||''),h=m.match(/^HTTP (\d+)/);
+    if(h)return 'ntfy.sh vastasi virhekoodilla '+h[1]+(h[1]==='429'?' (liikaa hakuja, odota hetki)':'');
+    return 'Yhteys ntfy.sh-palveluun ei onnistunut';
+  }
   function getTopic(t){
     return fetch('https://ntfy.sh/'+encodeURIComponent(t)+'/json?poll=1&since=12h',{cache:'no-store'})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});
@@ -680,7 +686,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     if(!topic){$('setup').classList.add('show');fill_setup();$('upd').textContent='Topic puuttuu';
       $('status').className='hero warn';$('status').innerHTML='<div class="big">!</div><div><div class="ht">Asetukset puuttuvat</div><div class="hs">Anna ntfy-tilatopic alla ja tallenna.</div></div>';return}
     $('upd').textContent='Haetaan…';
-    var pa=atopic?getTopic(atopic).then(parseAlerts,function(e){return {err:e.message}}):Promise.resolve(null);
+    var pa=atopic?getTopic(atopic).then(parseAlerts,function(e){return {err:fiErr(e)}}):Promise.resolve(null);
     Promise.all([getTopic(topic),pa])
       .then(function(r){
         var all=parseNtfy(r[0]);
@@ -692,7 +698,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       .catch(function(e){
         $('upd').textContent='Virhe';
         $('status').className='hero warn';
-        $('status').innerHTML='<div class="big">!</div><div><div class="ht">Tietojen haku epäonnistui</div><div class="hs">'+esc(e.message)+'. Onko puhelimessa nettiyhteys?'+(lastData?' Alla viimeksi haetut tiedot.':'')+'</div></div>';
+        $('status').innerHTML='<div class="big">!</div><div><div class="ht">Tietojen haku epäonnistui</div><div class="hs">'+esc(fiErr(e))+'. Tarkista puhelimen nettiyhteys. Jos käytät mainosten estoa (esim. AdGuard), salli ntfy.sh tälle sovellukselle. Yritetään uudelleen '+(cfg.refresh_min>1?cfg.refresh_min+' minuutin':'minuutin')+' kuluttua.'+(lastData?' Alla viimeksi haetut tiedot.':'')+'</div></div>';
       });
   }
 
