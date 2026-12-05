@@ -1,6 +1,6 @@
 {
-  "name": "Pumppuhuone",
-  "short_name": "Pumppuhuone",
+  "name": "Tenhulan vesivahti",
+  "short_name": "Vesivahti",
   "id": "pumppuhuone.html",
   "start_url": "pumppuhuone.html",
   "scope": "./",
