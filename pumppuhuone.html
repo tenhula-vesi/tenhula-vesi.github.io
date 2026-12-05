@@ -207,21 +207,13 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     document.body.classList.toggle('compact',!!cfg.compact);
   }
 
-  // --- PWA: manifest ja kuvake ajon aikana ---
-  try{
-    var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');
-    g.fillStyle='#ffffff';g.fillRect(0,0,512,512);
-    g.fillStyle='#2b7fff';g.beginPath();g.moveTo(256,90);
-    g.bezierCurveTo(256,90,140,230,140,310);g.arc(256,310,116,Math.PI,0,true);
-    g.bezierCurveTo(372,230,256,90,256,90);g.fill();
-    var icon=c.toDataURL('image/png');
-    var l=document.createElement('link');l.rel='icon';l.href=icon;document.head.appendChild(l);
-    var a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);
-    var man={name:'Pumppuhuone',short_name:'Pumppuhuone',display:'standalone',background_color:'#f4f6f8',theme_color:'#f4f6f8',start_url:VIEW?location.href:location.href.split('#')[0],icons:[{src:icon,sizes:'512x512',type:'image/png'}]};
-    var m=document.createElement('link');m.rel='manifest';
-    m.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
-    document.head.appendChild(m);
-  }catch(e){}
+  // --- PWA: julkaisun manifest.webmanifest + kuvakkeet + sw.js (vain https: paikallisesti ei asennettavuutta).
+  // Asennettuna (Chrome: Asenna sovellus) hälytyksen linkki avaa tämän sovelluksen.
+  if(location.protocol==='https:'){
+    [['manifest','manifest.webmanifest'],['icon','kuvake-192.png'],['apple-touch-icon','kuvake-192.png']].forEach(function(x){
+      var l=document.createElement('link');l.rel=x[0];l.href=x[1];document.head.appendChild(l)});
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
 
   function fmtAge(s){
     if(s<60)return 'juuri nyt';
