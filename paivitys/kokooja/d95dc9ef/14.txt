@@ -1,0 +1,26 @@
+   if (x && x[0] !== cur[0]) hist.push(x);
+      }
+    }
+    hist.push(cur);
+    o.hist = hist;
+    Shelly.call("HTTP.POST", { url: "https://ntfy.sh/" + TOPIC, body: JSON.stringify(o) });
+  });
+}
+
+// true, jos yhteenveto lähti keräämään (kello tiedossa)
+function collect() {
+  if (!ensureToday()) return false;   // ilman kelloa yhteenvedolla ei ole aikaleimaa
+  let o = { v: 1, ts: nowTs(), ht: { t: st.t, h: st.h, ts: st.ts }, bw: bwLast,
+    fanc: { h: fanHum && humOk, c: fanHum && !humOk, t: fanTemp, lim: [FAN.h_on, FAN.h_off, FAN.t_on, FAN.t_off, FAN.t_min] } };
+  let r = Shelly.getComponentStatus("switch", 0);
+  let kr = r.aenergy.total / 1000;
+  o.radiator = { on: r.output, w: r.apower, kwh: r2(kr) };
+  cur[4] = r2(kr);
+  let total = kr;
+  getJson(FAN_IP, "/rpc/Switch.GetStatus?id=0", function (f) {
+    if (f) {
+      let kf = f.aenergy.total / 1000;
+      o.fan = { on: f.output, w: f.apower, kwh: r2(kf) };
+      cur[5] = r2(kf); total += kf;
+    }
+    getJson(FILTER_IP, "/rpc

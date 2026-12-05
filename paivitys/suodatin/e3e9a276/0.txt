@@ -1,0 +1,15 @@
+// SUODATIN-PLUGIN SKRIPTI: tunnistaa huuhtelun (tehopiikki) ja kertoo sen kokoajalle
+let COLLECTOR_IP = "192.168.137.47";   // patterin Plug (kokooja)
+let LIMIT = 50;                        // W
+let running = false;
+
+Shelly.addStatusHandler(function (e) {
+  if (e.component !== "switch:0") return;
+  if (typeof e.delta.apower === "undefined") return;
+  let p = e.delta.apower;
+  if (p > LIMIT && !running) {
+    running = true;
+    Shelly.call("HTTP.GET", { url: "http://" + COLLECTOR_IP + "/script/1/huuhtelu", timeout: 5 });
+  }
+  if (p < LIMIT / 2) running = false;
+});
