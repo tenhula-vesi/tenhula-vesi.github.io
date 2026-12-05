@@ -140,8 +140,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <div class="row"><label>Suodattimen huuhteluväli (vrk)</label><input id="bw_days" type="number" min="1" step="0.5"></div>
 
   <h2>Katsojaversio</h2>
-  <div class="label">Luo erillinen tiedosto muille seuraajille: ei asetuksia, mukana nykyiset valintasi ja ntfy-topicit. Lataa se samaan paikkaan kuin tämä sivu (esim. katsoja.html).</div>
-  <div style="margin-top:8px"><button id="mkview" class="alt">Lataa katsojaversio</button></div>
+  <div class="label">Linkki seuraajille: sama näkymä ilman asetuksia, mukana nykyiset valintasi ja ntfy-topicit. Topicit ovat linkin #-osassa, jota selain ei lähetä palvelimelle. Lähetä linkki vain seuraajille; seuraaja avaa sen ja lisää aloitusnäyttöön.</div>
+  <div style="margin-top:8px"><button id="mkview" class="alt">Kopioi katsojalinkki</button></div>
+  <textarea id="vlink" readonly rows="3" style="display:none;width:100%;margin-top:8px;font-size:12px"></textarea>
 
   <div style="margin-top:14px">
     <button id="save">Tallenna</button><button id="demo" class="alt">Esimerkkidata</button><button id="reset" class="alt">Oletukset</button>
@@ -153,11 +154,21 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <button id="cfg" class="alt">Asetukset</button>
 </footer>
 
-<script id="vcfg">window.VIEWER=null;</script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var VIEW=window.VIEWER||null;
+  // Katsojatila: linkin #katso=<base64url(JSON {topic,atopic,cfg})>. Muistetaan localStoragessa ('view'),
+  // jotta pikakuvake ilman #-osaa pysyy katsojana. #hallinta poistaa katsojatilan tältä laitteelta.
+  function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+  var VIEW=null;
+  try{
+    var hm0=location.hash.match(/^#katso=([A-Za-z0-9_-]+)/);
+    if(hm0){VIEW=b64d(hm0[1]);if(!VIEW||!VIEW.topic)VIEW=null;else localStorage.setItem('view',hm0[1])}
+    else if(location.hash==='#hallinta'){localStorage.removeItem('view')}
+    else if(localStorage.getItem('view')){VIEW=b64d(localStorage.getItem('view'))}
+  }catch(e){VIEW=null}
+  window.addEventListener('hashchange',function(){if(/^#(katso=|hallinta$)/.test(location.hash))location.reload()});
   if(VIEW)document.body.classList.add('viewer');
   function store(k,v){
     if(VIEW){if(v!==undefined)return null;if(k==='topic')return VIEW.topic;if(k==='atopic')return VIEW.atopic||'';if(k==='cfg')return JSON.stringify(VIEW.cfg);return null}
@@ -206,7 +217,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var icon=c.toDataURL('image/png');
     var l=document.createElement('link');l.rel='icon';l.href=icon;document.head.appendChild(l);
     var a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);
-    var man={name:'Pumppuhuone',short_name:'Pumppuhuone',display:'standalone',background_color:'#f4f6f8',theme_color:'#f4f6f8',start_url:location.href.split('#')[0],icons:[{src:icon,sizes:'512x512',type:'image/png'}]};
+    var man={name:'Pumppuhuone',short_name:'Pumppuhuone',display:'standalone',background_color:'#f4f6f8',theme_color:'#f4f6f8',start_url:VIEW?location.href:location.href.split('#')[0],icons:[{src:icon,sizes:'512x512',type:'image/png'}]};
     var m=document.createElement('link');m.rel='manifest';
     m.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
     document.head.appendChild(m);
@@ -747,18 +758,11 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     read_setup();save_cfg();
     var topic=($('topic').value||'').trim()||store('topic'),atopic=($('atopic').value||'').trim()||store('atopic')||'';
     if(!topic){$('msg').textContent='Anna ensin ntfy-tilatopic ja tallenna.';return}
-    fetch(location.href.split('#')[0].split('?')[0],{cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
-      .then(function(src){
-        var data=JSON.stringify({topic:topic,atopic:atopic,cfg:cfg}).replace(/</g,'\\u003c');
-        var out=src.replace('window.VIEWER=null;','window.VIEWER='+data+';');
-        if(out===src)throw new Error('sivupohjaa ei löytynyt');
-        var a=document.createElement('a');
-        a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));a.download='katsoja.html';
-        document.body.appendChild(a);a.click();a.remove();
-        $('msg').textContent='katsoja.html ladattu. Lataa se samaan paikkaan kuin tämä sivu.';
-      })
-      .catch(function(e){$('msg').textContent='Katsojatiedoston luonti vaatii, että sivu on avattu verkko-osoitteesta (https://). '+e.message});
+    var link=location.href.split('#')[0].split('?')[0]+'#katso='+b64e({topic:topic,atopic:atopic,cfg:cfg});
+    var t=$('vlink');t.value=link;t.style.display='block';t.select();
+    var ok=function(){$('msg').textContent='Katsojalinkki kopioitu. Lähetä se seuraajalle (esim. WhatsApp tai tekstiviesti).'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(ok,function(){$('msg').textContent='Kopioi linkki kentästä.'});
+    else{try{document.execCommand('copy');ok()}catch(e){$('msg').textContent='Kopioi linkki kentästä.'}}
   };
   $('refresh').onclick=load;
   $('cfg').onclick=function(){fill_setup();$('setup').classList.toggle('show')};
