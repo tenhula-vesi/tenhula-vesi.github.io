@@ -133,7 +133,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <div class="row"><label>Päivitysväli (min)</label><input id="refresh_min" type="number" min="1" max="60"></div>
   <div class="row"><label>Vanhan tiedon varoitus (min)</label><input id="stale_warn" type="number" min="1"></div>
   <div class="row"><label>Vanhan tiedon hälytys (min)</label><input id="stale_bad" type="number" min="1"></div>
-  <div class="row"><label>Lämpötilatieto puuttuu, kun lämpömittari hiljaa yli (min)</label><input id="ht_stale" type="number" min="5"></div>
+  <div class="row"><label>Lämpö- ja kosteustieto puuttuu, kun mittari hiljaa yli (min)</label><input id="ht_stale" type="number" min="5"></div>
   <div class="row"><label>Pakkasvaroitus alle (°C)</label><input id="frost" type="number" step="0.5"></div>
   <div class="row"><label>Kostea yli (%)</label><input id="humid" type="number"></div>
   <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="number"></div>
@@ -387,7 +387,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   // vanhat ASCII-otsikot (ennen JSON-julkaisua) -> nykyiset
   var ATITLE={'Sahkot poikki':'Sähköt poikki','Sahko palasi':'Sähkö palasi','GV2 paalla':'Pumpun moottorinsuoja päällä','GV2 pois paalta':'Pumpun moottorinsuoja pois päältä',
     'Sahkovahti kaynnistyi uudelleen':'Sähkövahti käynnistyi uudelleen','Kokooja ei vastaa':'Ohjaus ei vastaa','Kokooja vastaa taas':'Ohjaus vastaa taas',
-    'Lampotilatieto puuttuu':'Lämpötilatieto puuttuu','Lampotilatieto palasi':'Lämpötilatieto palasi','Suodatin ei ole huuhdellut':'Suodatin ei ole huuhdellut',
+    'Lampotilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lampotilatieto palasi':'Lämpö- ja kosteustieto palasi','Lämpötilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lämpötilatieto palasi':'Lämpö- ja kosteustieto palasi','Suodatin ei ole huuhdellut':'Suodatin ei ole huuhdellut',
     'Patteri ei lammita':'Patteri ei lämmitä'};
   function parseAlerts(text){
     var out=[];
@@ -419,7 +419,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 
     // lämpötila ja kosteus
     var ht=d.ht||{},htAge=ht.ts?now-ht.ts:null,htStale=htAge===null||htAge>cfg.ht_stale*60;
-    if(fresh&&htStale)add('bad',htAge===null?'Ei lämpötilatietoa lämpömittarilta.':'Lämpötilatieto puuttuu: lämpömittarin viimeisin lukema '+fmtAge(htAge)+'.');
+    if(fresh&&htStale)add('bad',htAge===null?'Ei lämpö- ja kosteustietoa mittarilta.':'Lämpö- ja kosteustieto puuttuu: mittarin viimeisin lukema '+fmtAge(htAge)+'.');
     var tc='';
     if(typeof ht.t==='number'){
       if(ht.t<cfg.frost){tc='bad';add('bad','Pakkasvaara: pumppuhuoneessa '+num(ht.t,1)+' °C.')}
@@ -543,7 +543,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     function alvl(s,w,b){return s===null?'bad':(s>b?'bad':(s>w?'warn':'ok'))}
     var sys='';
     sys+=srow('Ohjaus',noData?'bad':alvl(age,cfg.stale_warn*60,cfg.stale_bad*60),noData?'ei viestejä':fmtAge(age));
-    sys+=srow('Lämpömittari',htAge===null?'bad':(htStale?'bad':'ok'),htAge===null?'ei lukemia':fmtAge(htAge));
+    sys+=srow('Lämpö- ja kosteusmittari',htAge===null?'bad':(htStale?'bad':'ok'),htAge===null?'ei lukemia':fmtAge(htAge));
     sys+=srow('Sähkövahti',outs?(oage>2*3600?'warn':'ok'):'warn',outs?fmtAge(oage):'ei viestejä');
     if(!noData){
       sys+=srow('Puhallin',d.fan?'ok':'warn',d.fan?'toimii':'ei vastaa');

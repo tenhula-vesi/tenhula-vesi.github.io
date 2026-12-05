@@ -1,0 +1,29 @@
+rin teho nyt " + Shelly.getComponentStatus("switch", 0).apower + " W. Tarkista patteri.");
+  }
+}
+
+HTTPServer.registerEndpoint("lampo", function (req, res) {
+  let t = parseFloat(req.query.split("=")[1]);
+  st.t = r1(t); st.ts = nowTs(); st.n = st.n + 1;
+  readingIn();
+  if (ensureToday()) {
+    if (t < cur[1]) cur[1] = r1(t);
+    if (t > cur[2]) cur[2] = r1(t);
+  }
+  let was = radiatorOn();
+  let rad = was;
+  if (t < 5) rad = true;
+  if (t > 8) rad = false;
+  if (rad !== was) { Shelly.call("Switch.Set", { id: 0, on: rad }); changed(); }
+  fanEval(rad);
+  checkRadiator(rad, st.t);
+  if (t < 3 && !frostSent && FROST_TOPIC !== "") {
+    frostSent = true;
+    Shelly.call("HTTP.POST", { url: "https://ntfy.sh/", body: ntfyJson(FROST_TOPIC, { title: "Pakkasvaroitus",
+      prio: "high", tags: "snowflake", body: "Pumppuhuoneessa on " + t + " °C. Tarkista patteri ja ovi." }) });
+  }
+  if (t > 5) frostSent = false;
+  res.code = 200; res.body = "ok"; res.send();
+});
+
+HTTPServer.registerEndpoint("kosteus", function (req

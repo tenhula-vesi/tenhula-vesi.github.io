@@ -1,0 +1,25 @@
+&& r ? r.value : null); });
+}
+
+// ---------- hälytykset: jono, lähetys 30 s välein, kunnes onnistuu ----------
+// ntfy JSON-julkaisu: otsikossa saa olla ääkkösiä (headerit sallivat vain ASCII:n)
+let PRIO = { min: 1, low: 2, "default": 3, high: 4, urgent: 5 };
+let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen osoite)
+function ntfyJson(topic, m) {
+  // click: ilmoituksen napautus avaa seurantasivun (hallinta tai katsoja, puhelin muistaa kumpi)
+  return JSON.stringify({ topic: topic, title: m.title, message: m.body, priority: PRIO[m.prio], tags: [m.tags],
+    click: PAGE_URL, actions: [{ action: "view", label: "Avaa Vesivahti", url: PAGE_URL }] });
+}
+
+function alert(title, prio, tags, body) {
+  if (aq.length >= 5) {
+    let n = [];
+    for (let k = 1; k < aq.length; k++) n.push(aq[k]);
+    aq = n;
+  }
+  aq.push({ title: title, prio: prio, tags: tags, body: body });
+  print(title + ": " + body);
+}
+
+function alertPump() {
+  if (aBusy || aq.length === 0 || ALERT_TOPIC === "") retu
