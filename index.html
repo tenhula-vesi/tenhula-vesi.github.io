@@ -551,6 +551,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 
     // käsiohjaus (vain ylläpitäjä: komentotopic omissa asetuksissa, ei katsojalinkissä)
     if(!VIEW){
+      ctlShow();
       var ctp=store('ctopic'),mm=d.man||{};
       var cb=function(dev,cmd,txt){return '<button class="cb" data-dev="'+dev+'" data-cmd="'+cmd+'">'+txt+'</button>'};
       var mrow=function(k,dev,label){var m=mm[k];
@@ -724,6 +725,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       $('status').className='hero warn';$('status').innerHTML='<div class="big">!</div><div><div class="ht">Asetukset puuttuvat</div><div class="hs">Anna ntfy-tilatopic alla ja tallenna.</div></div>';return}
     $('upd').textContent='Haetaan…';
     var pa=atopic?getTopic(atopic).then(parseAlerts,function(e){return {err:fiErr(e)}}):Promise.resolve(null);
+    var ctp=VIEW?null:store('ctopic');
+    if(ctp)fetch('https://ntfy.sh/'+encodeURIComponent(ctp)+'/json?poll=1&since=30m',{cache:'no-store'}).then(function(r){return r.ok?r.text():''})
+      .then(function(t){ctlReply(t)},function(){});
     Promise.all([getTopic(topic),pa])
       .then(function(r){
         var all=parseNtfy(r[0]);
@@ -827,17 +831,34 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     else{try{document.execCommand('copy');ok()}catch(e){$('msg').textContent='Kopioi linkki kentästä.'}}
   };
   // käsiohjauksen napit: komento ntfy:n komentotopiciin -> Uni (päivittäjä) hakee minuutin välein -> ohjaus
+  // lähetetty komento muistetaan sivun päivityksen yli; vahvistus = Unin vastaus komentotopicissa (otsikko Paivitys)
   var ctlMsg='';
+  function ctlState(){try{return JSON.parse(store('ctl_sent')||'null')}catch(e){return null}}
+  function ctlShow(){
+    var c=ctlState();if(!c){ctlMsg='';return}
+    var t=new Date(c.ts*1000),hm=pad2(t.getHours())+':'+pad2(t.getMinutes()),age=Date.now()/1000-c.ts;
+    if(c.reply){var r=new Date(c.rts*1000);ctlMsg='Perillä klo '+pad2(r.getHours())+':'+pad2(r.getMinutes())+': '+c.reply}
+    else if(age<300)ctlMsg='Lähetetty klo '+hm+': '+c.what+'. Menee perille noin minuutissa.';
+    else ctlMsg='Ei vahvistusta komennolle "'+c.what+'" (lähetetty klo '+hm+'). Sähkövahti tai ohjaus ei ehkä ole verkossa.';
+    if(age>1800){store('ctl_sent','');ctlMsg=''}
+  }
+  function ctlReply(text){
+    var c=ctlState();if(!c||c.reply)return;
+    text.split('\n').forEach(function(l){try{var m=JSON.parse(l);
+      if(m.event==='message'&&m.title==='Paivitys'&&m.time>=c.ts-5&&/^(Patteri|Puhallin|Ohjaus)/.test(m.message||'')){c.reply=m.message;c.rts=m.time}}catch(e){}});
+    if(c.reply){store('ctl_sent',JSON.stringify(c));ctlShow();redraw()}
+  }
   var CTL_TXT={'paalle 60':'päälle 1 h','paalle 180':'päälle 3 h','pois 60':'pois 1 h','auto':'automaatille'};
   document.addEventListener('click',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('button.cb');if(!b||VIEW)return;
     var ctp=store('ctopic'),dev=b.getAttribute('data-dev'),cmd=b.getAttribute('data-cmd');if(!ctp)return;
     var what=(dev==='patteri'?'Patteri':'Puhallin')+' '+CTL_TXT[cmd],t=new Date();
     ctlMsg='Lähetetään: '+what+'…';redraw();
+    var sent={ts:Math.floor(t.getTime()/1000),what:what};
     fetch('https://ntfy.sh/'+encodeURIComponent(ctp),{method:'POST',body:'ohjaa '+dev+' '+cmd})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
-        ctlMsg='Lähetetty klo '+pad2(t.getHours())+':'+pad2(t.getMinutes())+': '+what+'. Menee perille noin minuutissa.';redraw();
-        setTimeout(function(){if(!demoMode)load()},80000);setTimeout(function(){if(!demoMode)load()},150000)})
+        store('ctl_sent',JSON.stringify(sent));ctlShow();redraw();
+        [45,75,105,150].forEach(function(s){setTimeout(function(){if(!demoMode)load()},s*1000)})})
       .catch(function(er){ctlMsg='Lähetys epäonnistui: '+fiErr(er)+'.';redraw()});
   });
   $('refresh').onclick=load;

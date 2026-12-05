@@ -1,0 +1,17 @@
+ts.length; k++) {
+      let kv = parts[k].split("=");
+      if (typeof n[kv[0]] === "number") n[kv[0]] = parseFloat(kv[1]);
+    }
+    let ok = n.h_on <= 100 && n.h_off >= 0 && n.h_off < n.h_on && n.t_on <= 50 && n.t_off >= -20 && n.t_off < n.t_on &&
+      n.t_min >= -20 && n.t_min <= 30;
+    if (ok) {
+      FAN = n;
+      Shelly.call("KVS.Set", { key: "fan", value: JSON.stringify(FAN) });
+      fanEval(radiatorOn());
+    } else res.code = 400;
+  }
+  res.body = (res.code === 400 ? "VIRHE: pois-rajan on oltava paalle-rajaa pienempi (kosteus 0-100 %, lampo -20...50 C, t_min -20...30 C). " : "") +
+    "Kosteusohjaus: paalle >= " + FAN.h_on + " %, pois <= " + FAN.h_off + " %, vain kun lampo >= " + FAN.t_min +
+    " C. Lampoohjaus: paalle >= " + FAN.t_on + " C, pois <= " + FAN.t_off +
+    " C. Puhallin kay, jos jompikumpi ohjaus on paalla, mutta ei koskaan patterin ollessa paalla." +
+    " Nyt: t=" + st.t + ", h=" + st.h + ", kosteusohjaus " + (fanHum && humOk ? "paalla" : "pois") + ", lampoohjaus " + (fanTemp ? "p
