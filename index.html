@@ -229,8 +229,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
   // kortti = {k,label,value,sub,cls,ageCls,wide,html}; html muodostetaan vasta asettelussa
   function card(o){return o}
+  // Iso alkukirjain jokaisen rivin (<br>) alkuun, tagit ohitetaan: "pois" -> "Pois", "<b>ei tarvetta</b>" -> "<b>Ei tarvetta</b>"
+  function cap(h){return String(h===undefined||h===null?'':h).split('<br>').map(function(l){return l.replace(/^((?:<[^>]*>|\s)*)([a-zåäö])/,function(m,a,c){return a+c.toUpperCase()})}).join('<br>')}
   function cardHtml(o,wide){
-    var body=o.html!==undefined?o.html:('<div class="value">'+o.value+'</div><div class="sub '+(o.ageCls||'')+'">'+(o.sub||'')+'</div>');
+    var body=o.html!==undefined?o.html:('<div class="value">'+cap(o.value)+'</div><div class="sub '+(o.ageCls||'')+'">'+cap(o.sub)+'</div>');
     return '<div class="card k-'+o.k+' '+(o.cls||'')+(wide?' wide':'')+'"><div class="head"><span class="ico">'+ICONS[o.k]+'</span><span class="label">'+o.label+'</span></div>'+body+'</div>';
   }
 
@@ -539,7 +541,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     }
 
     // --- järjestelmän kunto ---
-    function srow(name,lvl,txt){return '<tr><td><span class="dot '+lvl+'"></span>'+name+'</td><td>'+txt+'</td></tr>'}
+    function srow(name,lvl,txt){return '<tr><td><span class="dot '+lvl+'"></span>'+name+'</td><td>'+cap(txt)+'</td></tr>'}
     function alvl(s,w,b){return s===null?'bad':(s>b?'bad':(s>w?'warn':'ok'))}
     var sys='';
     sys+=srow('Ohjaus',noData?'bad':alvl(age,cfg.stale_warn*60,cfg.stale_bad*60),noData?'ei viestejä':fmtAge(age));
@@ -594,7 +596,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       if(typeof ht.h==='number')bits.push(num(ht.h,0)+' %');
       if(d.radiator&&d.radiator.on)bits.push('patteri lämmittää');
       if(d.fan&&d.fan.on)bits.push('puhallin käy');
-      h+='<div class="ht">Kaikki kunnossa</div><div class="hs">'+bits.join(' · ')+'</div>';
+      h+='<div class="ht">Kaikki kunnossa</div><div class="hs">'+cap(bits.join(' · '))+'</div>';
     }else{
       issues.sort(function(a,b){return (a[0]==='bad'?0:1)-(b[0]==='bad'?0:1)});
       h+='<div class="ht">'+(worst==='bad'?(issues.length===1?'Vika havaittu':issues.length+' ongelmaa'):'Huomioitavaa')+'</div><ul>'
@@ -612,7 +614,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       html[t[0]]=out.join('')||'<div class="sub">Kaikki tämän välilehden kortit on piilotettu asetuksista.</div>';
     });
     TABS.forEach(function(t){$('p-'+t[0]).innerHTML=html[t[0]]});
-    $('upd').textContent=noData?'ei dataa':'päivitetty '+fmtAge(age);
+    $('upd').textContent=noData?'Ei tietoa':'Päivitetty '+fmtAge(age);
   }
 
   function build_tabs(){
@@ -650,9 +652,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function load(){
     demoMode=false;
     var topic=store('topic'),atopic=store('atopic');
-    if(!topic){$('setup').classList.add('show');fill_setup();$('upd').textContent='topic puuttuu';
+    if(!topic){$('setup').classList.add('show');fill_setup();$('upd').textContent='Topic puuttuu';
       $('status').className='hero warn';$('status').innerHTML='<div class="big">!</div><div><div class="ht">Asetukset puuttuvat</div><div class="hs">Anna ntfy-tilatopic alla ja tallenna.</div></div>';return}
-    $('upd').textContent='haetaan…';
+    $('upd').textContent='Haetaan…';
     var pa=atopic?getTopic(atopic).then(parseAlerts,function(e){return {err:e.message}}):Promise.resolve(null);
     Promise.all([getTopic(topic),pa])
       .then(function(r){
@@ -663,7 +665,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         lastMsgs=all;lastOuts=all.outs;lastAl=r[1];lastData=last;render(last,Math.floor(Date.now()/1000),all,all.outs,r[1]);
       })
       .catch(function(e){
-        $('upd').textContent='virhe';
+        $('upd').textContent='Virhe';
         $('status').className='hero warn';
         $('status').innerHTML='<div class="big">!</div><div><div class="ht">Tietojen haku epäonnistui</div><div class="hs">'+esc(e.message)+'. Onko puhelimessa nettiyhteys?'+(lastData?' Alla viimeksi haetut tiedot.':'')+'</div></div>';
       });
