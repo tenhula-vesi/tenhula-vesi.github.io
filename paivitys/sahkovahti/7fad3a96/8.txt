@@ -1,0 +1,29 @@
+pen) return;   // käynnistyi uudelleen kesken katkon
+    addEntry(OUT, u);
+    notify("Sähköt poikki", "urgent", "rotating_light",
+      "Sähköt katkesivat kaivohuoneessa" + klo(toUnix(u)) + ".");
+    return;
+  }
+  if (!open) return;
+  last.eu = u; last.e = toUnix(u);
+  save(OUT, last);
+  let b = "Sähkö palasi" + klo(last.e) + ".";
+  if (last.su !== null) b += " Katko kesti " + dur(u - last.su) + ".";
+  else if (last.s && last.e) b += " Katko kesti " + dur(last.e - last.s) + ".";
+  if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
+  notify("Sähkö palasi", "default", "white_check_mark", b);
+}
+
+function setGv2(on, u) {
+  let first = (gv2 === null);
+  gv2 = on;
+  statusDue = true;
+  let open = openEntry(GVL);
+  if (!on) {
+    if (!open) addEntry(GVL, u);            // käynnistyksessä jo pois: alku = käynnistys (arvio)
+  } else if (open) {
+    open.eu = u; open.e = toUnix(u);
+    save(GVL, open);
+  }
+  if (first) return;
+  if (on) notify("Pumpun moottorinsuoja pääll

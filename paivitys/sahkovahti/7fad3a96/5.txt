@@ -1,0 +1,21 @@
+ (let k = 0; k < L.list.length; k++) if (L.list[k].s && L.list[k].e >= 0) l.push([L.list[k].s, L.list[k].e]);
+  return l;
+}
+
+// gv2: moottorinsuojan pois-jaksot [alku, loppu] (loppu 0 = edelleen pois), gv2on: nykytila
+// Teholähteen (HDR, ennen D1:tä) jännite: nyt sekä pienin ja suurin edellisen tilaviestin jälkeen
+let vNow = null; let vMin = null; let vMax = null;
+function r1(x) { return Math.round(x * 10) / 10; }
+function statusBody() {
+  let b = JSON.stringify({ v: 1, type: "outages", ts: sys().unixtime, down: pwr === false, list: listOf(OUT),
+    gv2on: gv2, gv2: listOf(GVL), volt: vNow === null ? null : [r1(vNow), r1(vMin), r1(vMax)] });
+  vMin = vNow; vMax = vNow;
+  return b;
+}
+
+// ---------- viestit ----------
+// ntfy JSON-julkaisu: otsikossa saa olla ääkkösiä (headerit sallivat vain ASCII:n)
+let PRIO = { min: 1, low: 2, "default": 3, high: 4, urgent: 5 };
+let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen osoite)
+function ntfyJson(topic, m) {
+  // click: ilmoituksen

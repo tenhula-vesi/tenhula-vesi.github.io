@@ -1,0 +1,19 @@
+ted = false;   // viimeisimmän huuhtelun unixtime (KVS bw_last)
+let aq = []; let aBusy = false;            // hälytysjono
+let bwDur = null;                          // viimeisimmän huuhtelun kesto s (KVS bw_dur)
+let fanOn = false;                         // puhaltimen tila: oma ohjaus + tarkistus yhteenvedossa
+let tickUp = null;                         // päälläoloajan laskennan edellinen uptime
+
+function nowTs() { return Shelly.getComponentStatus("sys").unixtime; }
+function uptime() { return Shelly.getComponentStatus("sys").uptime; }
+function radiatorOn() { return Shelly.getComponentStatus("switch", 0).output; }
+function r1(x) { return Math.round(x * 10) / 10; }
+function r2(x) { return Math.round(x * 100) / 100; }
+
+// Paikallinen päivänumero (laskee aikavyöhykkeen kellonajasta)
+function localDay() {
+  let s = Shelly.getComponentStatus("sys");
+  if (!s.unixtime || !s.time) return 0;
+  let p = s.time.split(":");
+  let loc = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60;
+  let d = loc - (s.unixtime %
