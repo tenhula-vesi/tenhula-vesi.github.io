@@ -222,6 +222,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     return Math.floor(s/86400)+' vrk '+Math.floor((s%86400)/3600)+' h sitten';
   }
   function ageClass(s){return s>cfg.stale_bad*60?'vold':(s>cfg.stale_warn*60?'old':'')}
+  // kesto: 45 s -> "1 min", 3720 -> "1 h 2 min"; taulukkoon h:mm
+  function fmtDur(s){s=Math.max(0,s||0);var m=Math.round(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+(m%60)+' min'}
+  function fmtHm(s){var m=Math.round(Math.max(0,s||0)/60);return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2)}
   function fx(v,d){return v.toFixed(d).replace('.',',')}
   function num(v,d){return (typeof v==='number'&&isFinite(v))?fx(v,d):'–'}
   function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -365,7 +368,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     for(var i=0;i<h.length;i++){
       var r=h[i],p=(i>0&&h[i-1][0]===r[0]-1)?h[i-1]:null,k=null;
       if(p)k=[Math.max(0,r[4]-p[4]),Math.max(0,r[5]-p[5]),Math.max(0,r[6]-p[6])];
-      rows.push({day:r[0],tmin:r[1]<900?r[1]:null,tmax:r[2]>-900?r[2]:null,hmax:r[3]>0?r[3]:null,k:k,bw:r[7]});
+      rows.push({day:r[0],tmin:r[1]<900?r[1]:null,tmax:r[2]>-900?r[2]:null,hmax:r[3]>0?r[3]:null,k:k,bw:r[7],on:r.length>=11?[r[8],r[9],r[10]]:null});
     }
     return rows;
   }
@@ -438,12 +441,16 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cards.hum=card({k:'hum',label:NAMES.hum,value:num(ht.h,0)+' <small>%</small>',cls:hc,sub:tsub,ageCls:tcls});
 
     var use=usage(d);
+    // päälläoloaika tänään päivähistorian uusimmasta rivistä ([8] patteri, [9] puhallin, s)
+    var hrows=(d.hist||[]).filter(function(r){return r&&r.length>=11&&typeof r[0]==='number'}).sort(function(a,b){return a[0]-b[0]});
+    var onToday=hrows.length?hrows[hrows.length-1]:null;
+    function onTxt(i){return onToday?'päällä tänään '+fmtDur(onToday[i]):''}
     function todayTxt(i){return use.today?'tänään '+num(use.today[i],2)+' kWh':''}
     function join(a){return a.filter(function(x){return x}).join(' · ')}
     // patteri
     var x=d.radiator;
     if(x){
-      var rc2='ok',rsub=join([x.on?num(x.w,0)+' W':'',todayTxt(0)]);
+      var rc2='ok',rsub=[join([x.on?num(x.w,0)+' W':'',todayTxt(0)]),onTxt(8)].filter(function(x){return x}).join('<br>');
       var ra=lastAlert(alerts,['Patteri ei lämmitä']);
       // hälytys kuittautuu, kun patteri on välillä sammunut tai lämpö on noussut 0,5 °C (kuten kokoojan RAD_RISE)
       var raActive=false;
@@ -472,7 +479,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         why='<b>'+why+'</b><br>';
       }
       var lim=fc&&fc.lim?'käynnistyy: yli '+fc.lim[0]+' % tai '+fc.lim[2]+' °C':'';
-      cards.fan=card({k:'fan',label:NAMES.fan,value:f.on?'päällä':'pois',cls:'ok',sub:why+[f.on?num(f.w,0)+' W':'',lim].filter(function(x){return x}).join('<br>')});
+      cards.fan=card({k:'fan',label:NAMES.fan,value:f.on?'päällä':'pois',cls:'ok',sub:why+[f.on?num(f.w,0)+' W':'',onTxt(9),lim].filter(function(x){return x}).join('<br>')});
     }else{
       if(fresh)add('warn','Puhallin ei vastaa ohjaukselle.');
       cards.fan=card({k:'fan',label:NAMES.fan,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
@@ -501,7 +508,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       var run=fl.w>cfg.backwash;
       if(run)fval='huuhtelee';
       cards.filter=card({k:'filter',label:NAMES.filter,value:fval,cls:fcls,
-        sub:(run?'<b>huuhtelu käynnissä, '+num(fl.w,0)+' W</b><br>':(bsub?(fcls!=='ok'?'<b>viimeisin huuhtelu</b>':'viimeisin huuhtelu')+'<br>':'ei huuhtelua havaittu<br>'))+todayTxt(2)});
+        sub:(run?'<b>huuhtelu käynnissä, '+num(fl.w,0)+' W</b><br>':(bsub?(function(t){return fcls!=='ok'?'<b>'+t+'</b>':t})('viimeisin huuhtelu'+(typeof d.bwd==='number'?', kesti '+fmtDur(d.bwd):''))+'<br>':'ei huuhtelua havaittu<br>'))+todayTxt(2)});
     }else{
       if(fresh)add('warn','Suodatin ei vastaa ohjaukselle.');
       cards.filter=card({k:'filter',label:NAMES.filter,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
@@ -584,8 +591,8 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cards.d_temp=card({k:'d_temp',label:NAMES.d_temp,wide:true,html:rch?rch+'<div class="sub">Palkki = päivän alin ja ylin lämpötila.</div>':'<div class="sub">Ei päivähistoriaa.</div>'});
     var tr=rows.slice(-10).reverse().map(function(r){
       var kw=r.k?fx(r.k[0]+r.k[1]+r.k[2],2):'–';
-      return '<tr><td>'+dlabel(r.day)+'</td><td>'+(r.tmin!==null?fx(r.tmin,1)+' … '+fx(r.tmax,1):'–')+'</td><td>'+(r.hmax!==null?r.hmax.toFixed(0):'–')+'</td><td>'+kw+'</td><td>'+(r.bw||0)+'</td></tr>'}).join('');
-    cards.d_tab=card({k:'d_tab',label:NAMES.d_tab,wide:true,html:rows.length?'<table class="tab"><tr><th>Päivä</th><th>°C</th><th>Kost. max %</th><th>kWh</th><th>Huuhtelut</th></tr>'+tr+'</table>':'<div class="sub">Ei päivähistoriaa.</div>'});
+      return '<tr><td>'+dlabel(r.day)+'</td><td>'+(r.tmin!==null?fx(r.tmin,1)+' … '+fx(r.tmax,1):'–')+'</td><td>'+(r.hmax!==null?r.hmax.toFixed(0):'–')+'</td><td>'+kw+'</td><td>'+(r.on?fmtHm(r.on[0])+(r.on[1]?' / '+fmtHm(r.on[1]):''):'–')+'</td><td>'+(r.bw||0)+'</td></tr>'}).join('');
+    cards.d_tab=card({k:'d_tab',label:NAMES.d_tab,wide:true,html:rows.length?'<table class="tab"><tr><th>Päivä</th><th>°C</th><th>Kost. max %</th><th>kWh</th><th>Päällä</th><th>Huuhtelut</th></tr>'+tr+'</table><div class="sub">Päällä = patteri / puhallin (h:mm).</div>':'<div class="sub">Ei päivähistoriaa.</div>'});
 
     // --- kokonaistila ---
     var worst=issues.some(function(i){return i[0]==='bad'})?'bad':(issues.length?'warn':'ok');
