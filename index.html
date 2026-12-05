@@ -229,7 +229,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function num(v,d){return (typeof v==='number'&&isFinite(v))?fx(v,d):'–'}
   function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
+  var ICONS={temp:'🌡️',hum:'💧',radiator:'<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><g fill="#d9412b"><rect x="3" y="5" width="3.2" height="13" rx="1.6"/><rect x="7.6" y="5" width="3.2" height="13" rx="1.6"/><rect x="12.2" y="5" width="3.2" height="13" rx="1.6"/><rect x="16.8" y="5" width="3.2" height="13" rx="1.6"/><rect x="2" y="8" width="19" height="1.6" rx=".8"/><rect x="2" y="14" width="19" height="1.6" rx=".8"/><rect x="4" y="18" width="1.6" height="2.5"/><rect x="17.4" y="18" width="1.6" height="2.5"/><rect x="20.5" y="7.4" width="2" height="2.8" rx=".6"/></g></svg>',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
   // kortti = {k,label,value,sub,cls,ageCls,wide,html}; html muodostetaan vasta asettelussa
   function card(o){return o}
   // Iso alkukirjain jokaisen rivin (<br>) alkuun, tagit ohitetaan: "pois" -> "Pois", "<b>ei tarvetta</b>" -> "<b>Ei tarvetta</b>"
