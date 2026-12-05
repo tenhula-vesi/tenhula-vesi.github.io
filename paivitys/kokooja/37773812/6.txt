@@ -1,0 +1,24 @@
+ up;
+  if (!htAlerted && up - (st.up === null ? scriptUp : st.up) > HT_STALE) {
+    htAlerted = true;
+    alert("Lämpötilatieto puuttuu", "high", "warning",
+      "H&T ei ole lähettänyt lukemia " + Math.round(HT_STALE / 60) + " minuuttiin. Patteria ja puhallinta ei ohjata, " +
+      "patteri on nyt " + (radiatorOn() ? "päällä" : "POIS") + ". Tarkista H&T.");
+  }
+  let now = nowTs();
+  if (now && restored) {
+    if (bwLast === null) {                     // ensimmäinen käynnistys: aloitetaan laskenta nyt
+      bwLast = now;
+      Shelly.call("KVS.Set", { key: "bw_last", value: JSON.stringify(bwLast) });
+    } else if (!bwAlerted && now - bwLast > BW_DAYS * 86400) {
+      bwAlerted = true;
+      alert("Suodatin ei ole huuhdellut", "default", "warning",
+        "Suodatin ei ole huuhdellut " + Math.floor((now - bwLast) / 86400) + " vuorokauteen. Tarkista suodatin ja sen Plug.");
+    }
+  }
+  alertPump();
+}
+
+// ---------- puhallin ----------
+function fanSet(on) {
+  let q = on ? "true

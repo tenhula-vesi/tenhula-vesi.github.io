@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pumppuhuone">
+<title>Pumppuhuone</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--text:#1b2530;--dim:#667585;--ok:#1a9d63;--warn:#d98a00;--bad:#d93a36;--line:#dde3e9;--inp:#fff;--btn:#2b7fff;--btnalt:#e4e9ee;--btnalttxt:#1b2530;--fs:16px}
+:root[data-theme=dark]{--bg:#0f1419;--card:#1a2129;--text:#e8edf2;--dim:#8a97a5;--ok:#3ecf8e;--warn:#f5a524;--bad:#f0524f;--line:#2a343f;--inp:#0f1419;--btnalt:#2a343f;--btnalttxt:#e8edf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs)/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+h1{font-size:1.25em;margin:0}
+#upd{color:var(--dim);font-size:.8em}
+
+/* kokonaistila */
+.hero{--hc:var(--dim);display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;margin-bottom:12px;background:color-mix(in srgb,var(--hc) 14%,var(--card));border:2px solid color-mix(in srgb,var(--hc) 55%,transparent)}
+.hero.ok{--hc:var(--ok)}.hero.warn{--hc:var(--warn)}.hero.bad{--hc:var(--bad)}
+.hero .big{width:2.6em;height:2.6em;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--hc);color:#fff;font-size:1.25em;font-weight:900}
+.hero .ht{font-size:1.3em;font-weight:800;color:color-mix(in srgb,var(--hc) 75%,var(--text));line-height:1.2;margin-top:2px}
+.hero ul{margin:6px 0 0;padding:0;list-style:none;font-size:.9em;font-weight:600}
+.hero li{margin:3px 0;display:flex;gap:7px;align-items:baseline}
+.hero .hs{font-size:.85em;color:var(--dim);margin-top:3px}
+.dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;flex:none;background:var(--dim);margin-right:6px}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.hero li .dot{margin:0;transform:translateY(-.05em)}
+
+/* välilehdet */
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--btnalt);border-radius:12px}
+.tabs button{flex:1;margin:0;padding:9px 6px;background:transparent;color:var(--btnalttxt);font-weight:600}
+.tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.grid.pane{display:none}.grid.pane.on{display:grid}
+
+.grid{display:grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:10px}
+.card{--ac:#667585;position:relative;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--ac) 30%,var(--line));border-radius:18px;padding:14px 14px 12px;min-height:118px;box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 14%,transparent)}
+.card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--st,var(--line))}
+.card.ok{--st:var(--ok)}.card.warn{--st:var(--warn)}.card.bad{--st:var(--bad)}
+.card.bad{box-shadow:0 0 0 2px var(--bad),0 2px 12px color-mix(in srgb,var(--bad) 30%,transparent)}
+.card.wide{grid-column:1/-1}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ico{width:2em;height:2em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1em;background:color-mix(in srgb,var(--ac) 24%,var(--card));flex:none}
+.label{color:var(--text);font-size:.82em;font-weight:600;letter-spacing:.01em}
+.value{font-size:2em;font-weight:800;margin:2px 0 4px;color:color-mix(in srgb,var(--ac) 70%,var(--text));letter-spacing:-.02em}
+.value small{font-size:.5em;font-weight:600;color:var(--dim)}
+.sub{font-size:.78em;color:var(--dim)}
+.sub b{color:var(--text);font-weight:600}
+.sub.old{color:var(--warn)}.sub.vold{color:var(--bad)}
+body.compact .card{min-height:0;padding:9px 11px 9px;border-radius:14px}
+body.compact .value{font-size:1.45em;margin:0 0 2px}
+body.compact .ico{width:1.6em;height:1.6em;font-size:.85em}
+body.compact .grid{gap:7px}
+body.compact .hero{padding:10px 12px;gap:10px}
+body.compact .hero .big{width:2em;height:2em;font-size:1.05em}
+body.compact .hero .ht{font-size:1.1em}
+body.compact .head{margin-bottom:0}
+body.compact .sub{font-size:.72em;line-height:1.3}
+body.compact .tabs button{padding:6px}
+
+.ch{width:100%;height:auto;display:block;margin-top:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ch text{fill:var(--dim);font-size:9px}
+.ch .grid{stroke:var(--line);stroke-width:1}
+.ch .gap{fill:var(--bad);opacity:.16}
+.ch .band{fill:#f2711c;opacity:.13}
+.ch .cur{stroke:var(--text);stroke-width:1;opacity:.55}
+.ch .tipbg{fill:var(--card);stroke:var(--line)}
+.ch .tipt{fill:var(--text);font-size:10px;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75em;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table.tab{width:100%;border-collapse:collapse;font-size:.82em;margin-top:4px}
+table.tab th{color:var(--dim);font-weight:600;text-align:right;padding:4px 2px}
+table.tab td{text-align:right;padding:5px 2px;border-top:1px solid var(--line)}
+table.tab th:first-child,table.tab td:first-child{text-align:left}
+details.al{border-top:1px solid var(--line);padding:6px 0;font-size:.85em}
+details.al:first-of-type{border-top:0}
+details.al summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:6px}
+details.al summary::-webkit-details-marker{display:none}
+details.al summary b{flex:1;font-weight:600}
+details.al .sub{margin:4px 0 0 1.2em}
+body.viewer #setup,body.viewer #cfg{display:none!important}
+.k-pwr{--ac:#e8590c}.k-pwr_log{--ac:#7048e8}.k-sys{--ac:#4c6ef5}.k-alerts{--ac:#d93a36}
+.k-ch_temp{--ac:#f2711c}.k-ch_hum{--ac:#2d8cf0}.k-ch_pow{--ac:#e53e3e}.k-d_kwh{--ac:#d4a017}.k-d_temp{--ac:#f2711c}.k-d_tab{--ac:#667585}
+.k-temp{--ac:#f2711c}.k-hum{--ac:#2d8cf0}.k-radiator{--ac:#e53e3e}.k-fan{--ac:#0fa3a3}.k-gv2{--ac:#8b5cf6}.k-filter{--ac:#06a5d6}.k-total{--ac:#d4a017}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;display:none}
+.setup.show{display:block}
+.setup h2{font-size:1em;margin:16px 0 6px}
+.setup h2:first-child{margin-top:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{flex:1}
+input[type=text],input[type=number],select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--text);font-size:1em}
+input[type=text]{width:100%}
+input[type=number]{width:90px}
+input[type=checkbox]{width:22px;height:22px}
+button{padding:10px 14px;border-radius:10px;border:0;background:var(--btn);color:#fff;font-size:.95em;font-weight:600;margin-right:6px}
+button.alt{background:var(--btnalt);color:var(--btnalttxt)}
+.ord{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ord span{flex:1}
+.ord em{font-style:normal;color:var(--dim);font-size:.8em}
+.ord button{padding:6px 12px;margin:0}
+footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+#msg{color:var(--dim);font-size:.8em;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>Pumppuhuone</h1><span id="upd">–</span></header>
+<div id="status" class="hero"><div class="big">…</div><div><div class="ht">Haetaan tietoja…</div></div></div>
+<nav id="tabs" class="tabs"></nav>
+<div id="panes"></div>
+
+<div id="setup" class="setup">
+  <h2>Yhteys</h2>
+  <div class="label">ntfy-tilatopic (sama jonka kokooja-skripti lähettää)</div>
+  <input id="topic" type="text" placeholder="esim. tenhula-tila-..." autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div class="label" style="margin-top:8px">ntfy-hälytystopic (valinnainen, näyttää lähetetyt hälytykset)</div>
+  <input id="atopic" type="text" placeholder="esim. tenhula-halytys-..." autocapitalize="off" autocomplete="off" spellcheck="false">
+
+  <h2>Ulkoasu</h2>
+  <div class="row"><label>Teema</label>
+    <select id="theme"><option value="light">Vaalea</option><option value="dark">Tumma</option><option value="auto">Automaattinen (puhelimen mukaan)</option></select></div>
+  <div class="row"><label>Tekstin koko</label>
+    <select id="fs"><option value="14">Pieni</option><option value="16">Normaali</option><option value="18">Suuri</option><option value="20">Erittäin suuri</option></select></div>
+  <div class="row"><label>Sarakkeita</label>
+    <select id="cols"><option value="1">1</option><option value="2">2</option></select></div>
+  <div class="row"><label for="compact">Tiivis näkymä</label><input id="compact" type="checkbox"></div>
+
+  <h2>Kortit (järjestys ja näkyvyys)</h2>
+  <div id="order"></div>
+
+  <h2>Rajat ja päivitys</h2>
+  <div class="row"><label>Päivitysväli (min)</label><input id="refresh_min" type="number" min="1" max="60"></div>
+  <div class="row"><label>Vanhan tiedon varoitus (min)</label><input id="stale_warn" type="number" min="1"></div>
+  <div class="row"><label>Vanhan tiedon hälytys (min)</label><input id="stale_bad" type="number" min="1"></div>
+  <div class="row"><label>Lämpötilatieto puuttuu, kun H&amp;T hiljaa yli (min)</label><input id="ht_stale" type="number" min="5"></div>
+  <div class="row"><label>Pakkasvaroitus alle (°C)</label><input id="frost" type="number" step="0.5"></div>
+  <div class="row"><label>Kostea yli (%)</label><input id="humid" type="number"></div>
+  <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="number"></div>
+  <div class="row"><label>Suodattimen huuhteluväli (vrk)</label><input id="bw_days" type="number" min="1" step="0.5"></div>
+
+  <h2>Katsojaversio</h2>
+  <div class="label">Luo erillinen tiedosto muille seuraajille: ei asetuksia, mukana nykyiset valintasi ja ntfy-topicit. Lataa se samaan paikkaan kuin tämä sivu (esim. katsoja.html).</div>
+  <div style="margin-top:8px"><button id="mkview" class="alt">Lataa katsojaversio</button></div>
+
+  <div style="margin-top:14px">
+    <button id="save">Tallenna</button><button id="demo" class="alt">Esimerkkidata</button><button id="reset" class="alt">Oletukset</button>
+  </div>
+  <div id="msg"></div>
+</div>
+<footer>
+  <button id="refresh" class="alt">Päivitä</button>
+  <button id="cfg" class="alt">Asetukset</button>
+</footer>
+
+<script id="vcfg">window.VIEWER=null;</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var VIEW=window.VIEWER||null;
+  if(VIEW)document.body.classList.add('viewer');
+  function store(k,v){
+    if(VIEW){if(v!==undefined)return null;if(k==='topic')return VIEW.topic;if(k==='atopic')return VIEW.atopic||'';if(k==='cfg')return JSON.stringify(VIEW.cfg);return null}
+    try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+  function local(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  var KEYS=['pwr','temp','hum','radiator','fan','gv2','filter','total','sys','alerts','ch_temp','ch_hum','ch_pow','pwr_log','d_kwh','d_temp','d_tab'];
+  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Tuuletin',gv2:'Moottorisuoja (GV2)',filter:'Suodatin (ARS-250)',total:'Sähkönkulutus yhteensä',pwr:'Sähkö (verkkovirta)',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Teho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_temp:'Lämpötila päivittäin',d_tab:'Päivätaulukko'};
+  var TABS=[['nyt','Nyt'],['graafit','Graafit'],['historia','Historia']];
+  var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
+  function tabOf(k){return TAB[k]||'nyt'}
+  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,frost:3,humid:75,backwash:50,bw_days:3,
+           order:KEYS.slice(),hidden:[]};
+  var cfg=load_cfg();
+  var lastData=null,demoMode=false,timer=null,tab=local('tab')||'nyt';
+  if(!TABS.some(function(t){return t[0]===tab}))tab='nyt';
+
+  function load_cfg(){
+    var c={},k,s;
+    try{s=JSON.parse(store('cfg')||'{}')}catch(e){s={}}
+    for(k in DEF)c[k]=(s[k]!==undefined)?s[k]:DEF[k];
+    // varmista että kaikki kortit ovat järjestyksessä
+    var o=[];c.order.forEach(function(x){if(KEYS.indexOf(x)>=0&&o.indexOf(x)<0)o.push(x)});
+    KEYS.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});
+    c.order=o;return c;
+  }
+  function save_cfg(){store('cfg',JSON.stringify(cfg))}
+
+  function apply_theme(){
+    var t=cfg.theme;
+    if(t==='auto')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+    document.documentElement.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t==='dark')?'#0f1419':'#f4f6f8';
+    document.documentElement.style.setProperty('--fs',cfg.fs+'px');
+    $('panes').style.setProperty('--cols',cfg.cols);
+    document.body.classList.toggle('compact',!!cfg.compact);
+  }
+
+  // --- PWA: manifest ja kuvake ajon aikana ---
+  try{
+    var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');
+    g.fillStyle='#ffffff';g.fillRect(0,0,512,512);
+    g.fillStyle='#2b7fff';g.beginPath();g.moveTo(256,90);
+    g.bezierCurveTo(256,90,140,230,140,310);g.arc(256,310,116,Math.PI,0,true);
+    g.bezierCurveTo(372,230,256,90,256,90);g.fill();
+    var icon=c.toDataURL('image/png');
+    var l=document.createElement('link');l.rel='icon';l.href=icon;document.head.appendChild(l);
+    var a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);
+    var man={name:'Pumppuhuone',short_name:'Pumppuhuone',display:'standalone',background_color:'#f4f6f8',theme_color:'#f4f6f8',start_url:location.href.split('#')[0],icons:[{src:icon,sizes:'512x512',type:'image/png'}]};
+    var m=document.createElement('link');m.rel='manifest';
+    m.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
+    document.head.appendChild(m);
+  }catch(e){}
+
+  function fmtAge(s){
+    if(s<60)return 'juuri nyt';
+    if(s<3600)return Math.round(s/60)+' min sitten';
+    if(s<86400)return Math.floor(s/3600)+' h '+Math.round((s%3600)/60)+' min sitten';
+    return Math.floor(s/86400)+' vrk '+Math.floor((s%86400)/3600)+' h sitten';
+  }
+  function ageClass(s){return s>cfg.stale_bad*60?'vold':(s>cfg.stale_warn*60?'old':'')}
+  function num(v,d){return (typeof v==='number'&&isFinite(v))?v.toFixed(d):'–'}
+  function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
+  // kortti = {k,label,value,sub,cls,ageCls,wide,html}; html muodostetaan vasta asettelussa
+  function card(o){return o}
+  function cardHtml(o,wide){
+    var body=o.html!==undefined?o.html:('<div class="value">'+o.value+'</div><div class="sub '+(o.ageCls||'')+'">'+(o.sub||'')+'</div>');
+    return '<div class="card k-'+o.k+' '+(o.cls||'')+(wide?' wide':'')+'"><div class="head"><span class="ico">'+ICONS[o.k]+'</span><span class="label">'+o.label+'</span></div>'+body+'</div>';
+  }
+
+  // ---------- kaaviot (SVG, ei kirjastoja) ----------
+  function pad2(n){return ('0'+n).slice(-2)}
+  function hm(ts){var d=new Date(ts*1000);return pad2(d.getHours())+':'+pad2(d.getMinutes())}
+  function dlabel(day){var d=new Date(day*86400000);return d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.'}
+  function tfmt(t){var d=new Date(t*1000);return d.getDate()+'.'+(d.getMonth()+1)+'. '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
+  function dfmt(sec){if(sec<60)return sec+' s';var m=Math.round(sec/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+pad2(m%60)+' min'}
+  var GAP=1500; // s: yli 25 min väli = ei dataa
+  // kosketus: jokainen kaavio rekisteröi pick(x) → {x, text} (x viewBox-koordinaatteina)
+  var CH={},chN=0;
+  function chReg(W,H,T,ph,pick){var id='c'+(chN++);CH[id]={W:W,H:H,T:T,ph:ph,pick:pick};
+    return {id:id,tip:'<g class="tip" display="none"><line class="cur" y1="'+T+'" y2="'+(T+ph)+'"/><rect class="tipbg" rx="4" height="15"/><text class="tipt"></text></g>'}}
+
+  function lineChart(series,times,now,span,dec,minRange,opt){
+    opt=opt||{};
+    var W=320,H=140,L=34,R=8,T=8,B=20,x0=now-span,pw=W-L-R,ph=H-T-B,vals=[];
+    series.forEach(function(se){se.pts.forEach(function(p){vals.push(p[1])})});
+    if(!vals.length)return '<div class="sub">Ei dataa viimeiseltä 12 tunnilta.</div>';
+    var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+    if(typeof opt.hline==='number'&&opt.hline>mn-3){mn=Math.min(mn,opt.hline);mx=Math.max(mx,opt.hline)}
+    if(mx-mn<minRange){var c=(mx+mn)/2;mn=c-minRange/2;mx=c+minRange/2}
+    var allpos=Math.min.apply(null,vals)>=0;var padv=(mx-mn)*0.08;mn-=padv;mx+=padv;if(allpos&&mn<0)mn=0;
+    var X=function(t){return L+(Math.max(t,x0)-x0)/span*pw},Y=function(v){return T+(1-(v-mn)/(mx-mn))*ph};
+    var reg=chReg(W,H,T,ph,function(x){
+      var t=x0+(x-L)/pw*span,best=null;
+      times.forEach(function(tt){if(tt>=x0&&(best===null||Math.abs(tt-t)<Math.abs(best-t)))best=tt});
+      if(best===null||Math.abs(best-t)>GAP)return null;
+      var parts=[];
+      series.forEach(function(se){se.pts.forEach(function(p){if(p[0]===best)parts.push((se.name?se.name+' ':'')+p[1].toFixed(dec))})});
+      if(!parts.length)return null;
+      return {x:X(best),text:hm(best)+'  '+parts.join(' · ')+' '+opt.unit};
+    });
+    var o='<svg class="ch" data-ch="'+reg.id+'" viewBox="0 0 '+W+' '+H+'">';
+    (opt.bands||[]).forEach(function(b){if(b[1]>x0)o+='<rect class="band" x="'+X(b[0])+'" y="'+T+'" width="'+Math.max(0,X(b[1])-X(b[0]))+'" height="'+ph+'"/>'});
+    for(var i=0;i<3;i++){var v=mn+(mx-mn)*i/2,y=Y(v);
+      o+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end">'+v.toFixed(dec)+'</text>'}
+    for(var k=0;k<=4;k++){var t=x0+span*k/4;o+='<text x="'+X(t)+'" y="'+(H-5)+'" text-anchor="'+(k==0?'start':k==4?'end':'middle')+'">'+hm(t)+'</text>'}
+    // aukot (ei dataa)
+    for(var j=1;j<times.length;j++){if(times[j]-times[j-1]>GAP)o+='<rect class="gap" x="'+X(times[j-1])+'" y="'+T+'" width="'+(X(times[j])-X(times[j-1]))+'" height="'+ph+'"/>'}
+    if(times.length&&now-times[times.length-1]>GAP)o+='<rect class="gap" x="'+X(times[times.length-1])+'" y="'+T+'" width="'+(X(now)-X(times[times.length-1]))+'" height="'+ph+'"/>';
+    if(typeof opt.hline==='number'&&opt.hline>=mn&&opt.hline<=mx)
+      o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(opt.hline)+'" y2="'+Y(opt.hline)+'" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1"/>';
+    series.forEach(function(se){
+      var d='',prev=null;
+      se.pts.forEach(function(p){
+        d+=(prev===null||p[0]-prev>GAP?'M':'L')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)+' ';prev=p[0]});
+      o+='<path d="'+d+'" fill="none" stroke="'+se.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      var lp=se.pts[se.pts.length-1];if(lp)o+='<circle cx="'+X(lp[0])+'" cy="'+Y(lp[1])+'" r="3" fill="'+se.color+'"/>';
+    });
+    return o+reg.tip+'</svg>';
+  }
+  function legend(items){return '<div class="legend">'+items.map(function(i){return '<span><i style="background:'+i[1]+'"></i>'+i[0]+'</span>'}).join('')+'</div>'}
+
+  // päiväkaaviot: vähintään 7 paikkaa, uusin oikealla, ettei muutama päivä veny koko leveydelle
+  function slots(n){return Math.max(n,7)}
+  function dayLabelShown(idx,n){return n<=8||idx%2===(n-1)%2}
+  function barChart(rows,colors){
+    var W=320,H=150,L=34,R=8,T=8,B=20,pw=W-L-R,ph=H-T-B,n=rows.length,S=slots(n),off=S-n,mx=0;
+    rows.forEach(function(r){var t=r.k[0]+r.k[1]+r.k[2];if(t>mx)mx=t});
+    if(mx<0.1)mx=0.1;mx*=1.1;
+    var cxOf=function(idx){return L+pw*(idx+off+0.5)/S};
+    var reg=chReg(W,H,T,ph,function(x){
+      var idx=Math.floor((x-L)/pw*S)-off;if(idx<0||idx>=n)return null;var r=rows[idx];
+      return {x:cxOf(idx),text:dlabel(r.day)+'  '+(r.k[0]+r.k[1]+r.k[2]).toFixed(2)+' kWh (patteri '+r.k[0].toFixed(2)+', tuul. '+r.k[1].toFixed(2)+', suod. '+r.k[2].toFixed(2)+')'};
+    });
+    var bw=Math.min(24,pw/S*0.7),o='<svg class="ch" data-ch="'+reg.id+'" viewBox="0 0 '+W+' '+H+'">';
+    for(var i=0;i<3;i++){var v=mx*i/2,y=T+(1-v/mx)*ph;
+      o+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end">'+v.toFixed(1)+'</text>'}
+    rows.forEach(function(r,idx){
+      var cx=cxOf(idx),yb=T+ph;
+      for(var s2=0;s2<3;s2++){var h=r.k[s2]/mx*ph;yb-=h;o+='<rect x="'+(cx-bw/2)+'" y="'+yb+'" width="'+bw+'" height="'+Math.max(h,0)+'" fill="'+colors[s2]+'" rx="2"/>'}
+      if(dayLabelShown(idx,n))o+='<text x="'+cx+'" y="'+(H-5)+'" text-anchor="middle">'+dlabel(r.day)+'</text>';
+    });
+    return o+reg.tip+'</svg>';
+  }
+  function rangeChart(rows){
+    var rs=rows.filter(function(r){return r.tmin!==null&&r.tmax!==null});
+    if(!rs.length)return null;
+    var W=320,H=150,L=34,R=8,T=10,B=20,pw=W-L-R,ph=H-T-B,n=rs.length,S=slots(n),off=S-n;
+    var mn=Math.min.apply(null,rs.map(function(r){return r.tmin})),mx=Math.max.apply(null,rs.map(function(r){return r.tmax}));
+    if(mx-mn<2){mn-=1;mx+=1}var p=(mx-mn)*0.1;mn-=p;mx+=p;
+    var Y=function(v){return T+(1-(v-mn)/(mx-mn))*ph},cxOf=function(idx){return L+pw*(idx+off+0.5)/S};
+    var reg=chReg(W,H,T,ph,function(x){
+      var idx=Math.floor((x-L)/pw*S)-off;if(idx<0||idx>=n)return null;var r=rs[idx];
+      return {x:cxOf(idx),text:dlabel(r.day)+'  '+r.tmin.toFixed(1)+' … '+r.tmax.toFixed(1)+' °C'};
+    });
+    var o='<svg class="ch" data-ch="'+reg.id+'" viewBox="0 0 '+W+' '+H+'">';
+    for(var i=0;i<3;i++){var v=mn+(mx-mn)*i/2,y=Y(v);
+      o+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end">'+v.toFixed(0)+'°</text>'}
+    if(mn<cfg.frost&&mx>cfg.frost)o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(cfg.frost)+'" y2="'+Y(cfg.frost)+'" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1"/>';
+    rs.forEach(function(r,idx){
+      var cx=cxOf(idx);
+      o+='<line x1="'+cx+'" x2="'+cx+'" y1="'+Y(r.tmax)+'" y2="'+Y(r.tmin)+'" stroke="#f2711c" stroke-width="9" stroke-linecap="round" opacity=".8"/>';
+      if(dayLabelShown(idx,n))o+='<text x="'+cx+'" y="'+(H-5)+'" text-anchor="middle">'+dlabel(r.day)+'</text>';
+    });
+    return o+reg.tip+'</svg>';
+  }
+
+  function showTip(svg,clientX){
+    var c=CH[svg.getAttribute('data-ch')];if(!c)return;
+    var r=svg.getBoundingClientRect();if(!r.width)return;
+    var res=c.pick((clientX-r.left)/r.width*c.W),g=svg.querySelector('g.tip');if(!g)return;
+    if(!res){g.setAttribute('display','none');return}
+    g.setAttribute('display','inline');
+    var ln=g.querySelector('line'),tx=g.querySelector('text'),bg=g.querySelector('rect');
+    ln.setAttribute('x1',res.x);ln.setAttribute('x2',res.x);
+    tx.textContent=res.text;tx.setAttribute('y',c.T+11);
+    var w=tx.getComputedTextLength?tx.getComputedTextLength():res.text.length*5.5;
+    var x=res.x+6;if(x+w>c.W-2)x=res.x-6-w;if(x<2)x=2;
+    tx.setAttribute('x',x);bg.setAttribute('x',x-4);bg.setAttribute('y',c.T);bg.setAttribute('width',w+8);
+  }
+  function chartOf(e){return e.target&&e.target.closest?e.target.closest('svg.ch[data-ch]'):null}
+  $('panes').addEventListener('pointermove',function(e){var s=chartOf(e);if(s)showTip(s,e.clientX)});
+  $('panes').addEventListener('pointerdown',function(e){
+    var s=chartOf(e);
+    Array.prototype.forEach.call(document.querySelectorAll('svg.ch g.tip'),function(g){if(!s||!s.contains(g))g.setAttribute('display','none')});
+    if(s)showTip(s,e.clientX);
+  });
+  // hiirellä vihje katoaa, kun osoitin poistuu; kosketuksella se jää näkyviin
+  $('panes').addEventListener('pointerout',function(e){
+    var s=chartOf(e);if(!s||e.pointerType==='touch'||s.contains(e.relatedTarget))return;
+    var g=s.querySelector('g.tip');if(g)g.setAttribute('display','none');
+  });
+
+  function dailyRows(hist){
+    var h=(hist||[]).filter(function(r){return r&&r.length>=8&&typeof r[0]==='number'}).sort(function(a,b){return a[0]-b[0]});
+    var rows=[];
+    for(var i=0;i<h.length;i++){
+      var r=h[i],p=(i>0&&h[i-1][0]===r[0]-1)?h[i-1]:null,k=null;
+      if(p)k=[Math.max(0,r[4]-p[4]),Math.max(0,r[5]-p[5]),Math.max(0,r[6]-p[6])];
+      rows.push({day:r[0],tmin:r[1]<900?r[1]:null,tmax:r[2]>-900?r[2]:null,hmax:r[3]>0?r[3]:null,k:k,bw:r[7]});
+    }
+    return rows;
+  }
+
+  // ---------- hälytystopic ----------
+  // vanhat ASCII-otsikot (ennen JSON-julkaisua) -> nykyiset
+  var ATITLE={'Sahkot poikki':'Sähköt poikki','Sahko palasi':'Sähkö palasi','GV2 paalla':'Pumpun moottorinsuoja päällä','GV2 pois paalta':'Pumpun moottorinsuoja pois päältä',
+    'Sahkovahti kaynnistyi uudelleen':'Sähkövahti käynnistyi uudelleen','Kokooja ei vastaa':'Kokooja ei vastaa','Kokooja vastaa taas':'Kokooja vastaa taas',
+    'Lampotilatieto puuttuu':'Lämpötilatieto puuttuu','Lampotilatieto palasi':'Lämpötilatieto palasi','Suodatin ei ole huuhdellut':'Suodatin ei ole huuhdellut',
+    'Patteri ei lammita':'Patteri ei lämmitä'};
+  function parseAlerts(text){
+    var out=[];
+    text.split('\n').forEach(function(line){
+      line=line.trim();if(!line)return;
+      try{
+        var ev=JSON.parse(line);if(ev.event!=='message')return;
+        var tags=Array.isArray(ev.tags)?ev.tags.join(','):String(ev.tags||''),p=ev.priority;
+        var lvl=/white_check_mark/.test(tags)?'ok':((p>=4||p==='high'||p==='urgent'||p==='max')?'bad':'warn');
+        out.push({ts:ev.time,title:ATITLE[ev.title]||ev.title||'',msg:ev.message||'',lvl:lvl});
+      }catch(e){}
+    });
+    return out.sort(function(a,b){return a.ts-b.ts});
+  }
+  function lastAlert(al,titles){var x=null;(al||[]).forEach(function(a){if(titles.indexOf(a.title)>=0)x=a});return x}
+
+  // ---------- piirto ----------
+  function render(d,now,msgs,outs,al){
+    var issues=[],cards={};CH={};
+    function add(l,t){issues.push([l,t])}
+    var alerts=Array.isArray(al)?al:null;
+    var age=now-d.ts,noData=!d.ts,fresh=!noData&&age<=cfg.stale_bad*60;
+    var knownDown=!!(outs&&outs.down);
+    var list=outs?(outs.list||[]).filter(function(x){return x&&x.length>=2}):[],lastO=list.length?list[list.length-1]:null;
+    if(knownDown&&lastO)add('bad','Sähköt poikki alkaen '+tfmt(lastO[0])+' ('+dfmt(Math.max(0,now-lastO[0]))+').');
+    if(noData)add('bad','Ei tilaviestejä kokoojalta 12 tuntiin. Mökin sähkö, verkko tai kokooja-skripti on poikki.');
+    else if(age>cfg.stale_bad*60){if(!knownDown)add('bad','Ei yhteyttä mökille: viimeisin tieto '+fmtAge(age)+'. Sähkö tai verkko voi olla poikki.')}
+    else if(age>cfg.stale_warn*60){if(!knownDown)add('warn','Tieto vanhenee: viimeisin päivitys '+fmtAge(age)+'.')}
+
+    // lämpötila ja kosteus
+    var ht=d.ht||{},htAge=ht.ts?now-ht.ts:null,htStale=htAge===null||htAge>cfg.ht_stale*60;
+    if(fresh&&htStale)add('bad',htAge===null?'Ei lämpötilatietoa H&T:ltä.':'Lämpötilatieto puuttuu: H&T:n viimeisin lukema '+fmtAge(htAge)+'.');
+    var tc='';
+    if(typeof ht.t==='number'){
+      if(ht.t<cfg.frost){tc='bad';add('bad','Pakkasvaara: pumppuhuoneessa '+num(ht.t,1)+' °C.')}
+      else if(ht.t<cfg.frost+1){tc='warn';add('warn','Lämpötila lähellä pakkasrajaa: '+num(ht.t,1)+' °C.')}
+      else tc='ok';
+    }
+    var tsub=htAge!=null?fmtAge(htAge):'ei tietoa',tcls=htAge!=null?ageClass(htAge):'';
+    cards.temp=card({k:'temp',label:NAMES.temp,value:num(ht.t,1)+' <small>°C</small>',cls:tc,sub:tsub,ageCls:tcls});
+    var hc='';
+    if(typeof ht.h==='number'){
+      if(ht.h>cfg.humid&&!(d.fan&&d.fan.on)){hc='warn';add('warn','Kosteus '+num(ht.h,0)+' % eikä tuuletin käy.')}
+      else hc='ok';
+    }
+    cards.hum=card({k:'hum',label:NAMES.hum,value:num(ht.h,0)+' <small>%</small>',cls:hc,sub:tsub,ageCls:tcls});
+
+    // patteri
+    var x=d.radiator;
+    if(x){
+      var rc2='ok',rsub=num(x.w,0)+' W · '+num(x.kwh,2)+' kWh';
+      var ra=lastAlert(alerts,['Patteri ei lämmitä']);
+      // hälytys kuittautuu, kun patteri on välillä sammunut tai lämpö on noussut 0,5 °C (kuten kokoojan RAD_RISE)
+      var raActive=false;
+      if(ra&&x.on){
+        var after=msgs.filter(function(m){return m.ts>=ra.ts}),t0=null;
+        after.forEach(function(m){if(t0===null&&m.ht&&typeof m.ht.t==='number')t0=m.ht.t});
+        raActive=!after.some(function(m){return (m.radiator&&m.radiator.on===false)||(t0!==null&&m.ht&&m.ht.t>=t0+0.5)});
+      }
+      if(x.on&&typeof x.w==='number'&&x.w<50){rc2='bad';add('bad','Patteri on päällä, mutta ei ota tehoa ('+num(x.w,0)+' W).')}
+      else if(raActive){rc2='bad';add('bad','Patteri ei lämmitä (hälytys '+tfmt(ra.ts)+').')}
+      cards.radiator=card({k:'radiator',label:NAMES.radiator,value:x.on?'PÄÄLLÄ':'pois',cls:rc2,sub:rsub});
+    }else{
+      cards.radiator=card({k:'radiator',label:NAMES.radiator,value:'–',sub:'ei tietoa'});
+    }
+
+    // tuuletin ja sen ohjauksen syy
+    var f=d.fan,fc=d.fanc;
+    if(f){
+      var why='';
+      if(fc){
+        var rs=[];if(fc.h)rs.push('kosteus');if(fc.t)rs.push('lämpö');
+        if(f.on)why=rs.length?'käy: '+rs.join(' ja '):'käy (käsin päälle?)';
+        else if(rs.length&&d.radiator&&d.radiator.on)why='estetty: patteri päällä';
+        else if(fc.c)why='kosteusohjaus estetty: alle '+fc.lim[4]+' °C';
+        else why='ei tarvetta';
+        why='<b>'+why+'</b><br>';
+      }
+      var lim=fc&&fc.lim?'<br>rajat: kosteus '+fc.lim[0]+'/'+fc.lim[1]+' %, lämpö '+fc.lim[2]+'/'+fc.lim[3]+' °C':'';
+      cards.fan=card({k:'fan',label:NAMES.fan,value:f.on?'PÄÄLLÄ':'pois',cls:'ok',sub:why+num(f.w,0)+' W · '+num(f.kwh,2)+' kWh'+lim});
+    }else{
+      if(fresh)add('warn','Tuulettimen Plug ei vastaa kokoojalle.');
+      cards.fan=card({k:'fan',label:NAMES.fan,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
+    }
+
+    // GV2
+    if(d.gv2===undefined||d.gv2===null){
+      if(fresh)add('warn','GV2-tila puuttuu: Plus Uni ei vastaa kokoojalle.');
+      cards.gv2=card({k:'gv2',label:NAMES.gv2,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
+    }else{
+      if(!d.gv2)add('bad','Moottorisuojakytkin on pois / lauennut.');
+      cards.gv2=card({k:'gv2',label:NAMES.gv2,value:d.gv2?'ON':'POIS',cls:d.gv2?'ok':'bad',sub:d.gv2?'pumppu sallittu':'tarkista pumppu'});
+    }
+
+    // suodatin ja viimeisin huuhtelu
+    var fl=d.filter;
+    if(fl){
+      var fcls='ok',bsub='';
+      if(typeof d.bw==='number'&&d.bw>0){
+        var since=now-d.bw;
+        bsub='huuhdeltu '+fmtAge(since);
+        if(since>(cfg.bw_days+1)*86400){fcls='bad';add('bad','Suodatin ei ole huuhdellut '+Math.floor(since/86400)+' vuorokauteen.')}
+        else if(since>(cfg.bw_days+0.5)*86400){fcls='warn';add('warn','Suodattimen huuhtelu myöhässä: edellinen '+fmtAge(since)+'.')}
+      }
+      var run=fl.w>cfg.backwash;
+      cards.filter=card({k:'filter',label:NAMES.filter,value:num(fl.w,0)+' <small>W</small>',cls:fcls,
+        sub:(run?'<b>huuhtelu käynnissä</b><br>':'')+(bsub?(fcls!=='ok'?'<b>'+bsub+'</b>':bsub)+'<br>':'')+num(fl.kwh,2)+' kWh'});
+    }else{
+      if(fresh)add('warn','Suodattimen Plug ei vastaa kokoojalle.');
+      cards.filter=card({k:'filter',label:NAMES.filter,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
+    }
+
+    var parts=[];
+    ['radiator','fan','filter'].forEach(function(k){if(d[k]&&typeof d[k].kwh==='number')parts.push(({radiator:'patteri',fan:'tuuletin',filter:'suodatin'})[k]+' '+num(d[k].kwh,2))});
+    cards.total=card({k:'total',label:NAMES.total,value:num(d.total_kwh,2)+' <small>kWh</small>',wide:true,sub:parts.join(' · ')});
+
+    // kokooja ei vastaa (sähkövahdin hälytys, viimeisin tila voimassa)
+    var ka=lastAlert(alerts,['Kokooja ei vastaa','Kokooja vastaa taas']);
+    if(ka&&ka.title==='Kokooja ei vastaa'&&!(fresh&&d.ts>ka.ts))add('bad','Sähkövahti: kokooja ei vastaa ('+tfmt(ka.ts)+').');
+
+    // --- sähkökatkot ---
+    var oage=outs?now-outs.ts:null;
+    if(!outs){
+      add('warn','Sähkövahti (Plus Uni) ei ole lähettänyt tietoja 12 tuntiin.');
+      cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'–',sub:'ei tietoa (sähkövahti ei ole lähettänyt)',cls:'warn'});
+      cards.pwr_log=card({k:'pwr_log',label:NAMES.pwr_log,wide:true,html:'<div class="sub">Sähkövahti (Plus Uni) ei ole vielä lähettänyt lokia.</div>'});
+    }else{
+      if(knownDown&&lastO){
+        cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'KATKO',cls:'bad',sub:'alkoi '+tfmt(lastO[0])+' · kestänyt '+dfmt(Math.max(0,now-lastO[0]))});
+      }else{
+        if(oage>2*3600)add('warn','Sähkövahdilta ei tietoa: viimeisin '+fmtAge(oage)+'.');
+        cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'päällä',cls:oage>2*3600?'warn':'ok',sub:lastO?'viimeisin katko '+tfmt(lastO[0])+' ('+(lastO[1]?dfmt(lastO[1]-lastO[0]):'?')+')':'ei katkoja kirjattu'+(oage>2*3600?' · tieto vanha':'')});
+      }
+      var tot=0,cnt=0,since30=now-30*86400;
+      list.forEach(function(x){if(x[0]>=since30){cnt++;tot+=(x[1]?x[1]:now)-x[0]}});
+      var rowsH=list.slice(-10).reverse().map(function(x){
+        return '<tr><td>'+tfmt(x[0])+'</td><td>'+(x[1]?tfmt(x[1]):'käynnissä')+'</td><td>'+(x[1]?dfmt(x[1]-x[0]):dfmt(Math.max(0,now-x[0])))+'</td></tr>'}).join('');
+      cards.pwr_log=card({k:'pwr_log',label:NAMES.pwr_log,wide:true,html:list.length
+        ?'<div class="sub" style="margin-bottom:4px">Viimeiset 30 pv: '+cnt+' katkoa, yhteensä '+dfmt(tot)+'</div><table class="tab"><tr><th>Alkoi</th><th>Päättyi</th><th>Kesto</th></tr>'+rowsH+'</table>'
+        :'<div class="sub">Ei kirjattuja katkoja.</div>'});
+    }
+
+    // --- järjestelmän kunto ---
+    function srow(name,lvl,txt){return '<tr><td><span class="dot '+lvl+'"></span>'+name+'</td><td>'+txt+'</td></tr>'}
+    function alvl(s,w,b){return s===null?'bad':(s>b?'bad':(s>w?'warn':'ok'))}
+    var sys='';
+    sys+=srow('Kokooja (patterin Plug)',noData?'bad':alvl(age,cfg.stale_warn*60,cfg.stale_bad*60),noData?'ei viestejä':fmtAge(age));
+    sys+=srow('H&amp;T (lämpö, kosteus)',htAge===null?'bad':(htStale?'bad':'ok'),htAge===null?'ei lukemia':fmtAge(htAge));
+    sys+=srow('Sähkövahti (Plus Uni)',outs?(oage>2*3600?'warn':'ok'):'warn',outs?fmtAge(oage):'ei viestejä');
+    if(!noData){
+      sys+=srow('Tuulettimen Plug',d.fan?'ok':'warn',d.fan?'vastaa':'ei vastaa');
+      sys+=srow('Suodattimen Plug',d.filter?'ok':'warn',d.filter?'vastaa':'ei vastaa');
+      sys+=srow('GV2-tila (Plus Uni)',(d.gv2===undefined||d.gv2===null)?'warn':'ok',(d.gv2===undefined||d.gv2===null)?'ei vastaa':'vastaa');
+    }
+    var atxt=al===null?'ei asetettu':(alerts?alerts.length+' viestiä / 12 h':'haku epäonnistui');
+    sys+=srow('Hälytystopic',al===null?'':(alerts?'ok':'warn'),atxt);
+    cards.sys=card({k:'sys',label:NAMES.sys,wide:true,html:'<table class="tab">'+sys+'</table>'});
+
+    // --- hälytykset ---
+    var ah;
+    if(al===null)ah='<div class="sub">Lisää hälytystopic asetuksiin, niin lähetetyt hälytykset näkyvät tässä.</div>';
+    else if(!alerts)ah='<div class="sub">Hälytysten haku epäonnistui ('+esc(al.err)+').</div>';
+    else if(!alerts.length)ah='<div class="sub">Ei hälytyksiä viimeisen 12 tunnin aikana.</div>';
+    else ah=alerts.slice(-15).reverse().map(function(a){
+      return '<details class="al"><summary><span class="dot '+a.lvl+'"></span><b>'+esc(a.title||'Viesti')+'</b><span class="sub">'+tfmt(a.ts)+'</span></summary><div class="sub">'+esc(a.msg)+'</div></details>'}).join('');
+    cards.alerts=card({k:'alerts',label:NAMES.alerts,wide:true,html:ah});
+
+    // --- graafit ---
+    var span=12*3600,times=msgs.map(function(m){return m.ts});
+    function ser(fn,color,name){var pts=[];msgs.forEach(function(m){var v=fn(m);if(typeof v==='number'&&isFinite(v))pts.push([m.ts,v])});return {pts:pts,color:color,name:name}}
+    var bands=[];
+    msgs.forEach(function(m,i){if(m.radiator&&m.radiator.on){var e=i+1<msgs.length?msgs[i+1].ts:now;if(e-m.ts<=GAP)bands.push([m.ts,e])}});
+    var gapNote='Punainen alue: ei dataa (sähkö- tai verkkokatko).';
+    cards.ch_temp=card({k:'ch_temp',label:NAMES.ch_temp,wide:true,html:lineChart([ser(function(m){return m.ht&&m.ht.t},'#f2711c')],times,now,span,1,2,{unit:'°C',bands:bands,hline:cfg.frost})
+      +legend([['Patteri päällä','rgba(242,113,28,.3)'],['Pakkasraja '+cfg.frost+' °C','var(--bad)']])+'<div class="sub">'+gapNote+' Koske graafia nähdäksesi arvon.</div>'});
+    cards.ch_hum=card({k:'ch_hum',label:NAMES.ch_hum,wide:true,html:lineChart([ser(function(m){return m.ht&&m.ht.h},'#2d8cf0')],times,now,span,0,10,{unit:'%'})});
+    cards.ch_pow=card({k:'ch_pow',label:NAMES.ch_pow,wide:true,html:lineChart([
+        ser(function(m){return m.radiator&&m.radiator.w},'#e53e3e','Patteri'),ser(function(m){return m.fan&&m.fan.w},'#0fa3a3','Tuul.'),ser(function(m){return m.filter&&m.filter.w},'#06a5d6','Suod.')],times,now,span,0,20,{unit:'W'})
+        +legend([['Patteri','#e53e3e'],['Tuuletin','#0fa3a3'],['Suodatin','#06a5d6']])+'<div class="sub">'+gapNote+'</div>'});
+    var NOHIST='<div class="sub">Päivittäinen kulutus näkyy, kun historiaa on kertynyt vähintään kahdelta päivältä.</div>';
+    var rows=dailyRows(d.hist),krows=rows.filter(function(r){return r.k});
+    cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6'])+legend([['Patteri','#e53e3e'],['Tuuletin','#0fa3a3'],['Suodatin','#06a5d6']]):NOHIST});
+    var rch=rangeChart(rows);
+    cards.d_temp=card({k:'d_temp',label:NAMES.d_temp,wide:true,html:rch?rch+'<div class="sub">Palkki = päivän alin ja ylin lämpötila.</div>':'<div class="sub">Ei päivähistoriaa.</div>'});
+    var tr=rows.slice(-10).reverse().map(function(r){
+      var kw=r.k?(r.k[0]+r.k[1]+r.k[2]).toFixed(2):'–';
+      return '<tr><td>'+dlabel(r.day)+'</td><td>'+(r.tmin!==null?r.tmin.toFixed(1)+' … '+r.tmax.toFixed(1):'–')+'</td><td>'+(r.hmax!==null?r.hmax.toFixed(0):'–')+'</td><td>'+kw+'</td><td>'+(r.bw||0)+'</td></tr>'}).join('');
+    cards.d_tab=card({k:'d_tab',label:NAMES.d_tab,wide:true,html:rows.length?'<table class="tab"><tr><th>Päivä</th><th>°C</th><th>Kost. max %</th><th>kWh</th><th>Huuhtelut</th></tr>'+tr+'</table>':'<div class="sub">Ei päivähistoriaa.</div>'});
+
+    // --- kokonaistila ---
+    var worst=issues.some(function(i){return i[0]==='bad'})?'bad':(issues.length?'warn':'ok');
+    var h='<div class="big">'+(worst==='ok'?'✓':'!')+'</div><div>';
+    if(worst==='ok'){
+      var bits=['sähkö päällä'];
+      if(typeof ht.t==='number')bits.push(num(ht.t,1)+' °C');
+      if(typeof ht.h==='number')bits.push(num(ht.h,0)+' %');
+      if(d.radiator&&d.radiator.on)bits.push('patteri lämmittää');
+      if(d.fan&&d.fan.on)bits.push('tuuletin käy');
+      h+='<div class="ht">Kaikki kunnossa</div><div class="hs">'+bits.join(' · ')+'</div>';
+    }else{
+      issues.sort(function(a,b){return (a[0]==='bad'?0:1)-(b[0]==='bad'?0:1)});
+      h+='<div class="ht">'+(worst==='bad'?(issues.length===1?'Vika havaittu':issues.length+' ongelmaa'):'Huomioitavaa')+'</div><ul>'
+        +issues.map(function(i){return '<li><span class="dot '+i[0]+'"></span><span>'+i[1]+'</span></li>'}).join('')+'</ul>';
+    }
+    $('status').className='hero '+worst;$('status').innerHTML=h+'</div>';
+
+    // --- asettelu: välilehdet, parittoman pienen kortin venytys ---
+    var html={};
+    TABS.forEach(function(t){
+      var vis=cfg.order.filter(function(k){return cfg.hidden.indexOf(k)<0&&tabOf(k)===t[0]}),out=[],run=[];
+      function flush(){run.forEach(function(o,i){out.push(cardHtml(o,cfg.cols>1&&run.length%2===1&&i===run.length-1))});run=[]}
+      vis.forEach(function(k){var o=cards[k];if(!o)return;if(o.wide){flush();out.push(cardHtml(o,true))}else run.push(o)});
+      flush();
+      html[t[0]]=out.join('')||'<div class="sub">Kaikki tämän välilehden kortit on piilotettu asetuksista.</div>';
+    });
+    TABS.forEach(function(t){$('p-'+t[0]).innerHTML=html[t[0]]});
+    $('upd').textContent=noData?'ei dataa':'päivitetty '+fmtAge(age);
+  }
+
+  function build_tabs(){
+    $('tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'"'+(t[0]===tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('');
+    $('panes').innerHTML=TABS.map(function(t){return '<div id="p-'+t[0]+'" class="grid pane'+(t[0]===tab?' on':'')+'"></div>'}).join('');
+  }
+  function set_tab(t){
+    tab=t;local('tab',t);
+    Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});
+    TABS.forEach(function(x){$('p-'+x[0]).classList.toggle('on',x[0]===t)});
+  }
+  $('tabs').addEventListener('click',function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-tab');if(t)set_tab(t)});
+
+  function parseNtfy(text){
+    var all=[],outs=null;
+    text.split('\n').forEach(function(line){
+      line=line.trim();if(!line)return;
+      try{
+        var ev=JSON.parse(line);
+        if(ev.event!=='message'||!ev.message)return;
+        var d=JSON.parse(ev.message);
+        if(d&&d.v===1&&typeof d.ts==='number'){if(d.type==='outages'){if(!outs||d.ts>=outs.ts)outs=d}else all.push(d)}
+      }catch(e){}
+    });
+    all.sort(function(a,b){return a.ts-b.ts});
+    all.outs=outs;
+    return all;
+  }
+  function getTopic(t){
+    return fetch('https://ntfy.sh/'+encodeURIComponent(t)+'/json?poll=1&since=12h',{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});
+  }
+
+  var lastMsgs=[],lastOuts=null,lastAl=null;
+  function load(){
+    demoMode=false;
+    var topic=store('topic'),atopic=store('atopic');
+    if(!topic){$('setup').classList.add('show');fill_setup();$('upd').textContent='topic puuttuu';
+      $('status').className='hero warn';$('status').innerHTML='<div class="big">!</div><div><div class="ht">Asetukset puuttuvat</div><div class="hs">Anna ntfy-tilatopic alla ja tallenna.</div></div>';return}
+    $('upd').textContent='haetaan…';
+    var pa=atopic?getTopic(atopic).then(parseAlerts,function(e){return {err:e.message}}):Promise.resolve(null);
+    Promise.all([getTopic(topic),pa])
+      .then(function(r){
+        var all=parseNtfy(r[0]);
+        // päivähistoria otetaan uusimmasta viestistä, joka sisältää sen
+        var last=all.length?all[all.length-1]:{v:1,ts:0};
+        if(!last.hist){for(var i=all.length-1;i>=0;i--){if(all[i].hist){last.hist=all[i].hist;break}}}
+        lastMsgs=all;lastOuts=all.outs;lastAl=r[1];lastData=last;render(last,Math.floor(Date.now()/1000),all,all.outs,r[1]);
+      })
+      .catch(function(e){
+        $('upd').textContent='virhe';
+        $('status').className='hero warn';
+        $('status').innerHTML='<div class="big">!</div><div><div class="ht">Tietojen haku epäonnistui</div><div class="hs">'+esc(e.message)+'. Onko puhelimessa nettiyhteys?'+(lastData?' Alla viimeksi haetut tiedot.':'')+'</div></div>';
+      });
+  }
+
+  function demoSet(){
+    var n=Math.floor(Date.now()/1000),msgs=[],i,hist=[],day=Math.floor(n/86400),cr=0,cf=0,cp=0;
+    for(i=72;i>=0;i--){
+      if(i<=40&&i>=34)continue; // esimerkkiaukko
+      var ts=n-i*600,ph=(72-i)/72*Math.PI*2,t=6+2.2*Math.sin(ph),on=t<6.2;
+      msgs.push({v:1,ts:ts,ht:{t:t,h:58+8*Math.sin(ph*1.3),ts:ts},radiator:{on:on,w:on?812:0,kwh:3},fan:{on:false,w:i%23===0?18:0,kwh:.6},filter:{w:i===50?420:3,kwh:.18},gv2:true,total_kwh:4});
+    }
+    for(i=11;i>=0;i--){
+      cr+=Math.random()*4+1;cf+=Math.random()*.2;cp+=Math.random()*.1;
+      hist.push([day-i,+(1+Math.random()*3-i*.1).toFixed(1),+(7+Math.random()*4).toFixed(1),Math.round(60+Math.random()*20),+cr.toFixed(2),+cf.toFixed(2),+cp.toFixed(2),i%3===0?1:0]);
+    }
+    var l=msgs[msgs.length-1];l.ts=n-120;l.ht={t:6.4,h:58,ts:n-300};l.radiator={on:true,w:812,kwh:cr};l.fan={on:false,w:0,kwh:cf};l.filter={w:3,kwh:cp};l.total_kwh=cr+cf+cp;l.hist=hist;
+    l.bw=n-86400-5*3600;l.fanc={h:false,c:false,t:false,lim:[75,65,25,22,10]};
+    var outs={v:1,type:'outages',ts:n-600,down:false,list:[[n-9*86400,n-9*86400+2700],[n-4*86400,n-4*86400+320],[n-2*86400-3600,n-2*86400+1500]]};
+    var al=[{ts:n-9*3600,title:'Sähköt poikki',msg:'Verkkovirta katkesi (esimerkki).',lvl:'bad'},{ts:n-9*3600+1500,title:'Sähkö palasi',msg:'Katko kesti 25 min (esimerkki).',lvl:'ok'}];
+    return {last:l,all:msgs,outs:outs,al:al};
+  }
+  function redraw(){
+    var now=Math.floor(Date.now()/1000);
+    if(demoMode){var d=demoSet();render(d.last,now,d.all,d.outs,d.al)}
+    else if(lastData)render(lastData,now,lastMsgs,lastOuts,lastAl);
+  }
+
+  // --- asetuspaneeli ---
+  var TABNAME={};TABS.forEach(function(t){TABNAME[t[0]]=t[1]});
+  function build_order(){
+    $('order').innerHTML=cfg.order.map(function(k,i){
+      return '<div class="ord"><input type="checkbox" data-k="'+k+'"'+(cfg.hidden.indexOf(k)<0?' checked':'')+'><span>'+NAMES[k]+' <em>'+TABNAME[tabOf(k)]+'</em></span>'
+        +'<button class="alt" data-up="'+i+'">↑</button><button class="alt" data-dn="'+i+'">↓</button></div>';
+    }).join('');
+  }
+  var NUMS=['refresh_min','stale_warn','stale_bad','ht_stale','frost','humid','backwash','bw_days'];
+  function fill_setup(){
+    $('topic').value=store('topic')||'';$('atopic').value=store('atopic')||'';
+    ['theme','fs','cols'].concat(NUMS).forEach(function(k){$(k).value=cfg[k]});
+    $('compact').checked=!!cfg.compact;
+    build_order();
+  }
+  function read_setup(){
+    var n=function(id,def){var v=parseFloat($(id).value);return isFinite(v)?v:def};
+    cfg.theme=$('theme').value;cfg.fs=n('fs',16);cfg.cols=n('cols',2);cfg.compact=$('compact').checked;
+    cfg.refresh_min=Math.max(1,n('refresh_min',1));
+    cfg.stale_warn=Math.max(1,n('stale_warn',20));cfg.stale_bad=Math.max(cfg.stale_warn,n('stale_bad',60));
+    cfg.ht_stale=Math.max(5,n('ht_stale',30));
+    cfg.frost=n('frost',3);cfg.humid=n('humid',75);cfg.backwash=n('backwash',50);cfg.bw_days=Math.max(1,n('bw_days',3));
+    var h=[];Array.prototype.forEach.call($('order').querySelectorAll('input[type=checkbox]'),function(cb){if(!cb.checked)h.push(cb.getAttribute('data-k'))});
+    cfg.hidden=h;
+  }
+  $('order').addEventListener('click',function(e){
+    var up=e.target.getAttribute('data-up'),dn=e.target.getAttribute('data-dn'),i,j;
+    if(up===null&&dn===null)return;
+    read_setup();
+    i=parseInt(up!==null?up:dn,10);j=(up!==null)?i-1:i+1;
+    if(j<0||j>=cfg.order.length)return;
+    var t=cfg.order[i];cfg.order[i]=cfg.order[j];cfg.order[j]=t;
+    build_order();
+  });
+  // teema, koko, sarakkeet ja tiivis näkymä päivittyvät heti
+  ['theme','fs','cols','compact'].forEach(function(id){$(id).onchange=function(){read_setup();apply_theme();redraw()}});
+
+  function schedule(){if(timer)clearInterval(timer);timer=setInterval(function(){if(!demoMode)load()},cfg.refresh_min*60000)}
+
+  $('save').onclick=function(){
+    read_setup();save_cfg();
+    var v=$('topic').value.trim(),av=$('atopic').value.trim();
+    if(v)store('topic',v);
+    store('atopic',av);
+    apply_theme();schedule();
+    $('msg').textContent='Tallennettu.';$('setup').classList.remove('show');
+    if(v&&!demoMode)load();else redraw();
+  };
+  $('demo').onclick=function(){read_setup();apply_theme();demoMode=true;redraw()};
+  $('reset').onclick=function(){
+    var t=$('topic').value,at=$('atopic').value;
+    cfg=JSON.parse(JSON.stringify(DEF));save_cfg();apply_theme();fill_setup();$('topic').value=t;$('atopic').value=at;schedule();redraw();
+    $('msg').textContent='Oletukset palautettu (ntfy-topicit säilyivät).';
+  };
+  $('mkview').onclick=function(){
+    read_setup();save_cfg();
+    var topic=($('topic').value||'').trim()||store('topic'),atopic=($('atopic').value||'').trim()||store('atopic')||'';
+    if(!topic){$('msg').textContent='Anna ensin ntfy-tilatopic ja tallenna.';return}
+    fetch(location.href.split('#')[0].split('?')[0],{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
+      .then(function(src){
+        var data=JSON.stringify({topic:topic,atopic:atopic,cfg:cfg}).replace(/</g,'\\u003c');
+        var out=src.replace('window.VIEWER=null;','window.VIEWER='+data+';');
+        if(out===src)throw new Error('sivupohjaa ei löytynyt');
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));a.download='katsoja.html';
+        document.body.appendChild(a);a.click();a.remove();
+        $('msg').textContent='katsoja.html ladattu. Lataa se samaan paikkaan kuin tämä sivu.';
+      })
+      .catch(function(e){$('msg').textContent='Katsojatiedoston luonti vaatii, että sivu on avattu verkko-osoitteesta (https://). '+e.message});
+  };
+  $('refresh').onclick=load;
+  $('cfg').onclick=function(){fill_setup();$('setup').classList.toggle('show')};
+
+  build_tabs();apply_theme();fill_setup();
+  if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(cfg.theme==='auto')apply_theme()})}catch(e){}
+  load();schedule();
+})();
+</script>
+</body>
+</html>

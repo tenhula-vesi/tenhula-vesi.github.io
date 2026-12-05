@@ -1,0 +1,19 @@
+// KOKOOJA-SKRIPTI - patterin Plug (script 1)
+// Vastaanottaa H&T:n lämpötilan ja kosteuden, ohjaa patteria ja puhallinta,
+// kerää muiden laitteiden tilat ja lähettää yhteenvedon ntfy:hyn 10 min välein.
+// Valvoo H&T:n lukemia, patterin lämmitystä ja suodattimen huuhteluja.
+// Päivähistoria (14+ päivää) tallennetaan Plugin omaan KVS-muistiin.
+
+// ntfy-topicit luetaan Plugin KVS-muistista (avaimet ntfy_tila, ntfy_pakkanen ja ntfy_halytys),
+// jotta ne eivät ole skriptissä. Asetus: ks. salaisuudet.esimerkki.md.
+let TOPIC = "";
+let FROST_TOPIC = "";
+let ALERT_TOPIC = "";
+let FAN_IP = "192.168.50.18";     // tuuletin-Plug
+let FILTER_IP = "192.168.50.22";  // suodatin-Plug
+let GV2_IP = "192.168.50.110";     // Plus Uni (GV2:n apukosketin IN2 = input:1)
+let KEEP = 16;                     // montako päivää säilytetään
+
+// Valvonta (hälytykset ntfy_halytys-topiciin)
+let HT_STALE = 1800;               // s: hälytys, jos H&T:n lukemia ei ole tullut näin pitkään
+let RAD_CHE
