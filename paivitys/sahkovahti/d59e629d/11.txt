@@ -1,0 +1,26 @@
+nnistystä"); return; }
+      rebooting = true;
+      print("ntfy eikä reititin vastaa, käynnistetään uudelleen");
+      Shelly.call("KVS.Set", { key: "wd", value: "1" }, function () { Shelly.call("Shelly.Reboot"); });
+    });
+  }
+}
+
+// Kokoojan vahti: jos kokooja ei vastaa sähköjen ollessa päällä, patterin ohjaus ja
+// lämpötilaseuranta ovat poissa. 404 = skripti kaatunut, ei vastausta = Plug tai WiFi.
+function checkKokooja(s) {
+  if (kokBusy || s.uptime < kokNext) return;
+  kokNext = s.uptime + KOK_EVERY;
+  if (pwr !== true || s.uptime - pwrAt < KOK_GRACE) return;
+  kokBusy = true;
+  Shelly.call("HTTP.GET", { url: "http://" + KOKOOJA_IP + "/script/1/tila", timeout: 10 }, function (r, err) {
+    kokBusy = false;
+    if (err === 0 && r && r.code === 200) {
+      kokFails = 0;
+      if (kokDown) {
+        kokDown = false;
+        notify("Ohjaus vastaa taas", "default", "white_check_mark", "Patterin ja puhaltimen ohjaus vastaa taas.");
+      }
+      return;
+    }
+    if (r) { kokFailed(r.code); retur

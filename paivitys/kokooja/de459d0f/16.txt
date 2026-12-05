@@ -1,0 +1,26 @@
+l = kr;
+  getJson(FAN_IP, "/rpc/Switch.GetStatus?id=0", function (f) {
+    if (f) {
+      let kf = f.aenergy.total / 1000;
+      o.fan = { on: f.output, w: f.apower, kwh: r2(kf) };
+      fanOn = f.output;
+      cur[5] = r2(kf); total += kf;
+    }
+    getJson(FILTER_IP, "/rpc/Switch.GetStatus?id=0", function (p) {
+      if (p) {
+        let kp = p.aenergy.total / 1000;
+        o.filter = { w: p.apower, kwh: r2(kp) };
+        cur[6] = r2(kp); total += kp;
+      }
+      getJson(GV2_IP, "/rpc/Input.GetStatus?id=1", function (g) {
+        if (g) o.gv2 = g.state;
+        o.total_kwh = r2(total);
+        if (nowTs() - lastSave > 1800) saveRec();   // max 2 kirjoitusta/h
+        send(o);
+      });
+    });
+  });
+  return true;
+}
+
+Timer.set(30000, true, watch);

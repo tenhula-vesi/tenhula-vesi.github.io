@@ -1,0 +1,36 @@
+ o.i, value: JSON.stringify([o.s, e]) });
+}
+
+function addEntry(L, u) {
+  let o = { s: toUnix(u), e: 0, su: u, eu: null, i: L.total % L.keep };
+  L.total++;
+  if (L.list.length >= L.keep) {
+    let n = [];
+    for (let k = 1; k < L.list.length; k++) n.push(L.list[k]);
+    L.list = n;
+  }
+  L.list.push(o);
+  save(L, o);
+  Shelly.call("KVS.Set", { key: L.p + "n", value: JSON.stringify(L.total) });
+}
+
+function openEntry(L) {
+  let last = L.list.length ? L.list[L.list.length - 1] : null;
+  return (last !== null && !last.e && last.eu === null) ? last : null;
+}
+
+// Täydennä alku- ja loppuajat, jotka kirjattiin ennen kellon synkronointia
+function resolveL(L) {
+  for (let k = 0; k < L.list.length; k++) {
+    let o = L.list[k];
+    let ch = false;
+    if (!o.s && o.su !== null) { o.s = toUnix(o.su); if (o.s) ch = true; }
+    if (!o.e && o.eu !== null) { o.e = toUnix(o.eu); if (o.e) ch = true; }
+    if (ch) save(L, o);
+  }
+}
+function resolve() { resolveL(OUT); resolveL(GVL); }
+
+function listOf(L) {
+  let l = [];
+  for

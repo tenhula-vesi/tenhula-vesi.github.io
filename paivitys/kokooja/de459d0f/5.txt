@@ -1,0 +1,31 @@
+tion: "view", label: "Avaa Kaivohuone", url: PAGE_URL }] });
+}
+
+function alert(title, prio, tags, body) {
+  if (aq.length >= 5) {
+    let n = [];
+    for (let k = 1; k < aq.length; k++) n.push(aq[k]);
+    aq = n;
+  }
+  aq.push({ title: title, prio: prio, tags: tags, body: body });
+  print(title + ": " + body);
+}
+
+function alertPump() {
+  if (aBusy || aq.length === 0 || ALERT_TOPIC === "") return;
+  let m = aq[0];
+  aBusy = true;
+  Shelly.call("HTTP.Request", { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(ALERT_TOPIC, m), timeout: 10 },
+    function (r, err) {
+      aBusy = false;
+      if (err === 0 && r && r.code === 200) {
+        let n = [];
+        for (let k = 0; k < aq.length; k++) if (aq[k] !== m) n.push(aq[k]);
+        aq = n;
+      }
+    });
+}
+
+// Tilaviesti (yhteenveto) 10 min välein ja lisäksi heti (15 s viiveellä, ettei tehot ole kesken
+// kytkennän), kun patteri tai puhallin kytkeytyy tai huuhtelu alkaa; vähintään 2 min väli.
+// Muutoksen jälkeinen viesti aloittaa 10 min jakso
