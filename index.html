@@ -472,7 +472,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       var why='';
       if(fc){
         var rs=[];if(fc.h)rs.push('kosteus');if(fc.t)rs.push('lämpö');
-        if(f.on)why=rs.length?'käy: '+rs.join(' ja '):'käy (käsin päälle?)';
+        if(f.on)why=rs.length?'käy: '+rs.join(' ja '):'manuaalinen';
         else if(rs.length&&d.radiator&&d.radiator.on)why='estetty: patteri päällä';
         else if(fc.c)why='kosteusohjaus estetty: alle '+fc.lim[4]+' °C';
         else why='ei tarvetta';
