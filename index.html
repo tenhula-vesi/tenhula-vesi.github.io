@@ -554,12 +554,15 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       cards.filter=card({k:'filter',label:NAMES.filter,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
     }
 
-    var tsub;
+    // kulutus: tänään (vuorokauden alusta) ja viikko (7 vrk, tai lyhyempi jakso kunnes historiaa kertyy)
+    var tval='–',tsub='näkyy vuorokauden kuluttua';
     if(use.today){
-      tsub='tänään';
-      if(use.week&&use.week.days>1)tsub+='<br><b>'+(use.week.days===7?'viikko':use.week.days+' vrk')+' '+num(sum3(use.week.k),1)+' kWh</b>';
-    }else tsub='näkyy vuorokauden kuluttua';
-    cards.total=card({k:'total',label:NAMES.total,value:use.today?num(sum3(use.today),2)+' <small>kWh</small>':'–',sub:tsub});
+      tval=num(sum3(use.today),2)+' <small>kWh tänään</small>';
+      tsub='';
+      if(use.week&&use.week.days>1)tval+='<br>'+num(sum3(use.week.k),1)+' <small>kWh '+(use.week.days>=7?'viikossa':use.week.days+' vrk')+'</small>';
+      else tsub='viikon kulutus kertyy';
+    }
+    cards.total=card({k:'total',label:NAMES.total,value:tval,sub:tsub});
 
     // käsiohjaus (vain ylläpitäjä: komentotopic omissa asetuksissa, ei katsojalinkissä)
     if(!VIEW){
