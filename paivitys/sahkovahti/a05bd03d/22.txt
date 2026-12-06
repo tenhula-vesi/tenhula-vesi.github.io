@@ -1,0 +1,26 @@
+ got = false;
+    for (let k = 0; k < lines.length; k++) {
+      if (lines[k].slice(0, 1) !== "{") continue;
+      let m = JSON.parse(lines[k]);
+      if (m.event !== "message" || typeof m.title !== "string" || m.time < alSince) continue;
+      let c = TITLES.indexOf(m.title);
+      addEntry(AL, null, m.time, c < 0 ? 99 : c + 1);   // 1.. (0 = tyhjä)
+      alSince = m.time + 1; got = true;
+    }
+    if (got) statusDue = true;
+  });
+}
+
+// Kokoojan vahti: jos kokooja ei vastaa sähköjen ollessa päällä, patterin ohjaus ja
+// lämpötilaseuranta ovat poissa. 404 = skripti kaatunut, ei vastausta = Plug tai WiFi.
+function checkKokooja(s) {
+  if (kokBusy || s.uptime < kokNext) return;
+  kokNext = s.uptime + KOK_EVERY;
+  if (pwr !== true || s.uptime - pwrAt < KOK_GRACE) return;
+  kokBusy = true;
+  Shelly.call("HTTP.GET", { url: "http://" + KOKOOJA_IP + "/script/1/tila", timeout: 10 }, function (r, err) {
+    kokBusy = false;
+    if (err === 0 && r && r.code === 200) {
+      kokFails = 0;
+      if (kokDown) {
+   

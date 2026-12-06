@@ -1,0 +1,19 @@
+nta eivät toimi.");
+  }
+}
+
+// Diagnostiikka: http://<Unin IP>/script/<id>/tila
+HTTPServer.registerEndpoint("tila", function (req, res) {
+  let s = sys();
+  res.code = 200;
+  res.body = "jannite: " + Shelly.getComponentStatus("voltmeter", 100).voltage +
+    ", sahko: " + pwr + ", input " + GV2_IN + ": " + Shelly.getComponentStatus("input", GV2_IN).state +
+    ", gv2: " + gv2 + ", katkoja: " + OUT.list.length + "/" + OUT.total + ", gv2-pois: " + GVL.list.length + "/" + GVL.total + ", halytyksia: " + AL.list.length + "/" + AL.total + ", jonossa: " + queue.length +
+    ", epaonnistuneita: " + fails + ", viimeisin onnistunut lahetys: " + (s.uptime - lastOk) + " s sitten" +
+    ", topicit: " + (ALERT ? "halytys ok" : "HALYTYS PUUTTUU") + ", " + (STATUS ? "tila ok" : "TILA PUUTTUU");
+  res.send();
+});
+
+// Kokooja hakee pumpun tiedot: on, n = käynnistykset ja s = käyntiaika yhteensä, r = nykyinen käynti (s), h = käynnistykset tunnissa, kw
+HTTPServer.registerEndpoint("pumppu", function (req, res) {
+  let u = sys

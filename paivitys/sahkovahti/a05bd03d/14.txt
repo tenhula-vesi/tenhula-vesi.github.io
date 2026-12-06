@@ -1,0 +1,24 @@
+MAXH && u - puFreqAt > 3600) {
+      puFreqAt = u;
+      notify("Pumppu käynnistyy liian tiheään", "high", "warning",
+        "Kaivopumppu on käynnistynyt " + h.length + " kertaa tunnin aikana (suurin sallittu " + PU_MAXH + "). " +
+        "Syy voi olla vuoto tai painesäiliön esipaine. Tarkista putket ja painesäiliö.");
+    }
+  } else {
+    puS += u - puStart;
+    if (puLong) {
+      puLong = false;
+      notify("Pumppu pysähtyi", "default", "white_check_mark",
+        "Kaivopumppu pysähtyi" + klo(toUnix(u)) + " käytyään yhtäjaksoisesti " + dur(u - puStart) + ".");
+    }
+  }
+}
+function checkPump(u) {
+  if (puOn && !puLong && u - puStart > PU_LONG) {
+    puLong = true;
+    notify("Pumppu käy jatkuvasti", "urgent", "rotating_light",
+      "Kaivopumppu on käynyt yhtäjaksoisesti " + dur(u - puStart) + ". Syy voi olla vuoto, putkirikko tai jäätynyt putki. " +
+      "Tarkista kaivohuone ja putket; tarvittaessa käännä moottorinsuoja pois.");
+  }
+  if (puDirty && u - puSaved >= PU_SAVE) {
+    pu
