@@ -1,0 +1,28 @@
+_GRACE) return;
+  kokBusy = true;
+  Shelly.call("HTTP.GET", { url: "http://" + KOKOOJA_IP + "/script/1/tila", timeout: 10 }, function (r, err) {
+    kokBusy = false;
+    if (err === 0 && r && r.code === 200) {
+      kokFails = 0;
+      if (kokDown) {
+        kokDown = false;
+        notify("Ohjaus vastaa taas", "default", "white_check_mark", "Patterin ja puhaltimen ohjaus vastaa taas.");
+      }
+      return;
+    }
+    if (r) { kokFailed(r.code); return; }      // HTTP-vastaus tuli: Plug toimii, skripti ei
+    // ei vastausta: jos reititinkään ei vastaa, vika on Unin omassa WiFissä, ei kokoojassa
+    kokBusy = true;
+    Shelly.call("HTTP.GET", { url: "http://" + GATEWAY + "/", timeout: 10 }, function (g, gerr) {
+      kokBusy = false;
+      if (gerr === 0 && g) kokFailed(0);
+    });
+  });
+}
+
+function kokFailed(code) {
+  kokFails++;
+  if (kokFails >= KOK_FAILS && !kokDown) {
+    kokDown = true;
+    notify("Ohjaus ei vastaa", "high", "warning",
+      "Ohjaus ei vastannut " + KOK_FAILS + " peräkkäiseen tark

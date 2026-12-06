@@ -1,0 +1,14 @@
+, "Ohjaus vastaa taas", "Sähkövahti käynnistyi uudelleen", "Mökki ei vastaa", "Yhteys mökille palasi",
+  "Akku loppumassa", "Lämpö- ja kosteustieto puuttuu", "Lämpö- ja kosteustieto palasi", "Patteri ei lämmitä",
+  "Suodatin ei ole huuhdellut", "Pakkasvaroitus"];
+let alBusy = false; let alNext = 30; let alSince = 0;
+let dm = null; let dmBusy = false; let dmNext = 20; let dmDel = null;   // dm = [id, laukeamisaika]
+let batWarned = false;
+let pwr = null; let pwrRaw = null; let pwrCnt = 0; let pwrSince = 0;
+let gv2 = null; let gv2Raw = null; let gv2Cnt = 0; let gv2Since = 0;
+let queue = [];           // hälytykset: {title, prio, tags, body}
+let statusDue = true;
+let busy = false; let nextTry = 0; let fails = 0; let failSince = 0; let lastOk = 0; let lastStatus = 0;
+let wdBoot = false; let rebooting = false; let gwBusy = false; let gwNext = 0;
+let pwrAt = 0;            // uptime, jolloin sähkön tila viimeksi muuttui
+let kokBusy = false; let kokNext = KOK_EVERY; let kokFails = 0; let kokDown = false;

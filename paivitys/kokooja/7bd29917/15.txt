@@ -1,0 +1,19 @@
+< n.t_on &&
+      n.t_min >= -20 && n.t_min <= 30;
+    if (ok) {
+      FAN = n;
+      Shelly.call("KVS.Set", { key: "fan", value: JSON.stringify(FAN) });
+      fanEval(radiatorOn());
+    } else res.code = 400;
+  }
+  res.body = (res.code === 400 ? "VIRHE: pois-rajan on oltava paalle-rajaa pienempi (kosteus 0-100 %, lampo -20...50 C, t_min -20...30 C). " : "") +
+    "Kosteusohjaus: paalle >= " + FAN.h_on + " %, pois <= " + FAN.h_off + " %, vain kun lampo >= " + FAN.t_min +
+    " C. Lampoohjaus: paalle >= " + FAN.t_on + " C, pois <= " + FAN.t_off +
+    " C. Puhallin kay, jos jompikumpi ohjaus on paalla, mutta ei koskaan patterin ollessa paalla." +
+    " Nyt: t=" + st.t + ", h=" + st.h + ", kosteusohjaus " + (fanHum && humOk ? "paalla" : "pois") + ", lampoohjaus " + (fanTemp ? "paalla" : "pois") +
+    ", patteri " + (radiatorOn() ? "paalla" : "pois") + ", puhallin " + (fanWant ? "paalla" : "pois") + ".";
+  res.send();
+});
+
+// Käsiohjaus: /script/1/tila?laite=patteri|puhallin&tila=paalle|pois|auto&min=60
+// (tila

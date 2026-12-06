@@ -181,10 +181,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function local(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
-  var KEYS=['pwr','temp','hum','radiator','fan','gv2','filter','total','sys','alerts','ch_temp','ch_hum','ch_pow','pwr_log','gv2_log','d_kwh','d_temp','d_tab','ctl'];
-  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_temp:'Lämpötila päivittäin',d_tab:'Päivätaulukko'};
+  var KEYS=['pwr','temp','hum','radiator','fan','gv2','filter','total','sys','alerts','ch_temp','ch_hum','ch_pow','pwr_log','gv2_log','al_log','d_kwh','d_temp','d_tab','ctl'];
+  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_temp:'Lämpötila päivittäin',d_tab:'Päivätaulukko'};
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
-  var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
+  var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
   function tabOf(k){return TAB[k]||'nyt'}
   var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,frost:3,humid:75,backwash:50,bw_days:3,
            order:KEYS.slice(),hidden:[]};
@@ -235,7 +235,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function num(v,d){return (typeof v==='number'&&isFinite(v))?fx(v,d):'–'}
   function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',ctl:'🎛️',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
+  var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',ctl:'🎛️',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',al_log:'🔔',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
   // kortti = {k,label,value,sub,cls,ageCls,wide,html}; html muodostetaan vasta asettelussa
   function card(o){return o}
   // Iso alkukirjain jokaisen rivin (<br>) alkuun, tagit ohitetaan: "pois" -> "Pois", "<b>ei tarvetta</b>" -> "<b>Ei tarvetta</b>"
@@ -403,6 +403,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 
   // ---------- hälytystopic ----------
   // vanhat ASCII-otsikot (ennen JSON-julkaisua) -> nykyiset
+  // sama järjestys kuin sahkovahti.js TITLES (koodi = indeksi + 1); ALOK = kuittaukset (vihreä)
+  var ALTITLES=['Sähköt poikki','Sähkö palasi','Pumpun moottorinsuoja pois päältä','Pumpun moottorinsuoja päällä','Ohjaus ei vastaa','Ohjaus vastaa taas',
+    'Sähkövahti käynnistyi uudelleen','Mökki ei vastaa','Yhteys mökille palasi','Akku loppumassa','Lämpö- ja kosteustieto puuttuu','Lämpö- ja kosteustieto palasi',
+    'Patteri ei lämmitä','Suodatin ei ole huuhdellut','Pakkasvaroitus'],ALOK=[2,4,6,7,9,12];
   var ATITLE={'Sahkot poikki':'Sähköt poikki','Sahko palasi':'Sähkö palasi','GV2 paalla':'Pumpun moottorinsuoja päällä','GV2 pois paalta':'Pumpun moottorinsuoja pois päältä',
     'Sahkovahti kaynnistyi uudelleen':'Sähkövahti käynnistyi uudelleen','Kokooja ei vastaa':'Ohjaus ei vastaa','Kokooja vastaa taas':'Ohjaus vastaa taas',
     'Lampotilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lampotilatieto palasi':'Lämpö- ja kosteustieto palasi','Lämpötilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lämpötilatieto palasi':'Lämpö- ja kosteustieto palasi','Suodatin ei ole huuhdellut':'Suodatin ei ole huuhdellut',
@@ -430,7 +434,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var age=now-d.ts,noData=!d.ts,fresh=!noData&&age<=cfg.stale_bad*60;
     var knownDown=!!(outs&&outs.down);
     var list=outs?(outs.list||[]).filter(function(x){return x&&x.length>=2}):[],lastO=list.length?list[list.length-1]:null;
-    if(knownDown&&lastO)add('bad','Sähköt poikki alkaen '+tfmt(lastO[0])+' ('+dfmt(Math.max(0,now-lastO[0]))+').');
+    // akku: arvio katkon alusta (sähkövahdin bat = arvioitu riittävyys tunteina; jännitettä ei mitata)
+    var batEnd=knownDown&&lastO&&outs.bat?lastO[0]+outs.bat*3600:null;
+    var batTxt=batEnd?(batEnd>now?'akku riittää arviolta klo '+hm(batEnd)+(batEnd-now>86400?' ('+dmy(batEnd)+')':'')+' asti':'akun arvioitu aika on kulunut, tietoja ei ehkä tule'):'';
+    if(knownDown&&lastO)add('bad','Sähköt poikki alkaen '+tfmt(lastO[0])+' ('+dfmt(Math.max(0,now-lastO[0]))+')'+(batTxt?' – '+batTxt:'')+'.');
     if(noData)add('bad','Ei tilaviestejä ohjaukselta 12 tuntiin. Mökin sähkö, verkko tai ohjaus on poikki.');
     else if(age>cfg.stale_bad*60){if(!knownDown)add('bad','Ei yhteyttä mökille: viimeisin tieto '+fmtAge(age)+'. Sähkö tai verkko voi olla poikki.')}
     else if(age>cfg.stale_warn*60){if(!knownDown)add('warn','Tieto vanhenee: viimeisin päivitys '+fmtAge(age)+'.')}
@@ -579,9 +586,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'–',sub:'ei tietoa (sähkövahti ei ole lähettänyt)',cls:'warn'});
       cards.pwr_log=card({k:'pwr_log',label:NAMES.pwr_log,wide:true,html:'<div class="sub">Sähkövahti ei ole vielä lähettänyt lokia.</div>'});
       cards.gv2_log=card({k:'gv2_log',label:NAMES.gv2_log,wide:true,html:'<div class="sub">Sähkövahti ei ole vielä lähettänyt lokia.</div>'});
+      cards.al_log=card({k:'al_log',label:NAMES.al_log,wide:true,html:'<div class="sub">Sähkövahti ei ole vielä lähettänyt hälytyshistoriaa.</div>'});
     }else{
       if(knownDown&&lastO){
-        cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'katko',cls:'bad',sub:'alkoi '+tfmt(lastO[0])+' · kestänyt '+dfmt(Math.max(0,now-lastO[0]))});
+        cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'katko',cls:'bad',sub:'alkoi '+tfmt(lastO[0])+' · kestänyt '+dfmt(Math.max(0,now-lastO[0]))+(batTxt?'<br><b>'+batTxt+'</b>':'')});
       }else{
         if(oage>2*3600)add('warn','Sähkövahdilta ei tietoa: viimeisin '+fmtAge(oage)+'.');
         cards.pwr=card({k:'pwr',label:NAMES.pwr,value:'päällä',cls:oage>2*3600?'warn':'ok',sub:lastO?'edellinen katko '+dmy(lastO[0])+(lastO[1]?', kesto '+dfmt(lastO[1]-lastO[0]):''):'ei katkoja kirjattu'+(oage>2*3600?' · tieto vanha':'')});
@@ -601,6 +609,13 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       cards.gv2_log=card({k:'gv2_log',label:NAMES.gv2_log,wide:true,html:glist.length
         ?'<div class="sub" style="margin-bottom:4px">Viimeiset 30 pv: '+gcnt+(gcnt===1?' kerran':' kertaa')+', yhteensä '+dfmt(gtot)+'</div><table class="tab"><tr><th>Pois</th><th>Päälle</th><th>Kesto</th></tr>'+grows+'</table>'
         :'<div class="sub">Moottorinsuoja ei ole ollut pois päältä.</div>'});
+      // hälytyshistoria (sähkövahti tallentaa hälytystopicin viestit; koodi = ALTITLES-indeksi + 1)
+      var alh=(outs.al||[]).filter(function(x){return x[0]>=since30}).sort(function(a,b){return b[0]-a[0]});
+      var alrows=alh.slice(0,20).map(function(x){var t=ALTITLES[x[1]-1]||'Muu hälytys';
+        return '<tr><td><span class="dot '+(ALOK.indexOf(x[1])>=0?'ok':'bad')+'"></span>'+tfmt(x[0])+'</td><td>'+t+'</td></tr>'}).join('');
+      cards.al_log=card({k:'al_log',label:NAMES.al_log,wide:true,html:Array.isArray(outs.al)
+        ?(alh.length?'<div class="sub" style="margin-bottom:4px">'+alh.length+' hälytystä'+(alh.length>20?', näytetään 20 uusinta':'')+'</div><table class="tab">'+alrows+'</table>':'<div class="sub">Ei hälytyksiä viimeisen 30 päivän aikana.</div>')
+        :'<div class="sub">Sähkövahti ei ole vielä lähettänyt hälytyshistoriaa.</div>'});
     }
 
     // --- järjestelmän kunto ---
@@ -620,6 +635,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     }
     var atxt=al===null?'ei asetettu':(alerts?alerts.length+' viestiä / 12 h':'haku epäonnistui');
     sys+=srow('Hälytykset',al===null?'':(alerts?'ok':'warn'),atxt);
+    if(Array.isArray(d.upd)&&d.upd.length)sys+=srow('Ohjelmistopäivitys','','saatavilla: '+d.upd.join(', ')+' (asenna käsin mökillä)');
     cards.sys=card({k:'sys',label:NAMES.sys,wide:true,html:'<table class="tab">'+sys+'</table>'});
 
     // --- hälytykset ---

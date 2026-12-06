@@ -1,0 +1,26 @@
+_DAYS * 86400) {
+      bwAlerted = true;
+      alert("Suodatin ei ole huuhdellut", "default", "warning",
+        "Edellisestä huuhtelusta on " + ("" + Math.round((now - bwLast) / 43200) / 2).split(".").join(",") + " vrk (pitäisi olla 3 vrk välein klo 2). Tarkista suodatin ja sen pistorasia.");
+    }
+  }
+  alertPump();
+}
+
+// ---------- puhallin ----------
+function fanSet(on) {
+  fanOn = on;
+  let q = on ? "true&toggle_after=" + FAN_HOLD : "false";
+  Shelly.call("HTTP.GET", { url: "http://" + FAN_IP + "/rpc/Switch.Set?id=0&on=" + q, timeout: 5 });
+}
+
+// rad = patterin tila (true = päällä). Päällä oleva ohjaus uusitaan joka lukemalla (toggle_after).
+function fanEval(rad) {
+  if (st.h !== null) { if (st.h >= FAN.h_on) fanHum = true; if (st.h <= FAN.h_off) fanHum = false; }
+  if (st.t !== null) {
+    if (st.t >= FAN.t_on) fanTemp = true;
+    if (st.t <= FAN.t_off) fanTemp = false;
+    if (st.t < FAN.t_min) humOk = false;          // 1 °C hystereesi
+    if (st.t >= FAN.t_min + 1) humOk = true;
+  }
+  let m

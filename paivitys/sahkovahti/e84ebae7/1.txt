@@ -1,0 +1,15 @@
+tä lukemaa (1 s välein) ennen tilanmuutosta
+let GV2_IN = 1;           // IN2 = input:1
+let GV2_ON = true;        // input-tila, kun GV2 on päällä (kosketin kiinni)
+let GV2_N = 3;
+let KEEP = 40;            // montako katkoa säilytetään
+let STATUS_EVERY = 3600;  // s: lokin julkaisu tilatopiciin
+let WD_S = 3600;          // s: uudelleenkäynnistys, jos lähetys ei ole onnistunut näin pitkään...
+let GATEWAY = "192.168.50.1";  // ...eikä reititin vastaa (jos vastaa, vika on mobiiliverkossa, ei Unin WiFissä)
+let KOKOOJA_IP = "192.168.1.63";  // kokoojan vahti: /script/1/tila 10 min välein, kun sähköt ovat päällä
+let KOK_EVERY = 600;
+let KOK_FAILS = 2;        // näin monta peräkkäistä epäonnistumista -> hälytys
+let KOK_GRACE = 600;      // s: sähkön palattua odotetaan, että Plug ja skripti käynnistyvät
+let BAT_H = 16;           // h: arvioitu akun riittävyys katkossa (reititin + Uni ~7 W, 138 Wh; MITTAAMATTA)
+let BAT_WARN_H = 4;       // h ennen arvioitua loppua: "Akku loppumassa"
+let

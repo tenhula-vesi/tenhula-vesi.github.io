@@ -1,0 +1,20 @@
+toja eikä hälytyksiä ennen kuin sähkö palaa.");
+}
+
+// "Mökki ei vastaa": ajastettu hälytys (ntfy delay) uusitaan DM_EVERY välein ja edellinen poistetaan.
+// Jos Uni, reititin, mobiiliyhteys tai akku pettää, viimeisin ajastettu hälytys laukeaa itsestään.
+function deadman(s) {
+  if (!s.unixtime || ALERT === "") return false;
+  if (dmDel !== null) {                     // edellisen poisto epäonnistui: yritetään uudelleen
+    if (dmDel[1] <= s.unixtime) { dmDel = null; return false; }
+    dmBusy = true; let id = dmDel[0];
+    Shelly.call("HTTP.Request", { method: "DELETE", url: "https://ntfy.sh/" + ALERT + "/" + id, timeout: 10 }, function (r, err) {
+      dmBusy = false;
+      if (err === 0 && r && r.code === 200) dmDel = null;
+    });
+    return true;
+  }
+  if (s.uptime < dmNext) return false;
+  dmBusy = true;
+  let m = { title: "Mökki ei vastaa", prio: "high", tags: "warning",
+    body: "Kaivohuoneesta ei ole tullut tietoja yli 2 tuntiin. Mökin sähkö ja akku, mobiiliyhteys tai reititin voi 

@@ -1,0 +1,24 @@
+ === null ? null : [m.on ? 1 : 0, Math.round(m.until - uptime())]; }
+
+// ---------- käynnistys ----------
+// Palauta tämän päivän keskeneräinen tieto käynnistyksen jälkeen. Sähkökatkon jälkeen
+// skripti käynnistyy ennen kellon synkronointia, joten odotetaan, että päivä tiedetään.
+function restore() {
+  let d = localDay();
+  if (d === 0) { Timer.set(5000, false, restore); return; }
+  Shelly.call("KVS.Get", { key: "d" + (d % KEEP) }, function (r, err) {
+    if (err === 0 && r && r.value) {
+      let x = JSON.parse(r.value);
+      if (x && x[0] === d) { cur = x; while (cur.length < REC_N) cur.push(0); }
+    }
+    restored = true;
+  });
+}
+
+// KVS-arvot yksi kerrallaan (max 5 samanaikaista kutsua), sitten päivän tieto
+getKvs("ntfy_tila", function (a) {
+  if (a) TOPIC = a; else print("KVS-avain puuttuu: ntfy_tila");
+  getKvs("ntfy_pakkanen", function (b) {
+    if (b) FROST_TOPIC = b; else print("KVS-avain puuttuu: ntfy_pakkanen");
+    getKvs("ntfy_halytys", function (c) {
+      if (c) ALERT_TOPI
