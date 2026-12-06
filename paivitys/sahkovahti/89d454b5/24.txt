@@ -1,0 +1,29 @@
+h, kw: PU_KW,
+    input: Shelly.getComponentStatus("input", PU_IN).state });
+  res.send();
+});
+
+// ---------- käynnistys: topicit, vahtikoiran merkki ja katkoloki KVS:stä ----------
+function getKvs(key, cb) {
+  Shelly.call("KVS.Get", { key: key }, function (r, err) { cb(err === 0 && r ? r.value : null); });
+}
+
+// Lataa lokin L lohkot c..last yksi kerrallaan, sitten done()
+function loadNext(L, c, last, done) {
+  if (c > last) { done(); return; }
+  getKvs(L.p + (c % (L.keep / L.ch)), function (v) {
+    if (v && v.slice(0, 2) === "[[") {      // vanha muoto (yksi merkintä/avain) ohitetaan
+      let x = JSON.parse(v);
+      for (let j = 0; j < x.length; j++) if (c * L.ch + j < L.total)
+        L.list.push({ s: x[j][0], e: x[j][1], su: null, eu: null, n: c * L.ch + j });
+    }
+    loadNext(L, c + 1, last, done);
+  });
+}
+
+function loadLog(L, done) {
+  getKvs(L.p + "n", function (n) {
+    L.total = n ? JSON.parse(n) : 0;
+    if (L.total === 0) { done(); return; }
+    let last = Math.floor((L.total - 1) / L.ch);
+ 

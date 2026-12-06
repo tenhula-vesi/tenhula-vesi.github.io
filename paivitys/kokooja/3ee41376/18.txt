@@ -1,0 +1,16 @@
+.min(lastCollect, uptime() - 120);   // käsiohjaus näkyy sovelluksessa heti (ei 2 min:n odotusta)
+  res.code = 200;
+  res.body = q.tila === "auto" ? name + ": automaatti" :
+    name + " " + (q.tila === "paalle" ? "päälle" : "pois") + " " + min + " min, sitten automaatti" +
+    (k === "f" && q.tila === "paalle" && rad ? " (estetty niin kauan kuin patteri on päällä)" : "") +
+    (k === "r" && q.tila === "pois" && rad ? " (pakkassuoja pitää patterin päällä)" : "");
+  res.send();
+}
+
+// Diagnostiikka: http://<Plugin IP>/script/1/tila (Plus Uni valvoo kokoojaa tämän kautta)
+HTTPServer.registerEndpoint("tila", function (req, res) {
+  if ((req.query || "").indexOf("laite=") >= 0) { kasi(req, res); return; }
+  res.code = 200;
+  res.body = "lampo-lukemia: " + st.n + ", kosteus-lukemia: " + st.hn + ", t=" + st.t + ", h=" + st.h +
+    ", viimeisin: " + st.ts + ", nyt: " + nowTs() + ", halytysjonossa: " + aq.length +
+    ", viimeisin huuhtelu: " + bwLast + ", kasiohjaus: " + JSON.stringify({ r

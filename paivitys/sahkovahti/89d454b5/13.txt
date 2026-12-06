@@ -1,0 +1,21 @@
+ (open && open.su !== null ? " Se oli pois " + dur(u - open.su) + "." : "") + " Pumppu voi käydä.");
+  else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
+    "Pumpun moottorinsuoja on pois päältä" + klo(toUnix(u)) +
+    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+
+// ---------- kaivopumppu ----------
+function puRun(u) { return puS + (puOn ? u - puStart : 0); }
+function setPump(on, u) {
+  let first = (puOn === null);
+  puOn = on; puDirty = true;
+  if (first) { if (on) puStart = u; return; }   // käynnistyksessä käynnissä: ei lasketa käynnistykseksi
+  if (on) {
+    puStart = u; puN++;
+    let h = [];
+    for (let k = 0; k < puHour.length; k++) if (u - puHour[k] < 3600) h.push(puHour[k]);
+    h.push(u); puHour = h;
+    if (h.length > PU_MAXH && u - puFreqAt > 3600) {
+      puFreqAt = u;
+      notify("Pumppu käynnistyy liian tiheään", "high", "warning",
+        "Kaivopumppu on käynnistynyt " + h.length + " kertaa tunnin aikana (suurin sallitt

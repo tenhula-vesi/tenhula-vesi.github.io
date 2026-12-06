@@ -1,0 +1,12 @@
+           // h: arvioitu akun riittävyys katkossa (reititin + Uni ~7 W, 138 Wh; MITTAAMATTA)
+let BAT_WARN_H = 4;       // h ennen arvioitua loppua: "Akku loppumassa"
+let DM_EVERY = 7200;      // s: "Mökki ei vastaa" -hälytys ajastetaan uudelleen näin usein...
+let DM_DELAY = "4h";      // ...näin pitkälle eteenpäin (ntfy delay). Jos Uni hiljenee, se laukeaa 2-4 h:ssa.
+let AL_EVERY = 300;       // s: hälytystopicin luku hälytyshistoriaan
+// Kaivopumppu (EMS DX 3-05, 3 x 400 V, 0,55 kW, nimellisvirta 1,6 A, max 20 käynnistystä/h):
+// virtakytkin pumpun johtimen ympärillä -> IN1. Kulutus = käyntiaika x PU_KW (arvio).
+let PU_IN = 0;            // IN1 = input:0
+let PU_ON = true;         // input-tila, kun pumppu käy (tarkistettava asennuksessa)
+let PU_N = 2;             // peräkkäistä lukemaa (1 s) ennen tilanmuutosta
+let PU_KW = 0.85;         // kW: ottoteho (0,55 kW akseliteho / hyötysuhde; tarkista pihtimittarilla)
+let PU_LONG = 1800;       // s: yhtäjaksoinen käynti -> "Pumppu käy jatkuva

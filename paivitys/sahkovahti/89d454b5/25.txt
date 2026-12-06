@@ -1,0 +1,29 @@
+   let first = last - L.keep / L.ch + 1;
+    loadNext(L, first < 0 ? 0 : first, last, done);
+  });
+}
+
+getKvs("ntfy_halytys", function (a) {
+  if (a) ALERT = a; else print("KVS-avain puuttuu: ntfy_halytys");
+  getKvs("ntfy_tila", function (t) {
+    if (t) STATUS = t; else print("KVS-avain puuttuu: ntfy_tila");
+    getKvs("wd", function (w) {
+      wdBoot = (w === "1");
+      if (wdBoot) Shelly.call("KVS.Set", { key: "wd", value: "0" });
+      loadLog(OUT, function () {
+        loadLog(GVL, function () {
+          loadLog(AL, function () {
+            getKvs("dm", function (d) {
+              if (d && d.slice(0, 1) === "[") dm = JSON.parse(d);
+              getKvs("pu", function (pv) {
+              if (pv && pv.slice(0, 1) === "[") { let x = JSON.parse(pv); puN = x[0]; puS = x[1]; }
+              lastOk = sys().uptime;
+              Timer.set(1000, true, tick);
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+});

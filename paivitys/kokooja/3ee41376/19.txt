@@ -1,0 +1,28 @@
+: manLeft("r"), f: manLeft("f") });
+  res.send();
+});
+
+// Suodatin-Plug kutsuu tätä, kun huuhtelu alkaa, ja ?kesto=<s>, kun se päättyy
+HTTPServer.registerEndpoint("huuhtelu", function (req, res) {
+  if (req.query && req.query.indexOf("kesto=") === 0) {
+    let s = Math.round(parseFloat(req.query.split("=")[1]));
+    if (s >= 0 && s < 86400) {
+      bwDur = s;
+      Shelly.call("KVS.Set", { key: "bw_dur", value: JSON.stringify(s) });
+      if (ensureToday()) cur[10] = cur[10] + s;
+      changed();
+    }
+    res.code = 200; res.body = "ok"; res.send();
+    return;
+  }
+  if (ensureToday()) cur[7] = cur[7] + 1;
+  let now = nowTs();
+  if (now) { bwLast = now; bwAlerted = false; Shelly.call("KVS.Set", { key: "bw_last", value: JSON.stringify(now) }); }
+  changed();
+  res.code = 200; res.body = "ok"; res.send();
+});
+
+// ---------- yhteenveto (ks. watch) ----------
+function getJson(ip, path, cb) {
+  Shelly.call("HTTP.GET", { url: "http://" + ip + path, timeout: 5 }, function (r, err) {
+ 

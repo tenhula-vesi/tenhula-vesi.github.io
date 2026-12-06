@@ -1,0 +1,22 @@
+me) notify("Yhteys mökille palasi", "default", "white_check_mark", "Kaivohuoneesta tulee taas tietoja.");
+    else dmDel = old;
+  });
+  return true;
+}
+
+// Hälytyshistoria: hälytystopicin viestit (myös ohjauksen ja laukeaneet "Mökki ei vastaa") -> KVS
+function pollAlerts(s) {
+  if (!s.unixtime || ALERT === "" || s.uptime < alNext) return;
+  alNext = s.uptime + AL_EVERY;
+  if (alSince === 0) alSince = AL.list.length ? AL.list[AL.list.length - 1].s + 1 : s.unixtime - 600;
+  alBusy = true;
+  Shelly.call("HTTP.GET", { url: "https://ntfy.sh/" + ALERT + "/json?poll=1&since=" + alSince, timeout: 15 }, function (r, err) {
+    alBusy = false;
+    if (err !== 0 || !r || r.code !== 200) return;
+    let lines = bodyOf(r).split("\n"); let got = false;
+    for (let k = 0; k < lines.length; k++) {
+      if (lines[k].slice(0, 1) !== "{") continue;
+      let m = JSON.parse(lines[k]);
+      if (m.event !== "message" || typeof m.title !== "string" || m.time < alSince) continue;
+      let c = TITLES.indexOf(m.title);
+      a

@@ -1,0 +1,20 @@
+ up; changeAt = null; }
+  }
+  if (scriptUp === null) scriptUp = up;
+  // päälläoloaika tänään (30 s välein; katko laskennassa max 60 s kerrallaan)
+  if (tickUp !== null && ensureToday()) {
+    let dt = up - tickUp;
+    if (dt > 0 && dt <= 60) {
+      if (radiatorOn()) cur[8] = cur[8] + dt;
+      if (fanOn) cur[9] = cur[9] + dt;
+    }
+  }
+  tickUp = up;
+  // käsiohjauksen päättyminen -> automaatti heti
+  if (man.r !== null && up >= man.r.until) { man.r = null; changed(); fanEval(radEval(st.t)); }
+  if (man.f !== null && up >= man.f.until) { man.f = null; changed(); fanEval(radiatorOn()); }
+  if (!htAlerted && up - (st.up === null ? scriptUp : st.up) > HT_STALE) {
+    htAlerted = true;
+    alert("Lämpö- ja kosteustieto puuttuu", "high", "warning",
+      "Lämpö- ja kosteusmittari ei ole lähettänyt lukemia " + Math.round(HT_STALE / 60) + " minuuttiin. Patteria ja puhallinta ei ohjata, " +
+      "patteri on nyt " + (radiatorOn() ? "päällä" : "POIS") + ". Tarkista mittari (virt

@@ -1,0 +1,13 @@
+t " + GV2_IN + ": " + Shelly.getComponentStatus("input", GV2_IN).state +
+    ", gv2: " + gv2 + ", katkoja: " + OUT.list.length + "/" + OUT.total + ", gv2-pois: " + GVL.list.length + "/" + GVL.total + ", halytyksia: " + AL.list.length + "/" + AL.total + ", jonossa: " + queue.length +
+    ", epaonnistuneita: " + fails + ", viimeisin onnistunut lahetys: " + (s.uptime - lastOk) + " s sitten" +
+    ", topicit: " + (ALERT ? "halytys ok" : "HALYTYS PUUTTUU") + ", " + (STATUS ? "tila ok" : "TILA PUUTTUU");
+  res.send();
+});
+
+// Kokooja hakee pumpun tiedot: on, n = käynnistykset ja s = käyntiaika yhteensä, r = nykyinen käynti (s), h = käynnistykset tunnissa, kw
+HTTPServer.registerEndpoint("pumppu", function (req, res) {
+  let u = sys().uptime; let h = 0;
+  for (let k = 0; k < puHour.length; k++) if (u - puHour[k] < 3600) h++;
+  res.code = 200; res.headers = [["Content-Type", "text/plain"]];
+  res.body = JSON.stringify({ on: puOn === true, n: puN, s: Math.round(puRun(u)), r: puOn ? Math.round(u - puStart) : 0, h: 
