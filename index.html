@@ -150,6 +150,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <div class="row"><label>Kostea yli (%)</label><input id="humid" type="number"></div>
   <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="number"></div>
   <div class="row"><label>Suodattimen huuhteluväli (vrk)</label><input id="bw_days" type="number" min="1" step="0.5"></div>
+  <div class="row"><label for="bw_anchor">Tiedossa oleva huuhtelu (ajastus lasketaan tästä)</label><input id="bw_anchor" type="datetime-local"></div>
 
   <h2>Sähkön hinta</h2>
   <div class="label">Hinnat sisältävät alv:n. Lisää sähkövero siirron hintaan. Perusmaksut ovat koko mökin liittymän.</div>
@@ -195,7 +196,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
   var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
   function tabOf(k){return TAB[k]||'nyt'}
-  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:50,bw_days:3,p_en:0,p_en_kk:0,p_tr:0,p_tr_kk:0,
+  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:50,bw_days:3,bw_anchor:1796169600,p_en:0,p_en_kk:0,p_tr:0,p_tr_kk:0,
            order:KEYS.slice(),hidden:[]};
   var cfg=load_cfg();
   var lastData=null,demoMode=false,timer=null,tab=local('tab')||'nyt';
@@ -565,16 +566,26 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         var since=now-d.bw;
         bsub='huuhdeltu '+fmtAge(since);
         fval='huuhdeltu';
-        if(cfg.bw_mon===false){}
-        else if(since>(cfg.bw_days+1)*86400){fcls='bad';add('bad','Suodatin ei ole huuhdellut '+Math.floor(since/86400)+' vuorokauteen.')}
-        else if(since>(cfg.bw_days+0.5)*86400){fcls='warn';add('warn','Suodattimen huuhtelu myöhässä.')}
-        var nx=new Date((d.bw+cfg.bw_days*86400)*1000);   // suodattimen ajastus: sama kellonaika bw_days välein
-        if(fcls==='ok'&&cfg.bw_mon!==false)bnext='<br>seuraava '+['su','ma','ti','ke','to','pe','la'][nx.getDay()]+' klo '+nx.getHours()+'.'+pad2(nx.getMinutes());
       }
+      // suodattimen ajastus: sama kellonaika bw_days välein. Tiedossa olevasta huuhtelusta (bw_anchor) lasketaan
+      // ajastetut kerrat; ilman sitä seuraava = viimeisin havaittu + väli.
+      var per=cfg.bw_days*86400,anc=cfg.bw_anchor>0?cfg.bw_anchor:0,bw=typeof d.bw==='number'&&d.bw>0?d.bw:0,prev=0,nxt=0;
+      if(anc){if(now>=anc){prev=anc+Math.floor((now-anc)/per)*per;nxt=prev+per}else nxt=anc}
+      else if(bw)nxt=bw+per;
+      var wd=function(t){var x=new Date(t*1000);return ['su','ma','ti','ke','to','pe','la'][x.getDay()]+' '+x.getDate()+'.'+(x.getMonth()+1)+'.'};
+      if(cfg.bw_mon===false){}
+      else if(anc){
+        if(prev&&bw<prev-3*3600&&now-prev>12*3600){fcls=now-prev>86400?'bad':'warn';add(fcls,'Suodattimen huuhtelu jäi väliin ('+wd(prev)+').')}
+      }else if(bw){
+        var since=now-bw;
+        if(since>(cfg.bw_days+1)*86400){fcls='bad';add('bad','Suodatin ei ole huuhdellut '+Math.floor(since/86400)+' vuorokauteen.')}
+        else if(since>(cfg.bw_days+0.5)*86400){fcls='warn';add('warn','Suodattimen huuhtelu myöhässä.')}
+      }
+      if(fcls==='ok'&&cfg.bw_mon!==false&&nxt){var nx=new Date(nxt*1000);bnext='<br>seuraava '+wd(nxt)+' klo '+nx.getHours()+'.'+pad2(nx.getMinutes())}
       var run=fl.w>cfg.backwash;
       if(run)fval='huuhtelee';
       cards.filter=card({k:'filter',label:NAMES.filter,value:fval,cls:fcls,
-        sub:(run?'<b>huuhtelu käynnissä, '+num(fl.w,0)+' W</b><br>':(bsub?(function(t){return fcls!=='ok'?'<b>'+t+'</b>':t})((since<3600?Math.round(since/60)+' min':since<86400?Math.floor(since/3600)+' h':Math.floor(since/86400)+' vrk '+Math.floor(since%86400/3600)+' h')+' sitten'+(typeof d.bwd==='number'?' · kesti '+fmtDur(d.bwd):'')+bnext)+'<br>':'ei huuhtelua havaittu<br>'))+(cfg.bw_mon===false?'valvonta pois asetuksista<br>':'')+todayTxt(2)});
+        sub:(run?'<b>huuhtelu käynnissä, '+num(fl.w,0)+' W</b><br>':(bsub?(function(t){return fcls!=='ok'?'<b>'+t+'</b>':t})((since<3600?Math.round(since/60)+' min':since<86400?Math.floor(since/3600)+' h':Math.floor(since/86400)+' vrk '+Math.floor(since%86400/3600)+' h')+' sitten'+(typeof d.bwd==='number'?' · kesti '+fmtDur(d.bwd):'')+bnext)+'<br>':'ei huuhtelua havaittu'+bnext+'<br>'))+(cfg.bw_mon===false?'valvonta pois asetuksista<br>':'')+todayTxt(2)});
     }else{
       if(fresh)add('warn','Suodatin ei vastaa ohjaukselle.');
       cards.filter=card({k:'filter',label:NAMES.filter,value:'–',sub:'ei tietoa',cls:fresh?'warn':''});
@@ -850,6 +861,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     $('topic').value=store('topic')||'';$('atopic').value=store('atopic')||'';$('ctopic').value=store('ctopic')||'';
     ['theme','fs','cols'].concat(NUMS).forEach(function(k){$(k).value=cfg[k]});
     $('compact').checked=!!cfg.compact;$('gv2_mon').checked=cfg.gv2_mon!==false;$('bw_mon').checked=cfg.bw_mon!==false;$('pump_mon').checked=!!cfg.pump_mon;
+    $('bw_anchor').value=cfg.bw_anchor>0?(function(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())})(new Date(cfg.bw_anchor*1000)):'';
     build_order();
   }
   function read_setup(){
@@ -859,6 +871,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cfg.stale_warn=Math.max(1,n('stale_warn',20));cfg.stale_bad=Math.max(cfg.stale_warn,n('stale_bad',60));
     cfg.ht_stale=Math.max(5,n('ht_stale',30));cfg.ht_bad=Math.max(cfg.ht_stale,n('ht_bad',150));cfg.gv2_mon=$('gv2_mon').checked;cfg.bw_mon=$('bw_mon').checked;cfg.pump_mon=$('pump_mon').checked;
     cfg.frost=n('frost',3);cfg.humid=n('humid',75);cfg.backwash=n('backwash',50);cfg.bw_days=Math.max(1,n('bw_days',3));
+    var ba=$('bw_anchor').value?new Date($('bw_anchor').value).getTime()/1000:0;cfg.bw_anchor=isFinite(ba)&&ba>0?ba:0;
     ['p_en','p_en_kk','p_tr','p_tr_kk'].forEach(function(k){cfg[k]=Math.max(0,n(k,0))});
     var h=[];Array.prototype.forEach.call($('order').querySelectorAll('input[type=checkbox]'),function(cb){if(!cb.checked)h.push(cb.getAttribute('data-k'))});
     cfg.hidden=h;
