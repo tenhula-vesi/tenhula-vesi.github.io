@@ -1,0 +1,27 @@
+; pwrCnt = 1; pwrSince = s.uptime; }
+      if (pwrCnt >= PWR_N && raw !== pwr) setPower(raw, pwrSince);
+    }
+  }
+
+  let g = Shelly.getComponentStatus("input", GV2_IN).state;
+  if (g === true || g === false) {
+    let on = (g === GV2_ON);
+    if (on === gv2Raw) gv2Cnt++;
+    else { gv2Raw = on; gv2Cnt = 1; gv2Since = s.uptime; }
+    if (gv2Cnt >= GV2_N && on !== gv2) setGv2(on, gv2Since);
+  }
+
+  let pi = Shelly.getComponentStatus("input", PU_IN);
+  if (pi && (pi.state === true || pi.state === false)) {
+    let on = (pi.state === PU_ON);
+    if (on === puRaw) puCnt++;
+    else { puRaw = on; puCnt = 1; puSince = s.uptime; }
+    if (puCnt >= PU_N && on !== puOn) setPump(on, puSince);
+  }
+  checkPump(s.uptime);
+
+  // vahtikoiran jälkeen kerrotaan nykytila (jonossa olleet hälytykset hävisivät)
+  if (wdBoot && pwr !== null && (gv2 !== null || s.uptime > 60)) {
+    wdBoot = false;
+    notify("Sähkövahti käynnistyi uudelleen", "default", "arrows_counterclockwise",
+      "Sähkövahti käynnistettiin uudelleen,

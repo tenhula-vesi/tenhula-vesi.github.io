@@ -1,0 +1,30 @@
+}
+  kvsSet(L.p + (c % (L.keep / L.ch)), JSON.stringify(a));
+}
+
+function addEntry(L, u, t, e) {
+  let o = { s: t ? t : toUnix(u), e: e ? e : 0, su: u, eu: null, n: L.total };
+  L.total++;
+  // vanhin lohko korvautuu kokonaan, kun uusi lohko alkaa samaan avaimeen
+  let min = (Math.floor(o.n / L.ch) - L.keep / L.ch + 1) * L.ch;
+  let n = [];
+  for (let k = 0; k < L.list.length; k++) if (L.list[k].n >= min) n.push(L.list[k]);
+  n.push(o);
+  L.list = n;
+  save(L, o);
+  kvsSet(L.p + "n", JSON.stringify(L.total));
+}
+
+function openEntry(L) {
+  let last = L.list.length ? L.list[L.list.length - 1] : null;
+  return (last !== null && !last.e && last.eu === null) ? last : null;
+}
+
+// Täydennä alku- ja loppuajat, jotka kirjattiin ennen kellon synkronointia
+function resolveL(L) {
+  for (let k = 0; k < L.list.length; k++) {
+    let o = L.list[k];
+    let ch = false;
+    if (!o.s && o.su !== null) { o.s = toUnix(o.su); if (o.s) ch = true; }
+    if (!o.e && o.eu !== null) { o.e = toUnix(o.eu); if (o.e) ch = true; }
+    if (c

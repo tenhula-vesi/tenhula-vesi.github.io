@@ -1,0 +1,11 @@
+astaa", "Ohjaus vastaa taas", "Sähkövahti käynnistyi uudelleen", "Mökki ei vastaa", "Yhteys mökille palasi",
+  "Akku loppumassa", "Lämpö- ja kosteustieto puuttuu", "Lämpö- ja kosteustieto palasi", "Patteri ei lämmitä",
+  "Suodatin ei ole huuhdellut", "Pakkasvaroitus", "Pumppu käy jatkuvasti", "Pumppu pysähtyi", "Pumppu käynnistyy liian tiheään"];
+let alBusy = false; let alNext = 30; let alSince = 0;
+let dm = null; let dmBusy = false; let dmNext = 20;   // dm = [id, laukeamisaika]
+let dmQ = [];             // poistettavat ajastukset [id, aika] (edellinen ja siivouksessa löydetyt orvot)
+let dmClean = false;      // julkaisun jälkeen: haetaan ntfy:stä kaikki laukeamattomat ja poistetaan muut kuin nykyinen
+let batWarned = false;
+// pumppu: puOn tila, puStart käynnin alku (uptime), puN/puS käynnistykset ja käyntiaika yhteensä (KVS "pu")
+let puOn = null; let puRaw = null; let puCnt = 0; let puSince = 0; let puStart = 0;
+let puN = 0; let puS = 0; let puSaved = 0; let puDirty = false; let puLon

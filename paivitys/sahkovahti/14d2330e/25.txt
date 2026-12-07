@@ -1,0 +1,21 @@
+ (s.uptime - lastOk) + " s sitten" +
+    ", topicit: " + (ALERT ? "halytys ok" : "HALYTYS PUUTTUU") + ", " + (STATUS ? "tila ok" : "TILA PUUTTUU");
+  res.send();
+});
+
+// Kokooja hakee pumpun tiedot: on, n = käynnistykset ja s = käyntiaika yhteensä, r = nykyinen käynti (s), h = käynnistykset tunnissa, kw
+HTTPServer.registerEndpoint("pumppu", function (req, res) {
+  let u = sys().uptime; let h = 0;
+  for (let k = 0; k < puHour.length; k++) if (u - puHour[k] < 3600) h++;
+  res.code = 200; res.headers = [["Content-Type", "text/plain"]];
+  res.body = JSON.stringify({ on: puOn === true, n: puN, s: Math.round(puRun(u)), r: puOn ? Math.round(u - puStart) : 0, h: h, kw: PU_KW,
+    input: Shelly.getComponentStatus("input", PU_IN).state });
+  res.send();
+});
+
+// ---------- käynnistys: topicit, vahtikoiran merkki ja katkoloki KVS:stä ----------
+function getKvs(key, cb) {
+  Shelly.call("KVS.Get", { key: key }, function (r, err) { cb(err === 0 && r ? r.value : null); });
+}
+
+// Lataa lokin L lohkot c..last yksi kerra

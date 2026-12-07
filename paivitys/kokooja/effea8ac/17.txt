@@ -1,0 +1,15 @@
+gth === 2) q[kv[0]] = kv[1]; }
+  let k = q.laite === "patteri" ? "r" : (q.laite === "puhallin" ? "f" : "");
+  let min = Math.round(parseFloat(q.min));
+  res.code = 400;
+  if (k === "" || (q.tila !== "paalle" && q.tila !== "pois" && q.tila !== "auto") || (q.tila !== "auto" && !(min >= 1 && min <= MAN_MAX))) {
+    res.body = "VIRHE: laite=patteri|puhallin, tila=paalle|pois|auto, min=1-" + MAN_MAX; res.send(); return;
+  }
+  let name = k === "r" ? "Patteri" : "Puhallin";
+  if (q.tila === "auto") man[k] = null;
+  else man[k] = { on: q.tila === "paalle", until: uptime() + min * 60 };
+  if (k === "r") {
+    // päälle: toggle_after varmistaa sammumisen; auto/pois: Switch.Set ilman ajastinta peruu edellisen
+    if (man.r !== null && man.r.on && radiatorOn()) Shelly.call("Switch.Set", { id: 0, on: true, toggle_after: min * 60 });
+    // auto: ajastin perutaan vain, kun lämpötila tiedetään (muuten käsiohjauksen sammutusajastin jää voimaan)
+    else if (q.tila === "auto" && st.t !== null) Shelly.ca

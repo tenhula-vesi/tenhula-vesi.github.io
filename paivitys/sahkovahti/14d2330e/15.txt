@@ -1,0 +1,28 @@
+& u - puStart > PU_LONG) {
+    puLong = true;
+    notify("Pumppu käy jatkuvasti", "urgent", "rotating_light",
+      "Kaivopumppu on käynyt yhtäjaksoisesti " + dur(u - puStart) + ". Syy voi olla vuoto, putkirikko tai jäätynyt putki. " +
+      "Tarkista kaivohuone ja putket; tarvittaessa käännä moottorinsuoja pois.");
+  }
+  if (puDirty && u - puSaved >= PU_SAVE) {
+    puSaved = u; puDirty = false;
+    kvsSet("pu", JSON.stringify([puN, Math.round(puRun(u))]));
+  }
+}
+
+// ---------- pääsilmukka (1 s) ----------
+function tick() {
+  if (rebooting) return;
+  let s = sys();
+
+  let v = Shelly.getComponentStatus("voltmeter", 100).voltage;
+  if (typeof v === "number") {
+    vNow = v;
+    if (vMin === null || v < vMin) vMin = v;
+    if (vMax === null || v > vMax) vMax = v;
+    let raw = pwrRaw;                     // hystereesi: kynnysten välissä tila säilyy
+    if (v < V_DOWN) raw = false;
+    else if (v > V_UP) raw = true;
+    if (raw !== null) {
+      if (raw === pwrRaw) pwrCnt++;
+      else { pwrRaw = raw

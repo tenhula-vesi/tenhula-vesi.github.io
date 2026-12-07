@@ -1,0 +1,30 @@
+unixtime || !s.time) return 0;
+  let p = s.time.split(":");
+  let loc = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60;
+  let d = loc - (s.unixtime % 86400);
+  d = Math.round(d / 900) * 900;
+  if (d < -43200) d += 86400;
+  if (d > 50400) d -= 86400;
+  return Math.floor((s.unixtime + d) / 86400);
+}
+
+function saveRec() {
+  if (cur === null) return;
+  Shelly.call("KVS.Set", { key: "d" + (cur[0] % KEEP), value: JSON.stringify(cur) });
+  lastSave = nowTs();
+}
+
+// Palauttaa false, jos kelloa ei vielä tiedetä: silloin historiaa ei päivitetä (ohjaus toimii silti)
+function ensureToday() {
+  let d = localDay();
+  if (!restored || d === 0) return false;
+  if (cur === null || cur[0] !== d) {
+    if (cur !== null) saveRec();           // tallenna edellinen päivä
+    let old = cur;
+    cur = [d, 1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    if (old !== null) { cur[4] = old[4]; cur[5] = old[5]; cur[6] = old[6]; cur[11] = old[11]; cur[12] = old[12]; }
+  }
+  return true;
+}
+
+function getKv

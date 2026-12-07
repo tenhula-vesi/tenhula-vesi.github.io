@@ -1,0 +1,26 @@
+n setPump(on, u) {
+  let first = (puOn === null);
+  puOn = on; puDirty = true;
+  if (first) { if (on) puStart = u; return; }   // käynnistyksessä käynnissä: ei lasketa käynnistykseksi
+  if (on) {
+    puStart = u; puN++;
+    let h = [];
+    for (let k = 0; k < puHour.length; k++) if (u - puHour[k] < 3600) h.push(puHour[k]);
+    h.push(u); puHour = h;
+    if (h.length > PU_MAXH && u - puFreqAt > 3600) {
+      puFreqAt = u;
+      notify("Pumppu käynnistyy liian tiheään", "high", "warning",
+        "Kaivopumppu on käynnistynyt " + h.length + " kertaa tunnin aikana (suurin sallittu " + PU_MAXH + "). " +
+        "Syy voi olla vuoto tai painesäiliön esipaine. Tarkista putket ja painesäiliö.");
+    }
+  } else {
+    puS += u - puStart;
+    if (puLong) {
+      puLong = false;
+      notify("Pumppu pysähtyi", "default", "white_check_mark",
+        "Kaivopumppu pysähtyi" + klo(toUnix(u)) + " käytyään yhtäjaksoisesti " + dur(u - puStart) + ".");
+    }
+  }
+}
+function checkPump(u) {
+  if (puOn && !puLong &

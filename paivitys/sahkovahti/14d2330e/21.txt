@@ -1,0 +1,22 @@
+ "Kaivohuoneesta ei ole tullut tietoja yli 2 tuntiin. Mökin sähkö ja akku, mobiiliyhteys tai reititin voi olla poikki." };
+  Shelly.call("HTTP.Request", { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(ALERT, m, DM_DELAY), timeout: 10 }, function (r, err) {
+    dmBusy = false;
+    let now = sys();
+    let b = (err === 0 && r && r.code === 200) ? bodyOf(r) : "";
+    if (b.slice(0, 1) !== "{") { dmNext = now.uptime + 120; return; }
+    let j = JSON.parse(b);
+    let old = dm;
+    dm = [j.id, j.time];
+    kvsSet("dm", JSON.stringify(dm));
+    dmNext = now.uptime + DM_EVERY; dmClean = true;
+    if (old === null) return;
+    if (old[1] <= now.unixtime) notify("Yhteys mökille palasi", "default", "white_check_mark", "Kaivohuoneesta tulee taas tietoja.");
+    else dmQ.push(old);
+  });
+  return true;
+}
+
+// Hälytyshistoria: hälytystopicin viestit (myös ohjauksen ja laukeaneet "Mökki ei vastaa") -> KVS
+function pollAlerts(s) {
+  if (!s.unixtime || ALERT === "" || s.uptime < alNext) return;
+  alNext = s.

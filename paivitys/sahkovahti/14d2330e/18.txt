@@ -1,0 +1,18 @@
+ä reititin vastaa, käynnistetään uudelleen");
+      // pumpun laskurit talteen ennen uudelleenkäynnistystä (muuten viimeisin PU_SAVE-jakso häviää)
+      Shelly.call("KVS.Set", { key: "pu", value: JSON.stringify([puN, Math.round(puRun(sys().uptime))]) }, function () {
+        Shelly.call("KVS.Set", { key: "wd", value: "1" }, function () { Shelly.call("Shelly.Reboot"); });
+      });
+    });
+  }
+}
+
+// Akku: katkon kesto vs arvioitu riittävyys (akun jännitettä ei mitata, ks. CLAUDE.md)
+function checkBattery(s) {
+  if (pwr !== false || batWarned) return;
+  let o = openEntry(OUT); if (o === null) return;
+  let el = o.su !== null ? s.uptime - o.su : (o.s && s.unixtime ? s.unixtime - o.s : null);
+  if (el === null || el < (BAT_H - BAT_WARN_H) * 3600) return;
+  batWarned = true;
+  notify("Akku loppumassa", "high", "battery", "Sähkökatko on jatkunut " + dur(el) + ". Akku riittää arviolta vielä noin " +
+    dur(BAT_H * 3600 - el) + (s.unixtime ? " (" + klo(s.unixtime + BAT_H * 3600 - el).slice(1) + ")" 

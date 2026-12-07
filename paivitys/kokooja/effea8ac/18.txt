@@ -1,0 +1,20 @@
+ll("Switch.Set", { id: 0, on: radiatorOn() });
+  }
+  // Switch.Set on asynkroninen: patterin uusi tila radEvalin paluuarvosta, ei radiatorOn():sta
+  let rad = k === "r" ? radEval(st.t) : radiatorOn();
+  fanEval(rad);
+  changed();
+  lastCollect = Math.min(lastCollect, uptime() - 120);   // käsiohjaus näkyy sovelluksessa heti (ei 2 min:n odotusta)
+  res.code = 200;
+  res.body = q.tila === "auto" ? name + ": automaatti" :
+    name + " " + (q.tila === "paalle" ? "päälle" : "pois") + " " + min + " min, sitten automaatti" +
+    (k === "f" && q.tila === "paalle" && rad ? " (estetty niin kauan kuin patteri on päällä)" : "") +
+    (k === "r" && q.tila === "pois" && rad ? " (pakkassuoja pitää patterin päällä)" : "");
+  res.send();
+}
+
+// Diagnostiikka: http://<Plugin IP>/script/1/tila (Plus Uni valvoo kokoojaa tämän kautta)
+HTTPServer.registerEndpoint("tila", function (req, res) {
+  if ((req.query || "").indexOf("laite=") >= 0) { kasi(req, res); return; }
+  res.code = 200;
+  res.body = "
