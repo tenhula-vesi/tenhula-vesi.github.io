@@ -1,0 +1,15 @@
+
+            getKvs("dm", function (d) {
+              if (d && d.slice(0, 1) === "[") dm = JSON.parse(d);
+              getKvs("pu", function (pv) {
+              if (pv && pv.slice(0, 1) === "[") { let x = JSON.parse(pv); puN = x[0]; puS = x[1]; }
+              lastOk = sys().uptime;
+              Timer.set(1000, true, tick);
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+});

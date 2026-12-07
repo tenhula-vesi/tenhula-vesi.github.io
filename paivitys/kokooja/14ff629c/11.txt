@@ -1,0 +1,26 @@
+if (t < RAD_ON) rad = true;
+    if (t > RAD_OFF) rad = false;
+  }
+  if (rad !== was) {
+    let p = { id: 0, on: rad };
+    if (rad && m && m.on) p.toggle_after = Math.max(1, Math.round(m.until - uptime()));   // käsin päälle: sammuu itsestään
+    Shelly.call("Switch.Set", p); changed();
+  }
+  return rad;
+}
+
+function manOf(k) {
+  let m = man[k];
+  if (m !== null && uptime() >= m.until) return null;   // päättynyt; watch() poistaa ja arvioi ohjauksen uudelleen
+  return m;
+}
+function manLeft(k) { let m = manOf(k); return m === null ? null : [m.on ? 1 : 0, Math.round(m.until - uptime())]; }
+
+// ---------- käynnistys ----------
+// Palauta tämän päivän keskeneräinen tieto käynnistyksen jälkeen. Sähkökatkon jälkeen
+// skripti käynnistyy ennen kellon synkronointia, joten odotetaan, että päivä tiedetään.
+function restore() {
+  let d = localDay();
+  if (d === 0) { Timer.set(5000, false, restore); return; }
+  Shelly.call("KVS.Get", { key: "d" + (d % KEEP) }, function (r, err) {
+    if (err === 0 

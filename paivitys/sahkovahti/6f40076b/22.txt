@@ -1,0 +1,23 @@
+   let b = (err === 0 && r && r.code === 200) ? bodyOf(r) : "";
+    if (b.slice(0, 1) !== "{") { dmNext = now.uptime + 120; return; }
+    let j = JSON.parse(b);
+    let old = dm;
+    dm = [j.id, j.time];
+    kvsSet("dm", JSON.stringify(dm));
+    dmNext = now.uptime + DM_EVERY; dmClean = true;
+    if (old === null) return;
+    if (old[1] <= now.unixtime) notify("Yhteys mökille palasi", "default", "white_check_mark", "Kaivohuoneesta tulee taas tietoja.");
+    else dmQ.push(old);
+  });
+  return true;
+}
+
+// Hälytyshistoria: hälytystopicin viestit (myös ohjauksen ja laukeaneet "Mökki ei vastaa") -> KVS
+function pollAlerts(s) {
+  if (!s.unixtime || ALERT === "" || s.uptime < alNext) return;
+  alNext = s.uptime + AL_EVERY;
+  if (alSince === 0) alSince = AL.list.length ? AL.list[AL.list.length - 1].s + 1 : s.unixtime - 600;
+  alBusy = true;
+  Shelly.call("HTTP.GET", { url: "https://ntfy.sh/" + ALERT + "/json?poll=1&since=" + alSince, timeout: 15 }, function (r, err) {
+    alBusy = false;
+    if (err !== 0 || !r 

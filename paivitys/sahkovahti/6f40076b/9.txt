@@ -1,0 +1,26 @@
+
+}
+
+// Täydennä alku- ja loppuajat, jotka kirjattiin ennen kellon synkronointia
+function resolveL(L) {
+  for (let k = 0; k < L.list.length; k++) {
+    let o = L.list[k];
+    let ch = false;
+    if (!o.s && o.su !== null) { o.s = toUnix(o.su); if (o.s) ch = true; }
+    if (!o.e && o.eu !== null) { o.e = toUnix(o.eu); if (o.e) ch = true; }
+    if (ch) save(L, o);
+  }
+}
+function resolve() { resolveL(OUT); resolveL(GVL); }
+function bodyOf(r) { if (typeof r.body === "string") return r.body; if (typeof r.body_b64 === "string") return atob(r.body_b64); return ""; }
+
+function listOf(L) {
+  let l = [];
+  for (let k = 0; k < L.list.length; k++) if (L.list[k].s && L.list[k].e >= 0) l.push([L.list[k].s, L.list[k].e]);
+  return l;
+}
+
+// gv2: moottorinsuojan pois-jaksot [alku, loppu] (loppu 0 = edelleen pois), gv2on: nykytila
+// Teholähteen (HDR, ennen D1:tä) jännite: nyt sekä pienin ja suurin edellisen tilaviestin jälkeen
+let vNow = null; let vMin = null; let vMax = null;
+function r1(x) { return Math.round(x * 10) 

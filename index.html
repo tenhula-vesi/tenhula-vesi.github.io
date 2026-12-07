@@ -148,7 +148,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <div class="row"><label for="pump_mon">Pumpun käyntitieto (virtakytkin asennettu Unin IN1:een)</label><input id="pump_mon" type="checkbox"></div>
   <div class="row"><label>Pakkasvaroitus alle (°C)</label><input id="frost" type="number" step="0.5"></div>
   <div class="row"><label>Kostea yli (%)</label><input id="humid" type="number"></div>
-  <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="number"></div>
+  <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="number" step="0.5"></div>
   <div class="row"><label>Suodattimen huuhteluväli (vrk)</label><input id="bw_days" type="number" min="1" step="0.5"></div>
   <div class="row"><label for="bw_anchor">Tiedossa oleva huuhtelu (ajastus lasketaan tästä)</label><input id="bw_anchor" type="datetime-local"></div>
 
@@ -196,7 +196,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
   var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
   function tabOf(k){return TAB[k]||'nyt'}
-  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:50,bw_days:3,bw_anchor:1796169600,p_en:0,p_en_kk:0,p_tr:0,p_tr_kk:0,
+  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,bw_anchor:1796169600,p_en:0,p_en_kk:0,p_tr:0,p_tr_kk:0,
            order:KEYS.slice(),hidden:[]};
   var cfg=load_cfg();
   var lastData=null,demoMode=false,timer=null,tab=local('tab')||'nyt';
@@ -206,6 +206,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var c={},k,s;
     try{s=JSON.parse(store('cfg')||'{}')}catch(e){s={}}
     for(k in DEF)c[k]=(s[k]!==undefined)?s[k]:DEF[k];
+    if(c.backwash===50)c.backwash=DEF.backwash;   // vanha oletus: Orwa ARS-250 ottaa vain 5-8 W
     // varmista että kaikki kortit ovat järjestyksessä
     var o=[];c.order.forEach(function(x){if(KEYS.indexOf(x)>=0&&o.indexOf(x)<0)o.push(x)});
     KEYS.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});
@@ -870,7 +871,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cfg.refresh_min=Math.max(1,n('refresh_min',1));
     cfg.stale_warn=Math.max(1,n('stale_warn',20));cfg.stale_bad=Math.max(cfg.stale_warn,n('stale_bad',60));
     cfg.ht_stale=Math.max(5,n('ht_stale',30));cfg.ht_bad=Math.max(cfg.ht_stale,n('ht_bad',150));cfg.gv2_mon=$('gv2_mon').checked;cfg.bw_mon=$('bw_mon').checked;cfg.pump_mon=$('pump_mon').checked;
-    cfg.frost=n('frost',3);cfg.humid=n('humid',75);cfg.backwash=n('backwash',50);cfg.bw_days=Math.max(1,n('bw_days',3));
+    cfg.frost=n('frost',3);cfg.humid=n('humid',75);cfg.backwash=n('backwash',6.5);cfg.bw_days=Math.max(1,n('bw_days',3));
     var ba=$('bw_anchor').value?new Date($('bw_anchor').value).getTime()/1000:0;cfg.bw_anchor=isFinite(ba)&&ba>0?ba:0;
     ['p_en','p_en_kk','p_tr','p_tr_kk'].forEach(function(k){cfg[k]=Math.max(0,n(k,0))});
     var h=[];Array.prototype.forEach.call($('order').querySelectorAll('input[type=checkbox]'),function(cb){if(!cb.checked)h.push(cb.getAttribute('data-k'))});

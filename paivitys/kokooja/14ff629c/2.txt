@@ -1,0 +1,17 @@
+l (uptime)} tai null.
+// Päättyy itsestään; patterin päälle-ohjauksessa lisäksi toggle_after (sammuu, vaikka skripti kaatuisi).
+// Pakkassuoja: alle FROST_ON °C patteri menee päälle käsin pois-ohjauksesta huolimatta.
+let MAN_MAX = 720;                 // min
+let FROST_ON = 3;
+let RAD_ON = 6;    // °C: termostaatti, patteri päälle alle (suodatin vaatii ympäristöön vähintään +5 °C)
+let RAD_OFF = 9;   // °C: patteri pois yli
+let BW_PUMP_MIN = 600;   // s: huuhteluikkunassa (Unin b) alkanut pumppukäynti näin pitkä -> huuhtelu
+let man = { r: null, f: null };
+
+let st = { t: null, h: null, ts: 0, n: 0, hn: 0, up: null };   // up = uptime viimeisimmän lukeman hetkellä
+let frostSent = false;
+let cur = null;      // [päivä, Tmin, Tmax, Hmax, kWhPatteri, kWhTuuletin, kWhSuodatin, huuhtelut,
+                     //  patteri päällä s, puhallin päällä s, huuhtelujen kesto s,
+                     //  kWhPumppu, pumpun käynnistykset (laskurit Unilta, yhteensä)]
+let REC_N = 13;
+let lastSav

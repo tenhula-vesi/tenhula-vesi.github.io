@@ -1,0 +1,22 @@
+ loSince = -1;
+
+function up() { return Shelly.getComponentStatus("sys").uptime; }
+function tell(q) { Shelly.call("HTTP.GET", { url: "http://" + COLLECTOR_IP + "/script/1/huuhtelu" + q, timeout: 5 }); }
+
+Timer.set(2000, true, function () {
+  let s = Shelly.getComponentStatus("switch", 0);
+  if (!s || typeof s.apower !== "number") return;
+  let p = s.apower;
+  let u = up();
+  if (!running) {
+    if (p > LIMIT) {
+      if (hiSince < 0) hiSince = u;
+      if (u - hiSince >= ON_S) { running = true; startUp = hiSince; loSince = -1; tell(""); }
+    } else hiSince = -1;
+  } else {
+    if (p < LIMIT_OFF) {
+      if (loSince < 0) loSince = u;
+      if (u - loSince >= OFF_S) { running = false; hiSince = -1; tell("?kesto=" + Math.round(loSince - startUp)); }
+    } else loSince = -1;
+  }
+});

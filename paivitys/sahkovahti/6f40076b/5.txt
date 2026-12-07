@@ -1,0 +1,14 @@
+la, puStart käynnin alku (uptime), puN/puS käynnistykset ja käyntiaika yhteensä (KVS "pu")
+let puOn = null; let puRaw = null; let puCnt = 0; let puSince = 0; let puStart = 0;
+let puBw = false; let puLast = 0;   // käynti alkoi huuhteluikkunassa; edellisen käynnin kesto s
+let puN = 0; let puS = 0; let puSaved = 0; let puDirty = false; let puLong = false; let puHour = []; let puFreqAt = -99999;
+let pwr = null; let pwrRaw = null; let pwrCnt = 0; let pwrSince = 0;
+let gv2 = null; let gv2Raw = null; let gv2Cnt = 0; let gv2Since = 0;
+let queue = [];           // hälytykset: {title, prio, tags, body}
+let statusDue = true;
+let busy = false; let nextTry = 0; let fails = 0; let failSince = 0; let lastOk = 0; let lastStatus = 0;
+let wdBoot = false; let rebooting = false; let gwBusy = false; let gwNext = 0;
+let pwrAt = 0;            // uptime, jolloin sähkön tila viimeksi muuttui
+let kokBusy = false; let kokNext = KOK_EVERY; let kokFails = 0; let kokDown = false;
+
+function sys() { return Shelly.getComponentStatu

@@ -1,0 +1,15 @@
+heckBattery(s);
+  // yksi ntfy-haku kerrallaan (Shellyn 5 samanaikaisen kutsun raja)
+  if (!busy && !kokBusy && !gwBusy && !alBusy && !dmBusy) { if (!deadman(s)) pollAlerts(s); }
+
+  // vahtikoira: lähetykset epäonnistuneet yhtäjaksoisesti WD_S sekuntia ensimmäisestä epäonnistumisesta
+  if (fails > 0 && s.uptime - failSince > WD_S && !gwBusy && s.uptime >= gwNext) {
+    gwBusy = true; gwNext = s.uptime + 600;
+    Shelly.call("HTTP.GET", { url: "http://" + gateway() + "/", timeout: 10 }, function (r, err) {
+      gwBusy = false;
+      if (err === 0 && r) { print("ntfy ei vastaa, mutta reititin vastaa: netti poikki, ei uudelleenkäynnistystä"); return; }
+      rebooting = true;
+      print("ntfy eikä reititin vastaa, käynnistetään uudelleen");
+      // pumpun laskurit talteen ennen uudelleenkäynnistystä (muuten viimeisin PU_SAVE-jakso häviää)
+      Shelly.call("KVS.Set", { key: "pu", value: JSON.stringify([puN, Math.round(puRun(sys().uptime))]) }, function () {
+        Shelly.call("KVS.Set", { ke

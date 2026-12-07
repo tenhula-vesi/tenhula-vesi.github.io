@@ -1,0 +1,17 @@
+// SUODATIN-PLUGIN SKRIPTI: tunnistaa huuhtelun suodattimen tehosta ja kertoo sen kokoajalle
+// Alku: GET /script/1/huuhtelu, loppu: GET /script/1/huuhtelu?kesto=<s>
+//
+// Orwa ARS-250: ohjauskeskus ~4,8 W, huuhtelun aikana enintään 8 W (BWT:n ohje). Ero on pieni, joten
+// teho luetaan 2 s välein ja rajan pitää ylittyä yhtäjaksoisesti ON_S sekuntia (yksittäiset piikit ja
+// mittauksen heitto eivät riitä). Jos teho nousee vain hetkeksi venttiilin moottorin liikkuessa, tämä ei
+// tunnista huuhtelua; silloin kokooja tunnistaa sen pumpun käynnistä (klo 2 alkava yli 10 min käynti).
+// Tarkista mökillä käsihuuhtelulla: node testaa.js huuhtelu (näyttää tehon huuhtelun aikana).
+let COLLECTOR_IP = "192.168.1.63";   // patterin Plug (kokooja)
+let LIMIT = 6.5;                       // W: tämän yli ON_S s -> huuhtelu alkoi
+let LIMIT_OFF = 6.0;                   // W: tämän alle OFF_S s -> huuhtelu päättyi
+let ON_S = 20;
+let OFF_S = 60;
+let running = false;
+let startUp = 0;
+let hiSince = -1;
+let
