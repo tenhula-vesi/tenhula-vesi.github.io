@@ -1,0 +1,15 @@
+ peruu edellisen
+    if (man.r !== null && man.r.on && radiatorOn()) Shelly.call("Switch.Set", { id: 0, on: true, toggle_after: min * 60 });
+    // auto: ajastin perutaan vain, kun lämpötila tiedetään (muuten käsiohjauksen sammutusajastin jää voimaan)
+    else if (q.tila === "auto" && st.t !== null) Shelly.call("Switch.Set", { id: 0, on: radiatorOn() });
+  }
+  // Switch.Set on asynkroninen: patterin uusi tila radEvalin paluuarvosta, ei radiatorOn():sta
+  let rad = k === "r" ? radEval(st.t) : radiatorOn();
+  fanEval(rad);
+  changed();
+  lastCollect = Math.min(lastCollect, uptime() - 120);   // käsiohjaus näkyy sovelluksessa heti (ei 2 min:n odotusta)
+  res.code = 200;
+  res.body = q.tila === "auto" ? name + ": automaatti" :
+    name + " " + (q.tila === "paalle" ? "päälle" : "pois") + " " + min + " min, sitten automaatti" +
+    (k === "f" && q.tila === "paalle" && rad ? " (estetty niin kauan kuin patteri on päällä)" : "") +
+    (k === "r" && q.tila === "pois" && rad ? " (pakkassuoja pitää patter

@@ -1,0 +1,22 @@
+in päällä)" : "");
+  res.send();
+}
+
+// Diagnostiikka: http://<Plugin IP>/script/1/tila (Plus Uni valvoo kokoojaa tämän kautta)
+HTTPServer.registerEndpoint("tila", function (req, res) {
+  if ((req.query || "").indexOf("laite=") >= 0) { kasi(req, res); return; }
+  res.code = 200;
+  res.body = "lampo-lukemia: " + st.n + ", kosteus-lukemia: " + st.hn + ", t=" + st.t + ", h=" + st.h +
+    ", viimeisin: " + st.ts + ", nyt: " + nowTs() + ", halytysjonossa: " + aq.length +
+    ", viimeisin huuhtelu: " + bwLast + ", kasiohjaus: " + JSON.stringify({ r: manLeft("r"), f: manLeft("f") });
+  res.send();
+});
+
+// Suodatin-Plug kutsuu tätä, kun huuhtelu alkaa, ja ?kesto=<s>, kun se päättyy
+HTTPServer.registerEndpoint("huuhtelu", function (req, res) {
+  if (req.query && req.query.indexOf("kesto=") === 0) {
+    let s = Math.round(parseFloat(req.query.split("=")[1]));
+    if (s >= 0 && s < 86400) {
+      bwDur = s;
+      Shelly.call("KVS.Set", { key: "bw_dur", value: JSON.stringify(s) });
+      if (ensureToday()) cur[10

@@ -1,4 +1,11 @@
-.query.split("=")[1]);
+ake", body: "Kaivohuoneessa on " + t + " °C. Tarkista patteri ja ovi." }) });
+  }
+  if (t > 5) frostSent = false;
+  res.code = 200; res.body = "ok"; res.send();
+});
+
+HTTPServer.registerEndpoint("kosteus", function (req, res) {
+  let h = parseFloat(req.query.split("=")[1]);
   st.h = Math.round(h); st.ts = nowTs(); st.hn = st.hn + 1;
   readingIn();
   if (ensureToday() && h > cur[3]) cur[3] = Math.round(h);
@@ -16,10 +23,4 @@ HTTPServer.registerEndpoint("puhallin", function (req, res) {
       let kv = parts[k].split("=");
       if (typeof n[kv[0]] === "number") n[kv[0]] = parseFloat(kv[1]);
     }
-    let ok = n.h_on <= 100 && n.h_off >= 0 && n.h_off < n.h_on && n.t_on <= 50 && n.t_off >= -20 && n.t_off < n.t_on &&
-      n.t_min >= -20 && n.t_min <= 30;
-    if (ok) {
-      FAN = n;
-      Shelly.call("KVS.Set", { key: "fan", value: JSON.stringify(FAN) });
-      fanEval(radiatorOn());
-    } e
+    let ok = n.h_on <= 100 && n.h_off >= 0 && 

@@ -1,0 +1,32 @@
+ getKvs("ntfy_halytys", function (c) {
+      if (c) ALERT_TOPIC = c; else print("KVS-avain puuttuu: ntfy_halytys");
+      getKvs("fan", function (f) {
+        if (f) {
+          let x = JSON.parse(f);
+          for (let k in FAN) if (typeof x[k] === "number") FAN[k] = x[k];
+        }
+        getKvs("bw_last", function (w) {
+          if (w) bwLast = JSON.parse(w);
+          getKvs("bw_dur", function (u) {
+            if (u) bwDur = JSON.parse(u);
+            restore();
+          });
+        });
+      });
+    });
+  });
+});
+
+// ---------- H&T:n lukemat ----------
+function readingIn() {
+  st.up = uptime();
+  if (htAlerted) {
+    htAlerted = false;
+    alert("Lämpö- ja kosteustieto palasi", "default", "white_check_mark", "Lämpö- ja kosteusmittari lähettää taas lukemia.");
+  }
+}
+
+// Patteri päällä RAD_CHECK sekuntia, mutta lämpö ei ole noussut RAD_RISE astetta -> hälytys (kerran per lämmitysjakso)
+function checkRadiator(rad, t) {
+  if (!rad) { radOnUp = null; radAlerted = false; return; }
+  if (radOn

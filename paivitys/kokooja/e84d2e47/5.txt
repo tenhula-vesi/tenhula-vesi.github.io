@@ -1,4 +1,4 @@
-&& r ? r.value : null); });
+ r.value : null); });
 }
 
 // ---------- hälytykset: jono, lähetys 30 s välein, kunnes onnistuu ----------
@@ -8,7 +8,7 @@ let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen os
 function ntfyJson(topic, m) {
   // click: ilmoituksen napautus avaa seurantasivun (hallinta tai katsoja, puhelin muistaa kumpi)
   return JSON.stringify({ topic: topic, title: m.title, message: m.body, priority: PRIO[m.prio], tags: [m.tags],
-    click: PAGE_URL, actions: [{ action: "view", label: "Avaa Vesivahti", url: PAGE_URL }] });
+    click: PAGE_URL, actions: [{ action: "view", label: "Avaa Kaivohuone", url: PAGE_URL }] });
 }
 
 function alert(title, prio, tags, body) {
@@ -22,4 +22,5 @@ function alert(title, prio, tags, body) {
 }
 
 function alertPump() {
-  if (aBusy || aq.length === 0 || ALERT_TOPIC === "") retu
+  if (aBusy || aq.length === 0 || ALERT_TOPIC === "") return;
+ 

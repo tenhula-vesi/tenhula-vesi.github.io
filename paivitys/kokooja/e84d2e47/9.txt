@@ -1,4 +1,9 @@
-00) + " vuorokauteen. Tarkista suodatin ja sen Plug.");
+now;
+      Shelly.call("KVS.Set", { key: "bw_last", value: JSON.stringify(bwLast) });
+    } else if (!bwAlerted && now - bwLast > BW_DAYS * 86400) {
+      bwAlerted = true;
+      alert("Suodatin ei ole huuhdellut", "default", "warning",
+        "Huuhtelusta " + ("" + Math.round((now - bwLast) / 43200) / 2).split(".").join(",") + " vrk. Tarkista suodatin.");
     }
   }
   alertPump();
@@ -6,6 +11,7 @@
 
 // ---------- puhallin ----------
 function fanSet(on) {
+  fanOn = on;
   let q = on ? "true&toggle_after=" + FAN_HOLD : "false";
   Shelly.call("HTTP.GET", { url: "http://" + FAN_IP + "/rpc/Switch.Set?id=0&on=" + q, timeout: 5 });
 }
@@ -16,14 +22,4 @@ function fanEval(rad) {
   if (st.t !== null) {
     if (st.t >= FAN.t_on) fanTemp = true;
     if (st.t <= FAN.t_off) fanTemp = false;
-    if (st.t < FAN.t_min) humOk = false;          // 1 °C hystereesi
-    if (st.t >= FAN.t_min + 1) humOk = true;
-  }
-  let want = ((fanHum && humOk) || fanTemp) && !rad;
-  if (want || want !== fanWant) fanSet(want);
-  if (want !== fanWant) changed();
-  fanWant = want;
-}
-
-// ---------- käynnistys ----------
-// Palauta tämän päivän keskeneräinen tieto käynnistyksen jälkee
+    if (st.t < FAN.t_min) humOk = false;          // 1 °C hyste

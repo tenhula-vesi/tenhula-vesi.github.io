@@ -1,6 +1,4 @@
-xtime || !s.time) return 0;
-  let p = s.time.split(":");
-  let loc = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60;
+let loc = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60;
   let d = loc - (s.unixtime % 86400);
   d = Math.round(d / 900) * 900;
   if (d < -43200) d += 86400;
@@ -21,11 +19,11 @@ function ensureToday() {
   if (cur === null || cur[0] !== d) {
     if (cur !== null) saveRec();           // tallenna edellinen päivä
     let old = cur;
-    cur = [d, 1000, -1000, 0, 0, 0, 0, 0];
-    if (old !== null) { cur[4] = old[4]; cur[5] = old[5]; cur[6] = old[6]; }
+    cur = [d, 1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    if (old !== null) { cur[4] = old[4]; cur[5] = old[5]; cur[6] = old[6]; cur[11] = old[11]; cur[12] = old[12]; }
   }
   return true;
 }
 
 function getKvs(key, cb) {
-  Shelly.call("KVS.Get", { key: key }, function (r, err) { cb(err === 0 
+  Shelly.call("KVS.Get", { key: key }, function (r, err) { cb(err === 0 && r ?

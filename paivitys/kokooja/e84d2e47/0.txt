@@ -15,5 +15,4 @@ let GV2_IP = "192.168.1.65";     // Plus Uni (GV2:n apukosketin IN2 = input:1)
 let KEEP = 16;                     // montako päivää säilytetään
 
 // Valvonta (hälytykset ntfy_halytys-topiciin)
-let HT_STALE = 1800;               // s: hälytys, jos H&T:n lukemia ei ole tullut näin pitkään
-let RAD_CHECK = 3600;            
+let HT_STALE = 9000;               // s: hälytys, jos mittarin lukemia ei ole tullut näin pitkään (paristotilassa pakkoraportti 
