@@ -1,0 +1,28 @@
+vs("bw_last", function (w) {
+          if (w) bwLast = JSON.parse(w);
+          getKvs("bw_dur", function (u) {
+            if (u) bwDur = JSON.parse(u);
+            getKvs("bw_al", function (a) {           // hälytys jo lähetetty tästä huuhtelusta -> ei uudelleen käynnistyksen jälkeen
+              if (a && bwLast !== null && JSON.parse(a) === bwLast) bwAlerted = true;
+              restore();
+            });
+          });
+        });
+      });
+    });
+  });
+});
+
+// ---------- H&T:n lukemat ----------
+function readingIn() {
+  st.up = uptime();
+  if (htAlerted) {
+    htAlerted = false;
+    alert("Lämpö- ja kosteustieto palasi", "default", "white_check_mark", "Lämpö- ja kosteusmittari lähettää taas lukemia.");
+  }
+}
+
+// Patteri päällä RAD_CHECK sekuntia, mutta lämpö ei ole noussut RAD_RISE astetta -> hälytys (kerran per lämmitysjakso)
+function checkRadiator(rad, t) {
+  if (!rad) { radOnUp = null; radAlerted = false; return; }
+  if (radOnUp === null) { radOnUp = uptime(); radOnT = t; return;

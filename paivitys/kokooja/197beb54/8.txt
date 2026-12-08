@@ -1,0 +1,29 @@
+et next = function (k) {
+    if (k >= devs.length) { fwBusy = false; upd = l; return; }
+    getJson(devs[k][1], "/rpc/Sys.GetStatus", function (x) {
+      if (x && x.available_updates && x.available_updates.stable) l.push(devs[k][0]);
+      next(k + 1);
+    });
+  };
+  next(0);
+}
+
+function watch() {
+  let up = uptime();
+  fwCheck(up);
+  if (up - lastCollect >= 600 || (changeAt !== null && up - changeAt >= 15 && up - lastCollect >= 120)) {
+    if (collect()) { lastCollect = up; changeAt = null; }
+  }
+  if (scriptUp === null) scriptUp = up;
+  // päälläoloaika tänään (30 s välein; katko laskennassa max 60 s kerrallaan)
+  if (tickUp !== null && ensureToday()) {
+    let dt = up - tickUp;
+    if (dt > 0 && dt <= 60) {
+      if (radiatorOn()) cur[8] = cur[8] + dt;
+      if (fanOn) cur[9] = cur[9] + dt;
+    }
+  }
+  tickUp = up;
+  // käsiohjauksen päättyminen -> automaatti heti
+  if (man.r !== null && up >= man.r.until) { man.r = null; changed(); fanEval(radEval(st.t)); }
+  if (man.f !== null && up >= man.f.u

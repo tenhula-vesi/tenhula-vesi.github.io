@@ -1,0 +1,18 @@
+res.send();
+}
+
+// Diagnostiikka: http://<Plugin IP>/script/1/tila (Plus Uni valvoo kokoojaa tämän kautta)
+HTTPServer.registerEndpoint("tila", function (req, res) {
+  if ((req.query || "").indexOf("laite=") >= 0) { kasi(req, res); return; }
+  res.code = 200;
+  res.body = "lampo-lukemia: " + st.n + ", kosteus-lukemia: " + st.hn + ", t=" + st.t + ", h=" + st.h +
+    ", viimeisin: " + st.ts + ", nyt: " + nowTs() + ", halytysjonossa: " + aq.length +
+    ", viimeisin huuhtelu: " + bwLast + ", kasiohjaus: " + JSON.stringify({ r: manLeft("r"), f: manLeft("f") });
+  res.send();
+});
+
+// Suodatin-Plug kutsuu tätä, kun huuhtelu alkaa, ja ?kesto=<s>, kun se päättyy
+// Huuhtelu tunnistetaan kahdesta lähteestä (suodattimen teho ja pumpun käynti); sama huuhtelu kirjataan kerran.
+let bwDurSet = 0;   // nowTs, jolloin kesto viimeksi kirjattiin (toinen lähde ei kirjaa samaa kestoa uudelleen)
+let bwSeen = 0;     // viimeksi tunnistetun huuhtelun alku (bw_last voi olla myös ensimmäisen käynnistyksen aika)
+function bw

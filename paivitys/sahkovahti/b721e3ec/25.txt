@@ -1,0 +1,17 @@
+otal + ", jonossa: " + queue.length +
+    ", epaonnistuneita: " + fails + ", viimeisin onnistunut lahetys: " + (s.uptime - lastOk) + " s sitten" +
+    ", topicit: " + (ALERT ? "halytys ok" : "HALYTYS PUUTTUU") + ", " + (STATUS ? "tila ok" : "TILA PUUTTUU");
+  res.send();
+});
+
+// Kokoojan hälytys hälytyshistoriaan (runko = otsikko)
+HTTPServer.registerEndpoint("hal", function (req, res) {
+  if (typeof req.body === "string" && req.body.length > 0 && req.body.length < 80) alLog(req.body, sys().unixtime);
+  res.code = 200; res.headers = [["Content-Type", "text/plain"]]; res.body = "ok"; res.send();
+});
+
+// Kokooja hakee pumpun tiedot: on, n = käynnistykset ja s = käyntiaika yhteensä, r = nykyinen käynti (s), h = käynnistykset tunnissa, kw,
+// b = nykyinen/edellinen käynti alkoi huuhteluikkunassa (1.55-2.15), l = edellisen käynnin kesto (s)
+HTTPServer.registerEndpoint("pumppu", function (req, res) {
+  let u = sys().uptime; let h = 0;
+  for (let k = 0; k < puHour.length; k++) if (u - puHour[k] < 3600) h++;

@@ -1,0 +1,18 @@
+
+function deadman(s) {
+  if (!s.unixtime || ALERT === "") return false;
+  if (dmQ.length) {                         // poistot yksi kerrallaan; verkkovirheessä uudelleen seuraavalla kierroksella
+    let x = dmQ[0];
+    if (x[1] <= s.unixtime) { dmQ = rest(dmQ); return false; }   // ehti jo laueta
+    dmBusy = true;
+    Shelly.call("HTTP.Request", { method: "DELETE", url: "https://ntfy.sh/" + ALERT + "/" + x[0], timeout: 10 }, function (r, err) {
+      dmBusy = false;
+      if (err === 0 && r && dmQ.length && dmQ[0][0] === x[0]) dmQ = rest(dmQ);
+    });
+    return true;
+  }
+  if (dmClean && dm !== null) {
+    // Orvot ajastukset (esim. skripti käynnistettiin uudelleen ennen kuin dm ehti KVS:ään) laukeaisivat
+    // väärinä hälytyksinä: haetaan kaikki laukeamattomat "Mökki ei vastaa" ja poistetaan muut kuin nykyinen.
+    dmClean = false; dmBusy = true;
+    Shelly.call("HTTP.GET", { url: "https://ntfy.sh/" + ALERT + "/json?poll=1&scheduled=1&since=all&title=M%C3%B6kki%20ei%20vastaa", timeout: 15 }, fun

@@ -1,0 +1,18 @@
+&tila=paalle|pois|auto&min=60
+// (tila-endpointin kautta: Shelly sallii skriptille enintään 5 endpointia)
+function kasi(req, res) {
+  let q = { laite: "", tila: "", min: "60" };
+  let parts = (req.query || "").split("&");
+  for (let k = 0; k < parts.length; k++) { let kv = parts[k].split("="); if (kv.length === 2) q[kv[0]] = kv[1]; }
+  let k = q.laite === "patteri" ? "r" : (q.laite === "puhallin" ? "f" : "");
+  let min = Math.round(parseFloat(q.min));
+  res.code = 400;
+  if (k === "" || (q.tila !== "paalle" && q.tila !== "pois" && q.tila !== "auto") || (q.tila !== "auto" && !(min >= 1 && min <= MAN_MAX))) {
+    res.body = "VIRHE: laite=patteri|puhallin, tila=paalle|pois|auto, min=1-" + MAN_MAX; res.send(); return;
+  }
+  let name = k === "r" ? "Patteri" : "Puhallin";
+  if (q.tila === "auto") man[k] = null;
+  else man[k] = { on: q.tila === "paalle", until: uptime() + min * 60 };
+  if (k === "r") {
+    // päälle: toggle_after varmistaa sammumisen; auto/pois: Switch.Set ilman ajastinta peruu edellisen
+    if 

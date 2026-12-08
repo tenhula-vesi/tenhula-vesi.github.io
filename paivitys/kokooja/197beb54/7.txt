@@ -1,0 +1,18 @@
+ (yhteenveto) 10 min välein ja lisäksi heti (15 s viiveellä, ettei tehot ole kesken
+// kytkennän), kun patteri tai puhallin kytkeytyy tai huuhtelu alkaa; vähintään 2 min väli.
+// Muutoksen jälkeinen viesti aloittaa 10 min jakson alusta, joten viestimäärä ei juuri kasva
+// (ntfy.sh:n ilmaisraja ~250 viestiä/vrk/IP).
+let lastCollect = -1e9; let changeAt = null;
+function changed() { if (changeAt === null) changeAt = uptime(); }
+
+// 30 s välein: H&T:n lukemien ja huuhtelujen valvonta, tilaviestit, hälytysten lähetys
+// Firmware-päivitykset: laitteet, joille on tarjolla vakaa päivitys (asennus käsin, ei automaattisesti)
+let FW_EVERY = 21600; let fwNext = 300; let fwBusy = false; let upd = [];
+function fwCheck(up) {
+  if (fwBusy || up < fwNext) return;
+  fwNext = up + FW_EVERY; fwBusy = true;
+  let l = [];
+  let a = Shelly.getComponentStatus("sys").available_updates;
+  if (a && a.stable) l.push("Patteri");
+  let devs = [["Puhallin", FAN_IP], ["Suodatin", FILTER_IP], ["Sähkövahti", GV2_IP]];
+  l

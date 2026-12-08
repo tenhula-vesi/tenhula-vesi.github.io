@@ -1,0 +1,27 @@
+hetki -> unixtime (0, jos kelloa ei vielä ole synkronoitu)
+function toUnix(u) {
+  let s = sys();
+  if (!s.unixtime || u === null) return 0;
+  return Math.round(s.unixtime - (s.uptime - u));
+}
+
+// ---------- katkoloki ----------
+// KVS-kirjoitukset jonossa yksi kerrallaan (Shellyn 5 samanaikaisen kutsun raja); sama avain korvaa jonossa olevan
+let kq = []; let kBusy = false;
+function kvsSet(k, v) {
+  for (let i = 0; i < kq.length; i++) if (kq[i][0] === k) { kq[i][1] = v; return; }
+  kq.push([k, v]); kvsNext();
+}
+function kvsNext() {
+  if (kBusy || kq.length === 0) return;
+  let x = kq[0]; let n = [];
+  for (let i = 1; i < kq.length; i++) n.push(kq[i]);
+  kq = n; kBusy = true;
+  Shelly.call("KVS.Set", { key: x[0], value: x[1] }, function () { kBusy = false; kvsNext(); });
+}
+
+// Merkintä n on avaimessa L.p + (lohko % lohkoja), lohko = floor(n / L.ch); koko lohko kirjoitetaan kerralla
+function save(L, o) {
+  let c = Math.floor(o.n / L.ch); let a = [];
+  for (let k = 0; k < L.list.length; k++) {
+    let x = L.lis
