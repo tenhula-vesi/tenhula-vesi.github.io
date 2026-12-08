@@ -1,6 +1,8 @@
- napautus avaa seurantasivun (hallinta tai katsoja, puhelin muistaa kumpi)
-  return JSON.stringify({ topic: topic, title: m.title, message: m.body, priority: PRIO[m.prio], tags: [m.tags],
-    click: PAGE_URL, actions: [{ action: "view", label: "Avaa Kaivohuone", url: PAGE_URL }] });
+linta tai katsoja, puhelin muistaa kumpi)
+  let o = { topic: topic, title: m.title, message: m.body, priority: PRIO[m.prio], tags: [m.tags],
+    click: PAGE_URL, actions: [{ action: "view", label: "Avaa Kaivohuone", url: PAGE_URL }] };
+  if (delay) o.delay = delay;
+  return JSON.stringify(o);
 }
 
 function notify(title, prio, tags, body) {
@@ -10,6 +12,7 @@ function notify(title, prio, tags, body) {
     queue = n;
   }
   queue.push({ title: title, prio: prio, tags: tags, body: body });
+  alLog(title, null);
   print(title + ": " + body);
 }
 
@@ -22,8 +25,5 @@ function unqueue(m) {
 function pump(s) {
   if (busy || s.uptime < nextTry) return;
   let m = null; let topic = ALERT; let st = false;
-  if (queue.length) m = queue[0];
-  else if (statusDue && s.unixtime && pwr !== null) { st = true; topic = STATUS; m = { title: "", body: statusBody() }; }
-  if (m === null) return;
-  if (topic === "") {
-    print("ntfy-topic 
+  if (queue.length) { m = queue[0]; if (m.at && s.uptime < m.at) return; }
+  else if (statusDue && s.unixtime && pwr !== null) { st = true; topic = STATUS; m = { title: "", body: statusBody() };

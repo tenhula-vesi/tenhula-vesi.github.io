@@ -1,0 +1,12 @@
+keep: 60, ch: 15, list: [], total: 0 };
+let TITLES = ["Sähköt poikki", "Sähkö palasi", "Pumpun moottorinsuoja pois päältä", "Pumpun moottorinsuoja päällä",
+  "Ohjaus ei vastaa", "Ohjaus vastaa taas", "Sähkövahti käynnistyi uudelleen", "Mökki ei vastaa", "Yhteys mökille palasi",
+  "Akku loppumassa", "Lämpö- ja kosteustieto puuttuu", "Lämpö- ja kosteustieto palasi", "Patteri ei lämmitä",
+  "Suodatin ei ole huuhdellut", "Pakkasvaroitus", "Pumppu käy jatkuvasti", "Pumppu pysähtyi", "Pumppu käynnistyy liian tiheään",
+  "Lyhyt sähkökatko"];
+let dm = null; let dmBusy = false; let dmNext = 20;   // dm = [id, laukeamisaika]
+let dmQ = [];             // poistettavat ajastukset [id, aika] (edellinen ja siivouksessa löydetyt orvot)
+let dmClean = false;      // julkaisun jälkeen: haetaan ntfy:stä kaikki laukeamattomat ja poistetaan muut kuin nykyinen
+let batWarned = false;
+// pumppu: puOn tila, puStart käynnin alku (uptime), puN/puS käynnistykset ja käyntiaika yhteensä (KVS "pu")
+let puO

@@ -1,12 +1,15 @@
-puuttuu KVS:stä, viesti hylätään");
+ }
+  if (m === null) return;
+  if (topic === "") {
+    print("ntfy-topic puuttuu KVS:stä, viesti hylätään");
     if (st) statusDue = false; else unqueue(m);
     return;
   }
-  busy = true;
-  Shelly.call("HTTP.Request", m.title ? { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(topic, m), timeout: 10 }
-    : { method: "POST", url: "https://ntfy.sh/" + topic, body: m.body, timeout: 10 },
+  busy = true; sending = m;
+  Shelly.call("HTTP.Request", m.title ? { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(topic, m), timeout: NTFY_TO }
+    : { method: "POST", url: "https://ntfy.sh/" + topic, body: m.body, timeout: NTFY_TO },
     function (r, err) {
-      busy = false;
+      busy = false; sending = null;
       let now = sys().uptime;
       if (err === 0 && r && r.code === 200) {
         fails = 0; lastOk = now; nextTry = now + 1;
@@ -25,9 +28,4 @@ puuttuu KVS:stä, viesti hylätään");
 function setPower(on, u) {
   let first = (pwr === null);
   pwr = on;
-  pwrAt = u;
-  statusDue = true;
-  let last = openEntry(OUT);
-  let open = last !== null;
-  if (!on) {
-    if (first && o
+  pwrAt =

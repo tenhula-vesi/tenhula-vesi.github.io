@@ -1,0 +1,15 @@
+oltmeter", 100).voltage +
+    ", sahko: " + pwr + ", input " + GV2_IN + ": " + Shelly.getComponentStatus("input", GV2_IN).state +
+    ", gv2: " + gv2 + ", katkoja: " + OUT.list.length + "/" + OUT.total + ", gv2-pois: " + GVL.list.length + "/" + GVL.total + ", halytyksia: " + AL.list.length + "/" + AL.total + ", jonossa: " + queue.length +
+    ", epaonnistuneita: " + fails + ", viimeisin onnistunut lahetys: " + (s.uptime - lastOk) + " s sitten" +
+    ", topicit: " + (ALERT ? "halytys ok" : "HALYTYS PUUTTUU") + ", " + (STATUS ? "tila ok" : "TILA PUUTTUU");
+  res.send();
+});
+
+// Kokoojan hälytys hälytyshistoriaan (runko = otsikko)
+HTTPServer.registerEndpoint("hal", function (req, res) {
+  if (typeof req.body === "string" && req.body.length > 0 && req.body.length < 80) alLog(req.body, sys().unixtime);
+  res.code = 200; res.headers = [["Content-Type", "text/plain"]]; res.body = "ok"; res.send();
+});
+
+// Kokooja hakee pumpun tiedot: on, n = käynnistykset ja s = käyntiaika yhteensä, r = nykyinen käynti (s), h 

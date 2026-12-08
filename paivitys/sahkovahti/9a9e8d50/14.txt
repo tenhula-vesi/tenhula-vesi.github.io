@@ -1,17 +1,9 @@
-pen) return;   // käynnistyi uudelleen kesken katkon
-    addEntry(OUT, u);
-    notify("Sähköt poikki", "urgent", "rotating_light",
-      "Sähköt katkesivat kaivohuoneessa" + klo(toUnix(u)) + ".");
-    return;
-  }
-  if (!open) return;
-  last.eu = u; last.e = toUnix(u);
-  save(OUT, last);
-  let b = "Sähkö palasi" + klo(last.e) + ".";
+(dq !== null) b = klo(last.s) === klo(last.e) ? "Sähköt olivat poikki" + klo(last.s) + "." : "Sähköt katkesivat" + klo(last.s) + " ja palasivat" + klo(last.e) + ".";
   if (last.su !== null) b += " Katko kesti " + dur(u - last.su) + ".";
   else if (last.s && last.e) b += " Katko kesti " + dur(last.e - last.s) + ".";
   if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
-  notify("Sähkö palasi", "default", "white_check_mark", b);
+  // yhdistetty ilmoitus omalla otsikollaan: "Sähkö palasi" olisi harhaanjohtava, kun katkosta ei ole ilmoitettu
+  notify(dq !== null ? "Lyhyt sähkökatko" : "Sähkö palasi", "default", dq !== null ? "zap" : "white_check_mark", b);
 }
 
 function setGv2(on, u) {
@@ -26,4 +18,4 @@ function setGv2(on, u) {
     save(GVL, open);
   }
   if (first) return;
-  if (on) notify("Pumpun moottorinsuoja pääll
+  if (on) notify("Pumpun moottorinsuoja pä

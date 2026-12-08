@@ -1,9 +1,10 @@
-ä", "default", "white_check_mark",
-    "Pumpun moottorinsuoja on taas päällä" + klo(toUnix(u)) + "." +
-    (open && open.su !== null ? " Se oli pois " + dur(u - open.su) + "." : "") + " Pumppu voi käydä.");
-  else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
-    "Pumpun moottorinsuoja on pois päältä" + klo(toUnix(u)) +
-    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+ "Kaivopumppu on käynyt yhtäjaksoisesti " + dur(u - puStart) + ". Syy voi olla vuoto, putkirikko tai jäätynyt putki. " +
+      "Tarkista kaivohuone ja putket; tarvittaessa käännä moottorinsuoja pois.");
+  }
+  if (puDirty && u - puSaved >= PU_SAVE) {
+    puSaved = u; puDirty = false;
+    kvsSet("pu", JSON.stringify([puN, Math.round(puRun(u))]));
+  }
 }
 
 // ---------- pääsilmukka (1 s) ----------
@@ -22,4 +23,8 @@ function tick() {
     if (raw !== null) {
       if (raw === pwrRaw) pwrCnt++;
       else { pwrRaw = raw; pwrCnt = 1; pwrSince = s.uptime; }
-  
+      if (pwrCnt >= PWR_N && raw !== pwr) setPower(raw, pwrSince);
+    }
+  }
+
+ 

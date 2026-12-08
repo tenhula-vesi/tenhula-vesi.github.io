@@ -1,0 +1,21 @@
+("HTTP.Request", { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(ALERT, m, DM_DELAY), timeout: NTFY_TO }, function (r, err) {
+    dmBusy = false;
+    let now = sys();
+    let b = (err === 0 && r && r.code === 200) ? bodyOf(r) : "";
+    if (b.slice(0, 1) !== "{") { dmNext = now.uptime + 120; return; }
+    let j = JSON.parse(b);
+    let old = dm;
+    dm = [j.id, j.time];
+    kvsSet("dm", JSON.stringify(dm));
+    dmNext = now.uptime + DM_EVERY; dmClean = true;
+    if (old === null) return;
+    if (old[1] <= now.unixtime) alLog("Mökki ei vastaa", old[1]);
+    if (old[1] <= now.unixtime) notify("Yhteys mökille palasi", "default", "white_check_mark", "Kaivohuoneesta tulee taas tietoja.");
+    else dmQ.push(old);
+  });
+  return true;
+}
+
+// Hälytyshistoria: Uni kirjaa omat hälytyksensä ja lauenneen "Mökki ei vastaa" -hälytyksen suoraan, kokooja
+// ilmoittaa omansa POST /script/1/hal (runko = otsikko). Hälytystopicia ei lueta: ntfy:n vastaus (base64,
+// mukana ajastusten poistotapahtumat) vei muistin

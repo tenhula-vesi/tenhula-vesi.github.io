@@ -1,0 +1,31 @@
+ oman verkon .1 (mökki 192.168.50.1, kotitesti 192.168.1.1); GATEWAY, jos IP ei tiedossa
+function gateway() {
+  let w = Shelly.getComponentStatus("wifi");
+  if (!w || typeof w.sta_ip !== "string") return GATEWAY;
+  let p = w.sta_ip.split(".");
+  return p.length === 4 ? p[0] + "." + p[1] + "." + p[2] + ".1" : GATEWAY;
+}
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+// Aikavyöhykkeen ero sekunteina (sys.time vs unixtime, pyöristys 15 min)
+function tzOffset(s) {
+  if (!s.unixtime || !s.time) return null;
+  let p = s.time.split(":");
+  let d = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60 - (s.unixtime % 86400);
+  d = Math.round(d / 900) * 900;
+  if (d < -43200) d += 86400;
+  if (d > 50400) d -= 86400;
+  return d;
+}
+
+function klo(t) {
+  let d = tzOffset(sys());
+  if (!t || d === null) return "";
+  let x = (t + d) % 86400;
+  return " klo " + pad(Math.floor(x / 3600)) + ":" + pad(Math.floor((x % 3600) / 60));
+}
+
+function dur(sec) {
+  if (sec < 60) return sec + " s";
+  let m = Math.round(sec / 60);
+  if 
