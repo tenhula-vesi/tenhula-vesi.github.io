@@ -1,0 +1,11 @@
+ pv.slice(0, 1) === "[") { let x = JSON.parse(pv); puN = x[0]; puS = x[1]; }
+              lastOk = sys().uptime;
+              Timer.set(1000, true, tick);
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+});

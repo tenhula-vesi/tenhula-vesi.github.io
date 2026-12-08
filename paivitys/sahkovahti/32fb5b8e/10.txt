@@ -1,0 +1,16 @@
+et b = JSON.stringify({ v: 1, type: "outages", ts: sys().unixtime, down: pwr === false, list: listOf(OUT),
+    gv2on: gv2, gv2: listOf(GVL), al: listOf(AL), bat: BAT_H, volt: vNow === null ? null : [r1(vNow), r1(vMin), r1(vMax)] });
+  vMin = vNow; vMax = vNow;
+  return b;
+}
+
+// ---------- viestit ----------
+// ntfy JSON-julkaisu: otsikossa saa olla ääkkösiä (headerit sallivat vain ASCII:n)
+// s: ntfy-kutsujen aikakatkaisu. Unin HTTPS-yhteys ntfy:hyn kestää 9-18 s (TLS, päivittäjän kysely samaan aikaan);
+// 10 s:n raja katkaisi lähetyksiä ja hälytykset myöhästyivät uudelleenyritysten takia ~2 min (8.12.2026).
+let NTFY_TO = 30;
+let PWR_HOLD = 10;   // s: "Sähköt poikki" odottaa, jos sähkö palaa heti (yksi ilmoitus kahden sijaan)
+let PRIO = { min: 1, low: 2, "default": 3, high: 4, urgent: 5 };
+let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen osoite)
+function ntfyJson(topic, m, delay) {
+  // click: ilmoituksen napautus avaa seurantasivun (hallinta tai katsoja, puhel

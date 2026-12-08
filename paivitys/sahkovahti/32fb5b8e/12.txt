@@ -1,6 +1,14 @@
-ody, timeout: 10 },
+urn;
+  if (topic === "") {
+    print("ntfy-topic puuttuu KVS:stä, viesti hylätään");
+    if (st) statusDue = false; else unqueue(m);
+    return;
+  }
+  busy = true; sending = m;
+  Shelly.call("HTTP.Request", m.title ? { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(topic, m), timeout: NTFY_TO }
+    : { method: "POST", url: "https://ntfy.sh/" + topic, body: m.body, timeout: NTFY_TO },
     function (r, err) {
-      busy = false;
+      busy = false; sending = null;
       let now = sys().uptime;
       if (err === 0 && r && r.code === 200) {
         fails = 0; lastOk = now; nextTry = now + 1;
@@ -21,16 +29,3 @@ function setPower(on, u) {
   pwr = on;
   pwrAt = u;
   statusDue = true;
-  let last = openEntry(OUT);
-  let open = last !== null;
-  if (!on) {
-    if (first && open) return;   // käynnistyi uudelleen kesken katkon
-    addEntry(OUT, u);
-    notify("Sähköt poikki", "urgent", "rotating_light",
-      "Sähköt katkesivat pumppuhuoneessa" + klo(toUnix(u)) + ".");
-    return;
-  }
-  if (!open) return;
-  last.eu = u; last.e = toUnix(u);
-  save(OUT, last);
-  let b = "Sä

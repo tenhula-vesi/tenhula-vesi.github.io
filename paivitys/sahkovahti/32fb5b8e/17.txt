@@ -1,5 +1,9 @@
-insuoja on pois päältä" + klo(toUnix(u)) +
-    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+is.");
+  }
+  if (puDirty && u - puSaved >= PU_SAVE) {
+    puSaved = u; puDirty = false;
+    kvsSet("pu", JSON.stringify([puN, Math.round(puRun(u))]));
+  }
 }
 
 // ---------- pääsilmukka (1 s) ----------
@@ -9,6 +13,9 @@ function tick() {
 
   let v = Shelly.getComponentStatus("voltmeter", 100).voltage;
   if (typeof v === "number") {
+    vNow = v;
+    if (vMin === null || v < vMin) vMin = v;
+    if (vMax === null || v > vMax) vMax = v;
     let raw = pwrRaw;                     // hystereesi: kynnysten välissä tila säilyy
     if (v < V_DOWN) raw = false;
     else if (v > V_UP) raw = true;
@@ -23,8 +30,4 @@ function tick() {
   if (g === true || g === false) {
     let on = (g === GV2_ON);
     if (on === gv2Raw) gv2Cnt++;
-    else { gv2Raw = on; gv2Cnt = 1; gv2Since = s.uptime; }
-    if (gv2Cnt >= GV2_N && on !== gv2) setGv2(on, gv2Since);
-  }
-
-  // vahtikoiran jälkeen kerrotaan nykytila (jonossa
+    else { gv2Raw = on; gv2Cnt = 1; gv2Since = 

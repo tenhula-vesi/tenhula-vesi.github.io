@@ -1,0 +1,26 @@
+i käydä.");
+  else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
+    "Pumpun moottorinsuoja on pois päältä" + klo(toUnix(u)) +
+    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+
+// ---------- kaivopumppu ----------
+function puRun(u) { return puS + (puOn ? u - puStart : 0); }
+// paikallinen kellonaika minuutteina (sys.time "HH:MM"), -1 jos kello ei tiedossa
+function locMin() {
+  let t = sys().time;
+  if (typeof t !== "string") return -1;
+  let p = t.split(":");
+  return parseFloat(p[0]) * 60 + parseFloat(p[1]);
+}
+function setPump(on, u) {
+  let first = (puOn === null);
+  puOn = on; puDirty = true;
+  if (first) { if (on) puStart = u; return; }   // käynnistyksessä käynnissä: ei lasketa käynnistykseksi
+  if (on) {
+    puStart = u; puN++;
+    let m = locMin(); puBw = m >= PU_BW_FROM && m <= PU_BW_TO;
+    let h = [];
+    for (let k = 0; k < puHour.length; k++) if (u - puHour[k] < 3600) h.push(puHour[k]);
+    h.push(u); puHour = h;
+    if (h.length >

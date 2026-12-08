@@ -1,0 +1,22 @@
+&& r.code === 200) ? bodyOf(r) : "";
+    if (b.slice(0, 1) !== "{") { dmNext = now.uptime + 120; return; }
+    let j = JSON.parse(b);
+    let old = dm;
+    dm = [j.id, j.time];
+    kvsSet("dm", JSON.stringify(dm));
+    dmNext = now.uptime + DM_EVERY; dmClean = true;
+    if (old === null) return;
+    if (old[1] <= now.unixtime) alLog("Mökki ei vastaa", old[1]);
+    if (old[1] <= now.unixtime) notify("Yhteys mökille palasi", "default", "white_check_mark", "Kaivohuoneesta tulee taas tietoja.");
+    else dmQ.push(old);
+  });
+  return true;
+}
+
+// Hälytyshistoria: Uni kirjaa omat hälytyksensä ja lauenneen "Mökki ei vastaa" -hälytyksen suoraan, kokooja
+// ilmoittaa omansa POST /script/1/hal (runko = otsikko). Hälytystopicia ei lueta: ntfy:n vastaus (base64,
+// mukana ajastusten poistotapahtumat) vei muistin loppuun ja kaatoi skriptin (8.12.2026).
+function alLog(title, t) {
+  let c = TITLES.indexOf(title);
+  addEntry(AL, t ? null : sys().uptime, t, c < 0 ? 99 : c + 1);   // 1.. (0 = tyhjä)
+  statusDue = true

@@ -1,0 +1,20 @@
+ "/json?poll=1&scheduled=1&since=all&title=M%C3%B6kki%20ei%20vastaa", timeout: NTFY_TO }, function (r, err) {
+      dmBusy = false;
+      if (err !== 0 || !r || r.code !== 200) { dmClean = true; return; }
+      let l = bodyOf(r).split("\n"); let t = sys().unixtime;
+      for (let k = 0; k < l.length; k++) {
+        if (l[k].slice(0, 1) !== "{") continue;
+        let j = JSON.parse(l[k]);
+        if (j.event === "message" && j.time > t + 60 && j.id !== dm[0] && dmQ.length < 10) dmQ.push([j.id, j.time]);
+      }
+    });
+    return true;
+  }
+  if (s.uptime < dmNext) return false;
+  dmBusy = true;
+  let m = { title: "Mökki ei vastaa", prio: "high", tags: "warning",
+    body: "Kaivohuoneesta ei ole tullut tietoja yli 2 tuntiin. Mökin sähkö ja akku, mobiiliyhteys tai reititin voi olla poikki." };
+  Shelly.call("HTTP.Request", { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(ALERT, m, DM_DELAY), timeout: NTFY_TO }, function (r, err) {
+    dmBusy = false;
+    let now = sys();
+    let b = (err === 0 && r 

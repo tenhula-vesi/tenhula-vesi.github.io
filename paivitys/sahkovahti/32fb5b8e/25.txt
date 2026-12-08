@@ -1,7 +1,4 @@
-n; }      // HTTP-vastaus tuli: Plug toimii, skripti ei
-    // ei vastausta: jos reititinkään ei vastaa, vika on Unin omassa WiFissä, ei kokoojassa
-    kokBusy = true;
-    Shelly.call("HTTP.GET", { url: "http://" + GATEWAY + "/", timeout: 10 }, function (g, gerr) {
+, timeout: 10 }, function (g, gerr) {
       kokBusy = false;
       if (gerr === 0 && g) kokFailed(0);
     });
@@ -23,4 +20,6 @@ function kokFailed(code) {
 HTTPServer.registerEndpoint("tila", function (req, res) {
   let s = sys();
   res.code = 200;
-  res.body = "jannite: " + Sh
+  res.body = "jannite: " + Shelly.getComponentStatus("voltmeter", 100).voltage +
+    ", sahko: " + pwr + ", input " + GV2_IN + ": " + Shelly.getComponentStatus("input", GV2_IN).state +
+    ", gv2: " + gv2 + ", katkoja: " + OUT.list.length + "/" + OUT.total + "

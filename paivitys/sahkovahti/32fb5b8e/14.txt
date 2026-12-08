@@ -1,4 +1,4 @@
-hkö palasi" + klo(last.e) + ".";
+st.s) === klo(last.e) ? "Lyhyt sähkökatko" + klo(last.s) + "." : "Sähköt katkesivat" + klo(last.s) + " ja palasivat" + klo(last.e) + ".";
   if (last.su !== null) b += " Katko kesti " + dur(u - last.su) + ".";
   else if (last.s && last.e) b += " Katko kesti " + dur(last.e - last.s) + ".";
   if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
@@ -19,6 +19,4 @@ function setGv2(on, u) {
   if (first) return;
   if (on) notify("Pumpun moottorinsuoja päällä", "default", "white_check_mark",
     "Pumpun moottorinsuoja on taas päällä" + klo(toUnix(u)) + "." +
-    (open && open.su !== null ? " Se oli pois " + dur(u - open.su) + "." : "") + " Pumppu voi käydä.");
-  else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
-    "Pumpun moottor
+    (open && open.su !== null ? " Se oli pois " + dur(u - open.su) + "." : "") + " Pumppu vo
