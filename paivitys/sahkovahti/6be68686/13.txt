@@ -1,4 +1,6 @@
- === 1) failSince = now;
+ } else {
+        fails++;
+        if (fails === 1) failSince = now;
         let w = 15;
         for (let k = 1; k < fails && w < 300; k++) w = w * 2;
         nextTry = now + (w > 300 ? 300 : w);
@@ -7,7 +9,20 @@
 }
 
 // ---------- tilanmuutokset ----------
+// lyhyet katkot: bl = unixtime-lista, blAt = alle V_BLIP -lukeman alku (uptime), 0 = ei kesken
+let bl = []; let blAt = 0;
+function blip(u) {
+  let t = toUnix(u);
+  if (!t) return;
+  let n = [];
+  for (let k = (bl.length >= BL_KEEP ? 1 : 0); k < bl.length; k++) n.push(bl[k]);
+  n.push(t); bl = n;
+  kvsSet("bl", JSON.stringify(bl));
+  statusDue = true;
+}
+
 function setPower(on, u) {
+  blAt = 0;
   let first = (pwr === null);
   pwr = on;
   pwrAt = u;
@@ -19,13 +34,4 @@ function setPower(on, u) {
     addEntry(OUT, u);
     batWarned = false;
     notify("Sähköt poikki", "urgent", "rotating_light",
-      "Sähköt katkesivat kaivohuoneessa" + klo(toUnix(u)) + "." +
-      (toUnix(u) ? " Reititin ja sähkövahti toimivat akulla arviolta" + klo(toUnix(u) + BAT_H * 3600) + " asti." : ""));
-    return;
-  }
-  if (!open) return;
-  last.eu = u; last.e = toUnix(u);
-  save(OUT, last);
-  let b = "Sähkö palasi" + klo(last.e) + ".";
-  if (last.su !== null) b += " Katko kesti " + dur(u - last.su) + ".";
-  else if (last.s && last.e) b += " Katko kesti " + dur(last.e - 
+      "Sähköt katkesivat kaivohuoneessa" + klo(toUn

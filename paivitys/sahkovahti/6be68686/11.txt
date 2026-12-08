@@ -1,9 +1,4 @@
-ax = vNow;
-  return b;
-}
-
-// ---------- viestit ----------
-// ntfy JSON-julkaisu: otsikossa saa olla ääkkösiä (headerit sallivat vain ASCII:n)
+   // s: "Sähköt poikki" odottaa, jos sähkö palaa heti (yksi ilmoitus kahden sijaan)
 let PRIO = { min: 1, low: 2, "default": 3, high: 4, urgent: 5 };
 let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen osoite)
 function ntfyJson(topic, m, delay) {
@@ -21,9 +16,10 @@ function notify(title, prio, tags, body) {
     queue = n;
   }
   queue.push({ title: title, prio: prio, tags: tags, body: body });
+  alLog(title, null);
   print(title + ": " + body);
 }
 
 function unqueue(m) {
   let n = [];
-  for (let k = 0; k < queue.leng
+  for (let k = 0; k < queue.length; k++) if (queue[k] !== m) n.push(

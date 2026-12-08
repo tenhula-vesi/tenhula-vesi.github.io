@@ -1,15 +1,4 @@
-ch) === c) a.push([x.s, x.e ? x.e : (x.eu !== null ? -1 : 0)]);
-  }
-  kvsSet(L.p + (c % (L.keep / L.ch)), JSON.stringify(a));
-}
-
-function addEntry(L, u, t, e) {
-  let o = { s: t ? t : toUnix(u), e: e ? e : 0, su: u, eu: null, n: L.total };
-  L.total++;
-  // vanhin lohko korvautuu kokonaan, kun uusi lohko alkaa samaan avaimeen
-  let min = (Math.floor(o.n / L.ch) - L.keep / L.ch + 1) * L.ch;
-  let n = [];
-  for (let k = 0; k < L.list.length; k++) if (L.list[k].n >= min) n.push(L.list[k]);
+gth; k++) if (L.list[k].n >= min) n.push(L.list[k]);
   n.push(o);
   L.list = n;
   save(L, o);
@@ -27,4 +16,13 @@ function resolveL(L) {
     let o = L.list[k];
     let ch = false;
     if (!o.s && o.su !== null) { o.s = toUnix(o.su); if (o.s) ch = true; }
-    if (!o.e && o.
+    if (!o.e && o.eu !== null) { o.e = toUnix(o.eu); if (o.e) ch = true; }
+    if (ch) save(L, o);
+  }
+}
+function resolve() { resolveL(OUT); resolveL(GVL); resolveL(AL); }
+function bodyOf(r) { if (typeof r.body === "string") return r.body; if (typeof r.body_b64 === "string") return atob(r.body_b64); return ""; }
+
+function listOf(L) {
+  let l = [];
+  for (let k = 0; k < L.list.length; k++) if (L.list[k].s && L.list[k].e >= 0) l.push([L.list[k].s, L.list[

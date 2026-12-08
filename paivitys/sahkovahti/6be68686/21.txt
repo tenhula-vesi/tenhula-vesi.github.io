@@ -1,8 +1,6 @@
-sy = false;
-      if (err === 0 && r) { print("ntfy ei vastaa, mutta reititin vastaa: netti poikki, ei uudelleenkäynnistystä"); return; }
-      rebooting = true;
-      print("ntfy eikä reititin vastaa, käynnistetään uudelleen");
-      Shelly.call("KVS.Set", { key: "wd", value: "1" }, function () { Shelly.call("Shelly.Reboot"); });
+SON.stringify([puN, Math.round(puRun(sys().uptime))]) }, function () {
+        Shelly.call("KVS.Set", { key: "wd", value: "1" }, function () { Shelly.call("Shelly.Reboot"); });
+      });
     });
   }
 }
@@ -16,4 +14,7 @@ function checkBattery(s) {
   batWarned = true;
   notify("Akku loppumassa", "high", "battery", "Sähkökatko on jatkunut " + dur(el) + ". Akku riittää arviolta vielä noin " +
     dur(BAT_H * 3600 - el) + (s.unixtime ? " (" + klo(s.unixtime + BAT_H * 3600 - el).slice(1) + ")" : "") +
-    ". Sen jälkeen kaivohuoneesta ei tule tie
+    ". Sen jälkeen kaivohuoneesta ei tule tietoja eikä hälytyksiä ennen kuin sähkö palaa.");
+}
+
+// "Mökki ei vastaa": ajastettu hälytys (ntfy delay) uusitaan DM_EVERY välein ja edellinen po

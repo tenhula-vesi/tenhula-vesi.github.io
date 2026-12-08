@@ -1,0 +1,15 @@
+ppu käy (tarkistettava asennuksessa)
+let PU_N = 2;             // peräkkäistä lukemaa (1 s) ennen tilanmuutosta
+let PU_KW = 0.85;         // kW: ottoteho (0,55 kW akseliteho / hyötysuhde; tarkista pihtimittarilla)
+let PU_LONG = 1800;       // s: yhtäjaksoinen käynti -> "Pumppu käy jatkuvasti" (vuoto, putkirikko?)
+let PU_BW_LONG = 3600;    // s: sama raja suodattimen huuhtelun aikaan alkaneelle käynnille (huuhtelu ~28 min pumppua)
+let PU_BW_FROM = 115;     // min vuorokauden alusta (paikallinen): huuhtelu alkaa klo 2.00 -> käynti 1.55-2.15
+let PU_BW_TO = 135;
+let PU_MAXH = 20;         // käynnistystä tunnissa (valmistajan raja) -> "Pumppu käynnistyy liian tiheään"
+let PU_SAVE = 1800;       // s: laskurien tallennus KVS:ään (flash-muistin säästämiseksi harvoin)
+
+let ALERT = "";
+let STATUS = "";
+// Lokit: sähkökatkot (KVS o0..o39, laskuri "on") ja moottorinsuojan pois-jaksot (g0..g19, "gn").
+// Merkintä {s, e, su, eu, i}: alku/loppu unixtime (0 = ei tiedossa), uptime-hetket, KVS-paikka
+// 

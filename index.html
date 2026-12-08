@@ -639,10 +639,14 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       }
       var tot=0,cnt=0,since30=now-30*86400;
       list.forEach(function(x){if(x[0]>=since30){cnt++;tot+=(x[1]?x[1]:now)-x[0]}});
-      var rowsH=list.slice(-10).reverse().map(function(x){
+      // lyhyet katkot (alle ~2 s, esim. verkon jälleenkytkentä): sähkövahti kirjaa ilman ilmoitusta (bl = alkuajat)
+      var bl=(outs.bl||[]).filter(function(t){return typeof t==='number'}),bcnt=bl.filter(function(t){return t>=since30}).length;
+      var rowsAll=list.map(function(x){return [x[0],x]}).concat(bl.map(function(t){return [t,null]})).sort(function(a,b){return a[0]-b[0]});
+      var rowsH=rowsAll.slice(-10).reverse().map(function(r){var x=r[1];
+        if(!x)return '<tr><td>'+tfmt(r[0])+'</td><td>–</td><td>alle 2 s</td></tr>';
         return '<tr><td>'+tfmt(x[0])+'</td><td>'+(x[1]?tfmt(x[1]):'–')+'</td><td>'+(x[1]?dfmt(x[1]-x[0]):dfmt(Math.max(0,now-x[0]))+', jatkuu')+'</td></tr>'}).join('');
-      cards.pwr_log=card({k:'pwr_log',label:NAMES.pwr_log,wide:true,html:list.length
-        ?'<div class="sub" style="margin-bottom:4px">Viimeiset 30 pv: '+cnt+' katkoa, yhteensä '+dfmt(tot)+'</div><table class="tab"><tr><th>Alkoi</th><th>Päättyi</th><th>Kesto</th></tr>'+rowsH+'</table>'
+      cards.pwr_log=card({k:'pwr_log',label:NAMES.pwr_log,wide:true,html:rowsAll.length
+        ?'<div class="sub" style="margin-bottom:4px">Viimeiset 30 pv: '+cnt+' katkoa, yhteensä '+dfmt(tot)+(bcnt?', lisäksi '+bcnt+' lyhyttä (alle 2 s, ei ilmoitusta)':'')+'</div><table class="tab"><tr><th>Alkoi</th><th>Päättyi</th><th>Kesto</th></tr>'+rowsH+'</table>'
         :'<div class="sub">Ei kirjattuja katkoja.</div>'});
       // moottorinsuojan pois-jaksot (sama taulukko)
       var gcnt=0,gtot=0;

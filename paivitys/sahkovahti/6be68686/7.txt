@@ -1,16 +1,4 @@
-
-
-function sys() { return Shelly.getComponentStatus("sys"); }
-function pad(n) { return (n < 10 ? "0" : "") + n; }
-
-// Aikavyöhykkeen ero sekunteina (sys.time vs unixtime, pyöristys 15 min)
-function tzOffset(s) {
-  if (!s.unixtime || !s.time) return null;
-  let p = s.time.split(":");
-  let d = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60 - (s.unixtime % 86400);
-  d = Math.round(d / 900) * 900;
-  if (d < -43200) d += 86400;
-  if (d > 50400) d -= 86400;
+> 50400) d -= 86400;
   return d;
 }
 
@@ -32,4 +20,16 @@ function dur(sec) {
 function toUnix(u) {
   let s = sys();
   if (!s.unixtime || u === null) return 0;
-  return Math.roun
+  return Math.round(s.unixtime - (s.uptime - u));
+}
+
+// ---------- katkoloki ----------
+// KVS-kirjoitukset jonossa yksi kerrallaan (Shellyn 5 samanaikaisen kutsun raja); sama avain korvaa jonossa olevan
+let kq = []; let kBusy = false;
+function kvsSet(k, v) {
+  for (let i = 0; i < kq.length; i++) if (kq[i][0] === k) { kq[i][1] = v; return; }
+  kq.push([k, v]); kvsNext();
+}
+function kvsNext() {
+  if (kBusy || kq.length === 0) return;
+  let x = kq[0]; let

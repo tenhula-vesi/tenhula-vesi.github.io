@@ -1,6 +1,6 @@
-last.s) + ".";
-  if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
-  notify("Sähkö palasi", "default", "white_check_mark", b);
+ if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
+  // yhdistetty ilmoitus omalla otsikollaan: "Sähkö palasi" olisi harhaanjohtava, kun katkosta ei ole ilmoitettu
+  notify(dq !== null ? "Lyhyt sähkökatko" : "Sähkö palasi", "default", dq !== null ? "zap" : "white_check_mark", b);
 }
 
 function setGv2(on, u) {
@@ -19,8 +19,4 @@ function setGv2(on, u) {
     "Pumpun moottorinsuoja on taas päällä" + klo(toUnix(u)) + "." +
     (open && open.su !== null ? " Se oli pois " + dur(u - open.su) + "." : "") + " Pumppu voi käydä.");
   else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
-    "Pumpun moottorinsuoja on pois päältä" + klo(toUnix(u)) +
-    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
-}
-
-// ---------- pääsilmukka (1 s) -----
+    "Pumpun moottorinsuoja on p

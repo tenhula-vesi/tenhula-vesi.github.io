@@ -1,11 +1,11 @@
-th; k++) if (queue[k] !== m) n.push(queue[k]);
+queue[k]);
   queue = n;
 }
 
 function pump(s) {
   if (busy || s.uptime < nextTry) return;
   let m = null; let topic = ALERT; let st = false;
-  if (queue.length) m = queue[0];
+  if (queue.length) { m = queue[0]; if (m.at && s.uptime < m.at) return; }
   else if (statusDue && s.unixtime && pwr !== null) { st = true; topic = STATUS; m = { title: "", body: statusBody() }; }
   if (m === null) return;
   if (topic === "") {
@@ -13,15 +13,13 @@ function pump(s) {
     if (st) statusDue = false; else unqueue(m);
     return;
   }
-  busy = true;
-  Shelly.call("HTTP.Request", m.title ? { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(topic, m), timeout: 10 }
-    : { method: "POST", url: "https://ntfy.sh/" + topic, body: m.body, timeout: 10 },
+  busy = true; sending = m;
+  Shelly.call("HTTP.Request", m.title ? { method: "POST", url: "https://ntfy.sh/", body: ntfyJson(topic, m), timeout: NTFY_TO }
+    : { method: "POST", url: "https://ntfy.sh/" + topic, body: m.body, timeout: NTFY_TO },
     function (r, err) {
-      busy = false;
+      busy = false; sending = null;
       let now = sys().uptime;
       if (err === 0 && r && r.code === 200) {
         fails = 0; lastOk = now; nextTry = now + 1;
         if (st) { statusDue = false; lastStatus = now; } else unqueue(m);
-      } else {
-        fails++;
-        if (fails
+     
