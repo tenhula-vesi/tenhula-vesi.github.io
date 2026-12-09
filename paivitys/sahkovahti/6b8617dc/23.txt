@@ -1,0 +1,17 @@
+E.md)
+function checkBattery(s) {
+  if (pwr !== false || batWarned) return;
+  let o = openEntry(OUT); if (o === null) return;
+  let el = o.su !== null ? s.uptime - o.su : (o.s && s.unixtime ? s.unixtime - o.s : null);
+  if (el === null || el < (BAT_H - BAT_WARN_H) * 3600) return;
+  batWarned = true;
+  notify("Akku loppumassa", "high", "battery", "Sähkökatko on jatkunut " + dur(el) + ". Akku riittää arviolta vielä noin " +
+    dur(BAT_H * 3600 - el) + (s.unixtime ? " (" + klo(s.unixtime + BAT_H * 3600 - el).slice(1) + ")" : "") +
+    ". Sen jälkeen kaivohuoneesta ei tule tietoja eikä hälytyksiä ennen kuin sähkö palaa.");
+}
+
+// "Mökki ei vastaa": ajastettu hälytys (ntfy delay) uusitaan DM_EVERY välein ja edellinen poistetaan.
+// Jos Uni, reititin, mobiiliyhteys tai akku pettää, viimeisin ajastettu hälytys laukeaa itsestään.
+function rest(a) { let n = []; for (let k = 1; k < a.length; k++) n.push(a[k]); return n; }   // ilman splicea (mJS)
+function deadman(s) {
+  if (!s.unixtime || ALERT === ""

@@ -1,0 +1,15 @@
+tSave = 0;
+let restored = false;  // päivän tieto palautettu KVS:stä (vasta kun kello on synkronoitu)
+let htAlerted = false;
+let scriptUp = null;  // uptime skriptin ensimmäisellä valvontakierroksella (skripti voi käynnistyä uudelleen Plugin ollessa päällä)
+let radOnUp = null; let radOnT = 0; let radAlerted = false;
+let bwLast = null; let bwAlerted = false;   // viimeisimmän huuhtelun unixtime (KVS bw_last)
+let aq = []; let aBusy = false;            // hälytysjono
+let bwDur = null;                          // viimeisimmän huuhtelun kesto s (KVS bw_dur)
+let bwPump = false;                        // huuhtelu tunnistettu pumpusta, kesto kirjataan käynnin päätyttyä
+let fanOn = false;                         // puhaltimen tila: oma ohjaus + tarkistus yhteenvedossa
+let tickUp = null;                         // päälläoloajan laskennan edellinen uptime
+
+function nowTs() { return Shelly.getComponentStatus("sys").unixtime; }
+function uptime() { return Shelly.getComponentStatus("sys").uptime; }
+funct

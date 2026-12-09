@@ -1,0 +1,16 @@
+t NTFY_TO = 30;
+let PWR_HOLD = 10;   // s: "Sähköt poikki" odottaa, jos sähkö palaa heti (yksi ilmoitus kahden sijaan)
+let PRIO = { min: 1, low: 2, "default": 3, high: 4, urgent: 5 };
+let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen osoite)
+function ntfyJson(topic, m, delay) {
+  // click: ilmoituksen napautus avaa seurantasivun (hallinta tai katsoja, puhelin muistaa kumpi)
+  let o = { topic: topic, title: m.title, message: m.body, priority: PRIO[m.prio], tags: [m.tags],
+    click: PAGE_URL, actions: [{ action: "view", label: "Avaa Kaivohuone", url: PAGE_URL }] };
+  if (delay) o.delay = delay;
+  return JSON.stringify(o);
+}
+
+// ---------- huoltotila ----------
+// Komento "huolto <h>|pois" (päivittäjä) kirjoittaa KVS huolto = päättymisaika (unixtime, 0 = pois). Sähkövahti
+// lukee sen 30 s välein: ilmoitukset pois (kirjataan silti historiaan), "Mökki ei vastaa" ajastetaan huollon
+// loppu + 4 h, kokoojalle välitetään tila (/script/1/tila?huolto=). Päättyessä yksi i

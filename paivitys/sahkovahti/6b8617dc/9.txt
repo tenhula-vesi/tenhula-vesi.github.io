@@ -1,0 +1,28 @@
+(let k = 0; k < L.list.length; k++) if (L.list[k].n >= min) n.push(L.list[k]);
+  n.push(o);
+  L.list = n;
+  save(L, o);
+  kvsSet(L.p + "n", JSON.stringify(L.total));
+}
+
+function openEntry(L) {
+  let last = L.list.length ? L.list[L.list.length - 1] : null;
+  return (last !== null && !last.e && last.eu === null) ? last : null;
+}
+
+// Täydennä alku- ja loppuajat, jotka kirjattiin ennen kellon synkronointia
+function resolveL(L) {
+  for (let k = 0; k < L.list.length; k++) {
+    let o = L.list[k];
+    let ch = false;
+    if (!o.s && o.su !== null) { o.s = toUnix(o.su); if (o.s) ch = true; }
+    if (!o.e && o.eu !== null) { o.e = toUnix(o.eu); if (o.e) ch = true; }
+    if (ch) save(L, o);
+  }
+}
+function resolve() { resolveL(OUT); resolveL(GVL); resolveL(AL); }
+function bodyOf(r) { if (typeof r.body === "string") return r.body; if (typeof r.body_b64 === "string") return atob(r.body_b64); return ""; }
+
+function listOf(L) {
+  let l = [];
+  for (let k = 0; k < L.list.length; k++) if (L.list[k].s && L.list[k].e >= 0) l.

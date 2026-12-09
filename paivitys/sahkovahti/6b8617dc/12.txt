@@ -1,0 +1,21 @@
+lmoitus nykytilasta.
+let hu = 0; let huNext = 30; let huBusy = false;
+function huolto(s) { return hu > 0 && (!s.unixtime || s.unixtime < hu); }
+function huEnd() {
+  hu = 0; kvsSet("huolto", "0"); dmNext = 0; kokNext = 0; statusDue = true;
+  notify("Huoltotila päättyi", "default", "white_check_mark", "Ilmoitukset ovat taas päällä. Tila nyt: sähkö " +
+    (pwr ? "päällä" : "POIKKI") + ", moottorinsuoja " + (gv2 === null ? "ei tietoa" : (gv2 ? "päällä" : "POIS")) + ".");
+}
+function checkHuolto(s) {
+  if (hu > 0 && s.unixtime && s.unixtime >= hu) { huEnd(); return; }
+  if (huBusy || s.uptime < huNext) return;
+  huNext = s.uptime + 30; huBusy = true;
+  Shelly.call("KVS.Get", { key: "huolto" }, function (r, err) {
+    huBusy = false;
+    if (err !== 0 || !r) return;
+    let v = JSON.parse(r.value); let now = sys().unixtime;
+    if (v > 0 && (!now || v > now)) { if (v !== hu) { hu = v; dmNext = 0; kokNext = 0; statusDue = true; } }
+    else if (hu > 0) huEnd();
+  });
+}
+// "Mökki ei vastaa" -viive: huol

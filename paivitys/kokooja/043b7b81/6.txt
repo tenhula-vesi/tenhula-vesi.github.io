@@ -1,0 +1,25 @@
+el: "Avaa Kaivohuone", url: PAGE_URL }] });
+}
+
+// Huoltotila: ilmoitukset pois tähän unixtimeen asti (komento "huolto" -> päivittäjä ja Unin sähkövahti
+// välittävät /script/1/tila?huolto=<u>, KVS huolto). Kello tuntematon -> tila voimassa. Pakkasvaroitus tulee silti.
+let hu = 0;
+function huolto() { let t = nowTs(); return hu > 0 && (!t || t < hu); }
+
+function alert(title, prio, tags, body) {
+  if (huolto()) { halLog(title); print("huoltotila, ei ilmoitusta: " + title); return; }
+  if (aq.length >= 5) {
+    let n = [];
+    for (let k = 1; k < aq.length; k++) n.push(aq[k]);
+    aq = n;
+  }
+  aq.push({ title: title, prio: prio, tags: tags, body: body });
+  print(title + ": " + body);
+}
+
+// hälytyshistoria on Unilla (sähkövahti), joka ei lue hälytystopicia (muisti) -> ilmoitetaan otsikko
+function halLog(title) { Shelly.call("HTTP.POST", { url: "http://" + GV2_IP + "/script/1/hal", body: title, timeout: 5 }); }
+
+function alertPump() {
+  if (aBusy || aq.length === 0 || ALERT_TOPIC === "") return;
+  l

@@ -1,0 +1,25 @@
+vMax === null || v > vMax) vMax = v;
+    let raw = pwrRaw;                     // hystereesi: kynnysten välissä tila säilyy
+    if (v < V_DOWN) raw = false;
+    else if (v > V_UP) raw = true;
+    if (raw !== null) {
+      if (raw === pwrRaw) pwrCnt++;
+      else { pwrRaw = raw; pwrCnt = 1; pwrSince = s.uptime; }
+      if (pwrCnt >= PWR_N && raw !== pwr) setPower(raw, pwrSince);
+    }
+    if (pwr === true && s.uptime - pwrAt > 10) {   // ei heti sähkön palattua (jännite vielä nousemassa)
+      if (v < V_BLIP) { if (!blAt) blAt = s.uptime; }
+      else if (blAt) { blip(blAt); blAt = 0; }   // jännite palasi ennen kuin katko tunnistettiin
+    }
+  }
+
+  let g = Shelly.getComponentStatus("input", GV2_IN).state;
+  if (g === true || g === false) {
+    let on = (g === GV2_ON);
+    if (on === gv2Raw) gv2Cnt++;
+    else { gv2Raw = on; gv2Cnt = 1; gv2Since = s.uptime; }
+    if (gv2Cnt >= GV2_N && on !== gv2) setGv2(on, gv2Since);
+  }
+
+  let pi = Shelly.getComponentStatus("input", PU_IN);
+  if (pi && (pi.state ===

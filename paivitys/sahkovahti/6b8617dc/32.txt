@@ -1,0 +1,15 @@
+         if (b && b.slice(0, 1) === "[") bl = JSON.parse(b);
+              getKvs("huolto", function (h) {
+              if (h) hu = JSON.parse(h);
+              lastOk = sys().uptime;
+              Timer.set(1000, true, tick);
+              });
+              });
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+});

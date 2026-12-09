@@ -1,0 +1,12 @@
+oikki" ei ole vielä lähtenyt -> yksi ilmoitus kahden sijaan (Android niputtaa kaksi
+  // lukematonta ilmoitusta ryhmäksi, jonka napautus avaa ntfy:n eikä Kaivohuonetta)
+  let dq = null;
+  for (let k = 0; k < queue.length; k++) if (queue[k].title === "Sähköt poikki" && queue[k] !== sending) dq = queue[k];
+  if (dq !== null) unqueue(dq);
+  let b = "Sähkö palasi" + klo(last.e) + ".";
+  if (dq !== null) b = klo(last.s) === klo(last.e) ? "Sähköt olivat poikki" + klo(last.s) + "." : "Sähköt katkesivat" + klo(last.s) + " ja palasivat" + klo(last.e) + ".";
+  if (last.su !== null) b += " Katko kesti " + dur(u - last.su) + ".";
+  else if (last.s && last.e) b += " Katko kesti " + dur(last.e - last.s) + ".";
+  if (first) b += " (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
+  // yhdistetty ilmoitus omalla otsikollaan: "Sähkö palasi" olisi harhaanjohtava, kun katkosta ei ole ilmoitettu
+  notify(dq !== null ? "Lyhyt sähkökatko" : "Sähkö palasi", "default", dq !== null ? "zap" : "white_c

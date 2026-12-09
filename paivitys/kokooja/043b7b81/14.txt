@@ -1,0 +1,23 @@
+--------
+function readingIn() {
+  st.up = uptime();
+  if (htAlerted) {
+    htAlerted = false;
+    alert("Lämpö- ja kosteustieto palasi", "default", "white_check_mark", "Lämpö- ja kosteusmittari lähettää taas lukemia.");
+  }
+}
+
+// Patteri päällä RAD_CHECK sekuntia, mutta lämpö ei ole noussut RAD_RISE astetta -> hälytys (kerran per lämmitysjakso)
+function checkRadiator(rad, t) {
+  if (!rad) { radOnUp = null; radAlerted = false; return; }
+  if (radOnUp === null) { radOnUp = uptime(); radOnT = t; return; }
+  if (!radAlerted && uptime() - radOnUp >= RAD_CHECK && t < radOnT + RAD_RISE) {
+    radAlerted = true;
+    alert("Patteri ei lämmitä", "high", "fire",
+      "Patteri on ollut päällä " + Math.round((uptime() - radOnUp) / 60) + " min, mutta lämpötila on " + t +
+      " °C (alussa " + radOnT + " °C). Patterin teho nyt " + Shelly.getComponentStatus("switch", 0).apower + " W. Tarkista patteri.");
+  }
+}
+
+HTTPServer.registerEndpoint("lampo", function (req, res) {
+  let t = parseFloat(req.query.

@@ -1,0 +1,24 @@
+st", value: JSON.stringify(t) }); }
+  changed();
+}
+function bwEnd(s) {
+  let now = nowTs();
+  if (!(s >= 0 && s < 86400)) return;
+  if (now && bwSeen && bwDurSet > bwSeen && now - bwDurSet < 7200) return;   // kesto jo kirjattu tästä huuhtelusta
+  bwDur = s; bwDurSet = now || 0;
+  Shelly.call("KVS.Set", { key: "bw_dur", value: JSON.stringify(s) });
+  if (ensureToday()) cur[10] = cur[10] + s;
+  changed();
+}
+HTTPServer.registerEndpoint("huuhtelu", function (req, res) {
+  if (req.query && req.query.indexOf("kesto=") === 0) bwEnd(Math.round(parseFloat(req.query.split("=")[1])));
+  else bwStart(nowTs());
+  res.code = 200; res.body = "ok"; res.send();
+});
+
+// ---------- yhteenveto (ks. watch) ----------
+function getJson(ip, path, cb) {
+  Shelly.call("HTTP.GET", { url: "http://" + ip + path, timeout: 5 }, function (r, err) {
+    if (err !== 0 || !r || r.code !== 200) { cb(null); return; }
+    // muu kuin tekstisisältö tulee vain body_b64-kenttään (esim. skriptin endpointin vastaus ilman Content-Typeä)
+    let

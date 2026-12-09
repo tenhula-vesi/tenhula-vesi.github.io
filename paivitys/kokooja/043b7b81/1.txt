@@ -1,0 +1,13 @@
+tti 2 h välein)
+let RAD_CHECK = 3600;              // s: patterin oltua päällä näin kauan...
+let RAD_RISE = 0.5;                // ...lämpötilan on pitänyt nousta vähintään näin paljon (°C)
+let BW_DAYS = 3.5;                 // vrk: hälytys, jos ei huuhtelua (suodatin huuhtelee 3 vrk välein klo 2 -> väliin jäänyt hälyttää samana päivänä klo 14)
+
+// Puhallin: päälle kosteuden TAI lämmön mukaan, ei koskaan patterin ollessa päällä.
+// Kosteusohjaus vain, kun huone on vähintään t_min (ei vedetä pakkasilmaa sisään).
+// Oletukset; säätö selaimella /script/1/puhallin?h_on=75&h_off=65&t_on=25&t_off=22&t_min=10 (tallentuu KVS:ään)
+let FAN = { h_on: 75, h_off: 65, t_on: 25, t_off: 22, t_min: 10 };
+let FAN_HOLD = 1200;               // s: puhallin sammuu itsestään, ellei ohjausta uusita (vanha data, kokoojan vika)
+let fanHum = false; let fanTemp = false; let fanWant = false; let humOk = false;
+
+// Käsiohjaus (sovellus -> ntfy-komento -> päivittäjä -> /script/1/kasi): {on, 

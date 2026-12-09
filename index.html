@@ -420,7 +420,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   // sama järjestys kuin sahkovahti.js TITLES (koodi = indeksi + 1); ALOK = kuittaukset (vihreä)
   var ALTITLES=['Sähköt poikki','Sähkö palasi','Pumpun moottorinsuoja pois päältä','Pumpun moottorinsuoja päällä','Ohjaus ei vastaa','Ohjaus vastaa taas',
     'Sähkövahti käynnistyi uudelleen','Mökki ei vastaa','Yhteys mökille palasi','Akku loppumassa','Lämpö- ja kosteustieto puuttuu','Lämpö- ja kosteustieto palasi',
-    'Patteri ei lämmitä','Suodatin ei ole huuhdellut','Pakkasvaroitus','Pumppu käy jatkuvasti','Pumppu pysähtyi','Pumppu käynnistyy liian tiheään','Lyhyt sähkökatko'],ALOK=[2,4,6,7,9,12,17,19];
+    'Patteri ei lämmitä','Suodatin ei ole huuhdellut','Pakkasvaroitus','Pumppu käy jatkuvasti','Pumppu pysähtyi','Pumppu käynnistyy liian tiheään','Lyhyt sähkökatko','Huoltotila päättyi'],ALOK=[2,4,6,7,9,12,17,19,20];
   var ATITLE={'Sahkot poikki':'Sähköt poikki','Sahko palasi':'Sähkö palasi','GV2 paalla':'Pumpun moottorinsuoja päällä','GV2 pois paalta':'Pumpun moottorinsuoja pois päältä',
     'Sahkovahti kaynnistyi uudelleen':'Sähkövahti käynnistyi uudelleen','Kokooja ei vastaa':'Ohjaus ei vastaa','Kokooja vastaa taas':'Ohjaus vastaa taas',
     'Lampotilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lampotilatieto palasi':'Lämpö- ja kosteustieto palasi','Lämpötilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lämpötilatieto palasi':'Lämpö- ja kosteustieto palasi','Suodatin ei ole huuhdellut':'Suodatin ei ole huuhdellut',
@@ -613,12 +613,17 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         var st=m?(m[0]?'Päällä käsin':'Pois käsin')+', '+fmtDur(m[1])+' jäljellä':'Automaatti';
         return '<div class="ctl"><div><b>'+label+'</b><div class="sub">'+st+'</div></div><div class="cbtn">'
           +cb(dev,'paalle 60','1 h')+cb(dev,'paalle 180','3 h')+cb(dev,'pois 60','Pois 1 h')+(m?cb(dev,'auto','Auto'):'')+'</div></div>'};
+      // huoltotila: ilmoitukset pois (laitteiden siirto ym.), päättyy itsestään
+      var hrow=function(){var on=outs&&outs.hu>now;
+        return '<div class="ctl"><div><b>Huoltotila</b><div class="sub">'+(on?'Päällä '+tfmt(outs.hu)+' asti, ei ilmoituksia':'Pois')+'</div></div><div class="cbtn">'
+          +cb('huolto','4','4 h')+cb('huolto','24','24 h')+(on?cb('huolto','pois','Pois'):'')+'</div></div>'};
       cards.ctl=card({k:'ctl',label:NAMES.ctl,wide:true,html:ctp
-        ?mrow('r','patteri','Patteri')+mrow('f','puhallin','Puhallin')+(ctlMsg?'<div class="sub" style="margin-top:4px">'+esc(ctlMsg)+'</div>':'')
+        ?mrow('r','patteri','Patteri')+mrow('f','puhallin','Puhallin')+hrow()+(ctlMsg?'<div class="sub" style="margin-top:4px">'+esc(ctlMsg)+'</div>':'')
         :'<div class="sub">Lisää komentotopic asetuksiin (Asetukset → Yhteys), niin voit ohjata patteria ja puhallinta.</div>'});
     }
 
     // kokooja ei vastaa (sähkövahdin hälytys, viimeisin tila voimassa)
+    if(outs&&outs.hu>now)add('warn','Huoltotila päällä '+tfmt(outs.hu)+' asti: ilmoituksia ei lähetetä.');
     var ka=lastAlert(alerts,['Ohjaus ei vastaa','Ohjaus vastaa taas']);
     if(ka&&ka.title==='Ohjaus ei vastaa'&&!(fresh&&d.ts>ka.ts))add('bad','Ohjaus ei vastaa ('+tfmt(ka.ts)+').');
 
@@ -938,14 +943,14 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       if(m.event==='message'&&m.title==='Paivitys'&&m.time>=c.ts-5&&/^(Patteri|Puhallin|Ohjaus)/.test(m.message||'')){c.reply=m.message;c.rts=m.time}}catch(e){}});
     if(c.reply){store('ctl_sent',JSON.stringify(c));ctlShow();redraw()}
   }
-  var CTL_TXT={'paalle 60':'päälle 1 h','paalle 180':'päälle 3 h','pois 60':'pois 1 h','auto':'automaatille'};
+  var CTL_TXT={'paalle 60':'päälle 1 h','paalle 180':'päälle 3 h','pois 60':'pois 1 h','auto':'automaatille','4':'4 h','24':'24 h','pois':'pois'};
   document.addEventListener('click',function(e){
     var b=e.target&&e.target.closest&&e.target.closest('button.cb');if(!b||VIEW)return;
     var ctp=store('ctopic'),dev=b.getAttribute('data-dev'),cmd=b.getAttribute('data-cmd');if(!ctp)return;
-    var what=(dev==='patteri'?'Patteri':'Puhallin')+' '+CTL_TXT[cmd],t=new Date();
+    var what=(dev==='patteri'?'Patteri':dev==='huolto'?'Huoltotila':'Puhallin')+' '+CTL_TXT[cmd],t=new Date();
     ctlMsg='Lähetetään: '+what+'…';redraw();
     var sent={ts:Math.floor(t.getTime()/1000),what:what};
-    fetch('https://ntfy.sh/'+encodeURIComponent(ctp),{method:'POST',body:'ohjaa '+dev+' '+cmd})
+    fetch('https://ntfy.sh/'+encodeURIComponent(ctp),{method:'POST',body:dev==='huolto'?'huolto '+cmd:'ohjaa '+dev+' '+cmd})
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);
         store('ctl_sent',JSON.stringify(sent));ctlShow();redraw();
         [45,75,105,150].forEach(function(s){setTimeout(function(){if(!demoMode)load()},s*1000)})})

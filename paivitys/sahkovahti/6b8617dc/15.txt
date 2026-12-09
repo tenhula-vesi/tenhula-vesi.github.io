@@ -1,0 +1,34 @@
+ V_BLIP -lukeman alku (uptime), 0 = ei kesken
+let bl = []; let blAt = 0;
+function blip(u) {
+  let t = toUnix(u);
+  if (!t) return;
+  let n = [];
+  for (let k = (bl.length >= BL_KEEP ? 1 : 0); k < bl.length; k++) n.push(bl[k]);
+  n.push(t); bl = n;
+  kvsSet("bl", JSON.stringify(bl));
+  statusDue = true;
+}
+
+function setPower(on, u) {
+  blAt = 0;
+  let first = (pwr === null);
+  pwr = on;
+  pwrAt = u;
+  statusDue = true;
+  let last = openEntry(OUT);
+  let open = last !== null;
+  if (!on) {
+    if (first && open) return;   // käynnistyi uudelleen kesken katkon
+    addEntry(OUT, u);
+    batWarned = false;
+    notify("Sähköt poikki", "urgent", "rotating_light",
+      "Sähköt katkesivat kaivohuoneessa" + klo(toUnix(u)) + "." +
+      (toUnix(u) ? " Reititin ja sähkövahti toimivat akulla arviolta" + klo(toUnix(u) + BAT_H * 3600) + " asti." : ""));
+    queue[queue.length - 1].at = u + PWR_HOLD;
+    return;
+  }
+  if (!open) return;
+  last.eu = u; last.e = toUnix(u);
+  save(OUT, last);
+  // Lyhyt katko: "Sähköt p

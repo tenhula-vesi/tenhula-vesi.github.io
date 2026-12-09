@@ -1,0 +1,27 @@
+heck_mark", b);
+}
+
+function setGv2(on, u) {
+  let first = (gv2 === null);
+  gv2 = on;
+  statusDue = true;
+  let open = openEntry(GVL);
+  if (!on) {
+    if (!open) addEntry(GVL, u);            // käynnistyksessä jo pois: alku = käynnistys (arvio)
+  } else if (open) {
+    open.eu = u; open.e = toUnix(u);
+    save(GVL, open);
+  }
+  if (first) return;
+  if (on) notify("Pumpun moottorinsuoja päällä", "default", "white_check_mark",
+    "Pumpun moottorinsuoja on taas päällä" + klo(toUnix(u)) + "." +
+    (open && open.su !== null ? " Se oli pois " + dur(u - open.su) + "." : "") + " Pumppu voi käydä.");
+  else notify("Pumpun moottorinsuoja pois päältä", "urgent", "warning",
+    "Pumpun moottorinsuoja on pois päältä" + klo(toUnix(u)) +
+    ": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+
+// ---------- kaivopumppu ----------
+function puRun(u) { return puS + (puOn ? u - puStart : 0); }
+// paikallinen kellonaika minuutteina (sys.time "HH:MM"), -1 jos kello ei tiedossa
+funct

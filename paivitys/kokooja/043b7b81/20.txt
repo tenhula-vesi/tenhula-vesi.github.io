@@ -1,0 +1,15 @@
+lukemia: " + st.n + ", kosteus-lukemia: " + st.hn + ", t=" + st.t + ", h=" + st.h +
+    ", viimeisin: " + st.ts + ", nyt: " + nowTs() + ", halytysjonossa: " + aq.length +
+    ", viimeisin huuhtelu: " + bwLast + ", kasiohjaus: " + JSON.stringify({ r: manLeft("r"), f: manLeft("f") }) + ", huolto: " + hu;
+  res.send();
+});
+
+// Suodatin-Plug kutsuu tätä, kun huuhtelu alkaa, ja ?kesto=<s>, kun se päättyy
+// Huuhtelu tunnistetaan kahdesta lähteestä (suodattimen teho ja pumpun käynti); sama huuhtelu kirjataan kerran.
+let bwDurSet = 0;   // nowTs, jolloin kesto viimeksi kirjattiin (toinen lähde ei kirjaa samaa kestoa uudelleen)
+let bwSeen = 0;     // viimeksi tunnistetun huuhtelun alku (bw_last voi olla myös ensimmäisen käynnistyksen aika)
+function bwStart(t) {
+  if (t && bwSeen && t - bwSeen < 7200 && t >= bwSeen - 7200) return;   // jo kirjattu toisesta lähteestä
+  if (t) bwSeen = t;
+  if (ensureToday()) cur[7] = cur[7] + 1;
+  if (t) { bwLast = t; bwAlerted = false; Shelly.call("KVS.Set", { key: "bw_la

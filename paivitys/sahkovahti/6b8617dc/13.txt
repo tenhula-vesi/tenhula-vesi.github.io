@@ -1,0 +1,30 @@
+lon aikana huollon loppu + 4 h (ntfy:n enimmäisviive 3 vrk)
+function dmDelay(s) {
+  if (!huolto(s) || !s.unixtime) return DM_DELAY;
+  let m = Math.round((hu - s.unixtime) / 60) + 240;
+  return (m > 4320 ? 4320 : m) + "m";
+}
+
+function notify(title, prio, tags, body) {
+  if (huolto(sys())) { alLog(title, null); print("huoltotila, ei ilmoitusta: " + title); return; }
+  if (queue.length >= 10) {
+    let n = [];
+    for (let k = 1; k < queue.length; k++) n.push(queue[k]);
+    queue = n;
+  }
+  queue.push({ title: title, prio: prio, tags: tags, body: body });
+  alLog(title, null);
+  print(title + ": " + body);
+}
+
+function unqueue(m) {
+  let n = [];
+  for (let k = 0; k < queue.length; k++) if (queue[k] !== m) n.push(queue[k]);
+  queue = n;
+}
+
+function pump(s) {
+  if (busy || s.uptime < nextTry) return;
+  let m = null; let topic = ALERT; let st = false;
+  if (queue.length) { m = queue[0]; if (m.at && s.uptime < m.at) return; }
+  else if (statusDue && s.unixtime && pwr !== null) { st = true; topic = STATUS; m = { titl

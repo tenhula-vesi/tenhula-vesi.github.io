@@ -1,0 +1,20 @@
+cur !== null) saveRec();           // tallenna edellinen päivä
+    let old = cur;
+    cur = [d, 1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    if (old !== null) { cur[4] = old[4]; cur[5] = old[5]; cur[6] = old[6]; cur[11] = old[11]; cur[12] = old[12]; }
+  }
+  return true;
+}
+
+function getKvs(key, cb) {
+  Shelly.call("KVS.Get", { key: key }, function (r, err) { cb(err === 0 && r ? r.value : null); });
+}
+
+// ---------- hälytykset: jono, lähetys 30 s välein, kunnes onnistuu ----------
+// ntfy JSON-julkaisu: otsikossa saa olla ääkkösiä (headerit sallivat vain ASCII:n)
+let PRIO = { min: 1, low: 2, "default": 3, high: 4, urgent: 5 };
+let PAGE_URL = "https://tenhula-vesi.github.io/";   // seurantasivu (julkinen osoite)
+function ntfyJson(topic, m) {
+  // click: ilmoituksen napautus avaa seurantasivun (hallinta tai katsoja, puhelin muistaa kumpi)
+  return JSON.stringify({ topic: topic, title: m.title, message: m.body, priority: PRIO[m.prio], tags: [m.tags],
+    click: PAGE_URL, actions: [{ action: "view", lab

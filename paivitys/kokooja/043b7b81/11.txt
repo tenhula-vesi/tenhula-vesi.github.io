@@ -1,0 +1,34 @@
+ (st.t <= FAN.t_off) fanTemp = false;
+    if (st.t < FAN.t_min) humOk = false;          // 1 °C hystereesi
+    if (st.t >= FAN.t_min + 1) humOk = true;
+  }
+  let m = manOf("f");
+  let want = (m !== null ? m.on : ((fanHum && humOk) || fanTemp)) && !rad;
+  if (want || want !== fanWant) fanSet(want);
+  if (want !== fanWant) changed();
+  fanWant = want;
+}
+
+// Termostaatti tai käsiohjaus; palauttaa patterin uuden tilan. t = null: vain käsiohjaus
+function radEval(t) {
+  let was = radiatorOn();
+  let rad = was;
+  let m = manOf("r");
+  if (m) {
+    rad = m.on;
+    if (!m.on && t !== null && t < FROST_ON) rad = true;   // pakkassuoja
+  } else if (t !== null) {
+    if (t < RAD_ON) rad = true;
+    if (t > RAD_OFF) rad = false;
+  }
+  if (rad !== was) {
+    let p = { id: 0, on: rad };
+    if (rad && m && m.on) p.toggle_after = Math.max(1, Math.round(m.until - uptime()));   // käsin päälle: sammuu itsestään
+    Shelly.call("Switch.Set", p); changed();
+  }
+  return rad;
+}
+
+function manOf(k) {
+  let m = man[k];
+  if 

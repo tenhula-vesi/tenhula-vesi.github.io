@@ -1,0 +1,20 @@
+t/1/pumppu", function (u) {
+          if (u && typeof u.s === "number") {
+            let ku = u.s * u.kw / 3600;
+            o.pump = { on: u.on, n: u.n, r: u.r, h: u.h, kw: u.kw, kwh: r2(ku) };
+            // suodattimen huuhtelu pumpusta: klo 1.55-2.15 alkanut käynti yli 10 min (suodattimen oma teho on vain 5-8 W)
+            if (u.on && u.b && u.r >= BW_PUMP_MIN && !bwPump) { bwPump = true; bwStart(nowTs() - u.r); }
+            if (!u.on && bwPump) { bwPump = false; if (typeof u.l === "number") bwEnd(u.l); }
+            cur[11] = r2(ku); cur[12] = u.n; total += ku;
+          }
+          o.total_kwh = r2(total);
+          if (nowTs() - lastSave > 1800) saveRec();   // max 2 kirjoitusta/h
+          send(o);
+        });
+      });
+    });
+  });
+  return true;
+}
+
+Timer.set(30000, true, watch);
