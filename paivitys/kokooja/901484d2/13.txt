@@ -1,4 +1,4 @@
- TOPIC = a; else print("KVS-avain puuttuu: ntfy_tila");
+) TOPIC = a; else print("KVS-avain puuttuu: ntfy_tila");
   getKvs("ntfy_pakkanen", function (b) {
     if (b) FROST_TOPIC = b; else print("KVS-avain puuttuu: ntfy_pakkanen");
     getKvs("ntfy_halytys", function (c) {
@@ -12,21 +12,12 @@
           if (w) bwLast = JSON.parse(w);
           getKvs("bw_dur", function (u) {
             if (u) bwDur = JSON.parse(u);
-            restore();
+            getKvs("bw_al", function (a) {           // hälytys jo lähetetty tästä huuhtelusta -> ei uudelleen käynnistyksen jälkeen
+              if (a && bwLast !== null && JSON.parse(a) === bwLast) bwAlerted = true;
+              getKvs("huolto", function (h) {
+                if (h) hu = JSON.parse(h);
+                restore();
+              });
+            });
           });
-        });
-      });
-    });
-  });
-});
-
-// ---------- H&T:n lukemat ----------
-function readingIn() {
-  st.up = uptime();
-  if (htAlerted) {
-    htAlerted = false;
-    alert("Lämpö- ja kosteustieto palasi", "default", "white_check_mark", "Lämpö- ja kosteusmittari lähettää taas lukemia.");
-  }
-}
-
-// Patteri päällä RAD_CHECK sekuntia, mutta lämpö 
+       

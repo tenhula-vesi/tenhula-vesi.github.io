@@ -687,7 +687,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     }
     var atxt=al===null?'ei asetettu':(alerts?alerts.length+' viestiä / 12 h':'haku epäonnistui');
     sys+=srow('Hälytykset',al===null?'':(alerts?'ok':'warn'),atxt);
-    if(Array.isArray(d.upd)&&d.upd.length)sys+=srow('Ohjelmistopäivitys','','saatavilla: '+d.upd.join(', ')+' (asenna käsin mökillä)');
+    if(Array.isArray(d.upd)&&d.upd.length)sys+=srow('Laitteen firmware-päivitys','','saatavilla:<br>'+d.upd.map(function(x){return esc(String(x).replace(/ (?=\d)/,': versio '))}).join('<br>'));
     cards.sys=card({k:'sys',label:NAMES.sys,wide:true,html:'<table class="tab">'+sys+'</table>'});
 
     // --- hälytykset ---

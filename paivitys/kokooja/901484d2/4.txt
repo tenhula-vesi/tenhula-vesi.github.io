@@ -1,4 +1,14 @@
- 86400);
+ion radiatorOn() { return Shelly.getComponentStatus("switch", 0).output; }
+function r1(x) { return Math.round(x * 10) / 10; }
+function r2(x) { return Math.round(x * 100) / 100; }
+
+// Paikallinen päivänumero (laskee aikavyöhykkeen kellonajasta)
+function localDay() {
+  let s = Shelly.getComponentStatus("sys");
+  if (!s.unixtime || !s.time) return 0;
+  let p = s.time.split(":");
+  let loc = parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60;
+  let d = loc - (s.unixtime % 86400);
   d = Math.round(d / 900) * 900;
   if (d < -43200) d += 86400;
   if (d > 50400) d -= 86400;
@@ -16,17 +26,4 @@ function ensureToday() {
   let d = localDay();
   if (!restored || d === 0) return false;
   if (cur === null || cur[0] !== d) {
-    if (cur !== null) saveRec();           // tallenna edellinen päivä
-    let old = cur;
-    cur = [d, 1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0];
-    if (old !== null) { cur[4] = old[4]; cur[5] = old[5]; cur[6] = old[6]; }
-  }
-  return true;
-}
-
-function getKvs(key, cb) {
-  Shelly.call("KVS.Get", { key: key }, function (r, err) { cb(err === 0 && r ? r.value : null); });
-}
-
-// ---------- hälytykset: jono, lähetys 30 s välein, kunnes onnistuu ----------
-// ntfy JSON-julkaisu: o
+    if (

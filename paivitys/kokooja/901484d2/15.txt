@@ -1,7 +1,19 @@
-!== "") {
+t("lampo", function (req, res) {
+  let t = parseFloat(req.query.split("=")[1]);
+  st.t = r1(t); st.ts = nowTs(); st.n = st.n + 1;
+  readingIn();
+  if (ensureToday()) {
+    if (t < cur[1]) cur[1] = r1(t);
+    if (t > cur[2]) cur[2] = r1(t);
+  }
+  let rad = radEval(t);
+  fanEval(rad);
+  checkRadiator(rad, st.t);
+  if (t < 3 && !frostSent && FROST_TOPIC !== "") {
     frostSent = true;
     Shelly.call("HTTP.POST", { url: "https://ntfy.sh/", body: ntfyJson(FROST_TOPIC, { title: "Pakkasvaroitus",
       prio: "high", tags: "snowflake", body: "Kaivohuoneessa on " + t + " °C. Tarkista patteri ja ovi." }) });
+    halLog("Pakkasvaroitus");
   }
   if (t > 5) frostSent = false;
   res.code = 200; res.body = "ok"; res.send();
@@ -13,13 +25,4 @@ HTTPServer.registerEndpoint("kosteus", function (req, res) {
   readingIn();
   if (ensureToday() && h > cur[3]) cur[3] = Math.round(h);
   fanEval(radiatorOn());
-  res.code = 200; res.body = "ok"; res.send();
-});
-
-// Puhaltimen raja-arvot: ilman parametreja näyttää nykyiset, esim. ?h_on=80&t_on=26 muuttaa
-HTTPServer.registerEndpoint("puhallin", function (req, res) {
-  res.code = 200;
-  if (req.query) {
-    let n = { h_on: FAN.h_on, h_off: FAN.h_off, t_on: FAN.t_on, t_off: FAN.t_off, t_min: FAN.t_min };
-    let parts = req.query.split("&");
-    for (let k = 0; k < par
+  res.code = 200; res.body = "o

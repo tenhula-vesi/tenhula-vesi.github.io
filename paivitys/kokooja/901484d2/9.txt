@@ -1,5 +1,4 @@
-riptUp = up;
-  // päälläoloaika tänään (30 s välein; katko laskennassa max 60 s kerrallaan)
+äälläoloaika tänään (30 s välein; katko laskennassa max 60 s kerrallaan)
   if (tickUp !== null && ensureToday()) {
     let dt = up - tickUp;
     if (dt > 0 && dt <= 60) {
@@ -19,4 +18,4 @@ riptUp = up;
   }
   let now = nowTs();
   if (now && restored) {
-    if (b
+    if (bwLast === null) {  

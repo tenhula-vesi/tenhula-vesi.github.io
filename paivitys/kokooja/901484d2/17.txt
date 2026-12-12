@@ -1,4 +1,7 @@
-aalla" : "pois") +
+on + " %, pois <= " + FAN.h_off + " %, vain kun lampo >= " + FAN.t_min +
+    " C. Lampoohjaus: paalle >= " + FAN.t_on + " C, pois <= " + FAN.t_off +
+    " C. Puhallin kay, jos jompikumpi ohjaus on paalla, mutta ei koskaan patterin ollessa paalla." +
+    " Nyt: t=" + st.t + ", h=" + st.h + ", kosteusohjaus " + (fanHum && humOk ? "paalla" : "pois") + ", lampoohjaus " + (fanTemp ? "paalla" : "pois") +
     ", patteri " + (radiatorOn() ? "paalla" : "pois") + ", puhallin " + (fanWant ? "paalla" : "pois") + ".";
   res.send();
 });
@@ -10,11 +13,4 @@ function kasi(req, res) {
   let parts = (req.query || "").split("&");
   for (let k = 0; k < parts.length; k++) { let kv = parts[k].split("="); if (kv.length === 2) q[kv[0]] = kv[1]; }
   let k = q.laite === "patteri" ? "r" : (q.laite === "puhallin" ? "f" : "");
-  let min = Math.round(parseFloat(q.min));
-  res.code = 400;
-  if (k === "" || (q.tila !== "paalle" && q.tila !== "pois" && q.tila !== "auto") || (q.tila !== "auto" && !(min >= 1 && min <= MAN_MAX))) {
-    res.body = "VIRHE: laite=patteri|puhallin, tila=paalle|pois|auto, min=1-" + MAN_MAX; res.send(); return;
-  }
-  let name = k === "r" ? "Patteri" : "Puhallin";
-  if (q.tila === "auto") man[k] = null;
-  els
+  let min = Math.round(par

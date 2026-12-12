@@ -1,5 +1,4 @@
- }
-  if (st.t !== null) {
+t.t !== null) {
     if (st.t >= FAN.t_on) fanTemp = true;
     if (st.t <= FAN.t_off) fanTemp = false;
     if (st.t < FAN.t_min) humOk = false;          // 1 °C hystereesi
@@ -21,11 +20,10 @@ function radEval(t) {
     rad = m.on;
     if (!m.on && t !== null && t < FROST_ON) rad = true;   // pakkassuoja
   } else if (t !== null) {
-    if (t < 5) rad = true;
-    if (t > 8) rad = false;
+    if (t < RAD_ON) rad = true;
+    if (t > RAD_OFF) rad = false;
   }
   if (rad !== was) {
     let p = { id: 0, on: rad };
     if (rad && m && m.on) p.toggle_after = Math.max(1, Math.round(m.until - uptime()));   // käsin päälle: sammuu itsestään
     Shelly.call("Switch.Set", p); changed();
- 

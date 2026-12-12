@@ -1,4 +1,19 @@
-ei ole noussut RAD_RISE astetta -> hälytys (kerran per lämmitysjakso)
+ });
+      });
+    });
+  });
+});
+
+// ---------- H&T:n lukemat ----------
+function readingIn() {
+  st.up = uptime();
+  if (htAlerted) {
+    htAlerted = false;
+    alert("Lämpö- ja kosteustieto palasi", "default", "white_check_mark", "Lämpö- ja kosteusmittari lähettää taas lukemia.");
+  }
+}
+
+// Patteri päällä RAD_CHECK sekuntia, mutta lämpö ei ole noussut RAD_RISE astetta -> hälytys (kerran per lämmitysjakso)
 function checkRadiator(rad, t) {
   if (!rad) { radOnUp = null; radAlerted = false; return; }
   if (radOnUp === null) { radOnUp = uptime(); radOnT = t; return; }
@@ -10,15 +25,4 @@ function checkRadiator(rad, t) {
   }
 }
 
-HTTPServer.registerEndpoint("lampo", function (req, res) {
-  let t = parseFloat(req.query.split("=")[1]);
-  st.t = r1(t); st.ts = nowTs(); st.n = st.n + 1;
-  readingIn();
-  if (ensureToday()) {
-    if (t < cur[1]) cur[1] = r1(t);
-    if (t > cur[2]) cur[2] = r1(t);
-  }
-  let rad = radEval(t);
-  fanEval(rad);
-  checkRadiator(rad, st.t);
-  if (t < 3 && !frostSent && FROST_TOPIC 
+HTTPServer.registerEndpoin

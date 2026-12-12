@@ -1,4 +1,4 @@
- }
+  }
   return rad;
 }
 
@@ -26,4 +26,4 @@ function restore() {
 
 // KVS-arvot yksi kerrallaan (max 5 samanaikaista kutsua), sitten päivän tieto
 getKvs("ntfy_tila", function (a) {
-  if (a)
+  if (a

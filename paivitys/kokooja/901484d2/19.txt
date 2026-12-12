@@ -1,0 +1,20 @@
+ let rad = k === "r" ? radEval(st.t) : radiatorOn();
+  fanEval(rad);
+  changed();
+  lastCollect = Math.min(lastCollect, uptime() - 120);   // käsiohjaus näkyy sovelluksessa heti (ei 2 min:n odotusta)
+  res.code = 200;
+  res.body = q.tila === "auto" ? name + ": automaatti" :
+    name + " " + (q.tila === "paalle" ? "päälle" : "pois") + " " + min + " min, sitten automaatti" +
+    (k === "f" && q.tila === "paalle" && rad ? " (estetty niin kauan kuin patteri on päällä)" : "") +
+    (k === "r" && q.tila === "pois" && rad ? " (pakkassuoja pitää patterin päällä)" : "");
+  res.send();
+}
+
+// Diagnostiikka: http://<Plugin IP>/script/1/tila (Plus Uni valvoo kokoojaa tämän kautta)
+HTTPServer.registerEndpoint("tila", function (req, res) {
+  let q = req.query || ""; let hi = q.indexOf("huolto=");
+  if (hi >= 0) {
+    let v = Math.round(parseFloat(q.slice(hi + 7)));
+    if (v >= 0 && v !== hu) { hu = v; Shelly.call("KVS.Set", { key: "huolto", value: JSON.stringify(v) }); }
+  }
+  if (q.indexOf("laite=") >= 0) { 

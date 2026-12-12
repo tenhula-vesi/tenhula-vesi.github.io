@@ -1,0 +1,27 @@
+käsin, ei automaattisesti)
+let FW_EVERY = 21600; let fwNext = 300; let fwBusy = false; let upd = [];
+function fwCheck(up) {
+  if (fwBusy || up < fwNext) return;
+  fwNext = up + FW_EVERY; fwBusy = true;
+  let l = [];
+  let a = Shelly.getComponentStatus("sys").available_updates;
+  if (a && a.stable) l.push("Patteri " + a.stable.version);
+  let devs = [["Puhallin", FAN_IP], ["Suodatin", FILTER_IP], ["Sähkövahti", GV2_IP]];
+  let next = function (k) {
+    if (k >= devs.length) { fwBusy = false; upd = l; return; }
+    getJson(devs[k][1], "/rpc/Sys.GetStatus", function (x) {
+      if (x && x.available_updates && x.available_updates.stable) l.push(devs[k][0] + " " + x.available_updates.stable.version);
+      next(k + 1);
+    });
+  };
+  next(0);
+}
+
+function watch() {
+  let up = uptime();
+  fwCheck(up);
+  if (up - lastCollect >= 600 || (changeAt !== null && up - changeAt >= 15 && up - lastCollect >= 120)) {
+    if (collect()) { lastCollect = up; changeAt = null; }
+  }
+  if (scriptUp === null) scriptUp = up;
+  // p

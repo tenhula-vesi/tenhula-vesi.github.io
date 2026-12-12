@@ -1,10 +1,11 @@
-wLast === null) {                     // ensimmäinen käynnistys: aloitetaan laskenta nyt
+                   // ensimmäinen käynnistys: aloitetaan laskenta nyt
       bwLast = now;
       Shelly.call("KVS.Set", { key: "bw_last", value: JSON.stringify(bwLast) });
     } else if (!bwAlerted && now - bwLast > BW_DAYS * 86400) {
       bwAlerted = true;
+      Shelly.call("KVS.Set", { key: "bw_al", value: JSON.stringify(bwLast) });
       alert("Suodatin ei ole huuhdellut", "default", "warning",
-        "Edellisestä huuhtelusta on " + ("" + Math.round((now - bwLast) / 43200) / 2).split(".").join(",") + " vrk (pitäisi olla 3 vrk välein klo 2). Tarkista suodatin ja sen pistorasia.");
+        "Huuhtelusta " + ("" + Math.round((now - bwLast) / 43200) / 2).split(".").join(",") + " vrk. Tarkista suodatin.");
     }
   }
   alertPump();
@@ -19,4 +20,5 @@ function fanSet(on) {
 
 // rad = patterin tila (true = päällä). Päällä oleva ohjaus uusitaan joka lukemalla (toggle_after).
 function fanEval(rad) {
-  if (st.h !== null) { if (st.h >= FAN.h_on) fanHum = true; if (st.h <= FAN.h_off) fanHum = false;
+  if (st.h !== null) { if (st.h >= FAN.h_on) fanHum = true; if (st.h <= FAN.h_off) fanHum = false; }
+  if (s
