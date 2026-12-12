@@ -1,0 +1,13 @@
+(s);
+bD(s);
+bA(s);
+if(!busy&&!aN&&!aK&&!ad)bB(s);
+if(aE>0&&s.uptime-aF>3600&&!aK&&s.uptime>=aL){
+aK=true;aL=s.uptime+600;
+Shelly.call("HTTP.GET",{url:"http://"+aR()+"/",timeout:10},function(r,err){
+aK=false;
+if(err===0&&r){print("ntfy ei vastaa, mutta reititin vastaa: netti poikki, ei uudelleenkäynnistystä");return;}
+aJ=true;
+print("ntfy eikä reititin vastaa, käynnistetään uudelleen");
+Shelly.call("KVS.Set",{key:"pu",value:JSON.stringify([puN,Math.round(bw(sys().uptime))])},function(){
+Shelly.call("KV

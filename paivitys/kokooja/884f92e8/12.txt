@@ -1,0 +1,15 @@
+ aY(){
+st.up=ay();
+if(ak){
+ak=false;
+aH("Lämpö- ja kosteustieto palasi","default","white_check_mark","Lämpö- ja kosteusmittari lähettää taas lukemia.");
+}
+}
+function aZ(rad,t){
+if(!rad){am=null;ao=false;return;}
+if(am===null){am=ay();an=t;return;}
+if(!ao&&ay()-am>=3600&&t<an+0.5){
+ao=true;
+aH("Patteri ei lämmitä","high","fire",
+"Patteri on ollut päällä "+Math.round((ay()-am)/60)+" min, mutta lämpötila on "+t+
+" °C (alussa "+an+" °C). Patterin teho nyt "+Shelly.getComponentStatus("switch",0).

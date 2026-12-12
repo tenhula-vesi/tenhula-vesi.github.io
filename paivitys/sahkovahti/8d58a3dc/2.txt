@@ -1,0 +1,17 @@
+totila päättyi")return 20;
+return 99;
+}
+let dm=null;let ad=false;let ae=20;
+let dmQ=[];
+let af=true;let ag=false;let ah=0;
+let ai=false;
+let puOn=null;let aj=null;let ak=0;let al=0;let am=0;
+let puBw=false;let an=0;
+let puN=0;let puS=0;let ao=0;let ap=false;let aq=false;let ar=[];let as=-99999;
+let pwr=null;let au=null;let av=0;let aw=0;
+let gv2=null;let ax=null;let ay=0;let az=0;
+let aA=[];
+let aB=true;let stAt=0;
+let aC=null;
+let busy=false;let aD=0;let aE=0;let aF=0;let aG=0;let aH=0;
+let aI=false;let 

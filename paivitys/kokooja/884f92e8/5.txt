@@ -1,0 +1,14 @@
+let aM=null;
+function aN(){if(aM===null)aM=ay();}
+let aO=300;let aP=false;let upd=[];
+function aQ(up){
+if(aP||up<aO)return;
+aO=up+21600;aP=true;
+let l=[];
+let a=Shelly.getComponentStatus("sys").available_updates;
+if(a&&a.stable)l.push("Patteri "+a.stable.version);
+let devs=[["Puhallin","192.168.50.18"],["Suodatin","192.168.50.22"],["Sähkövahti","192.168.50.110"]];
+let next=function(k){
+if(k>=devs.length){aP=false;upd=l;return;}
+bf(devs[k][1],"/rpc/Sys.GetStatus",function(x){
+if(x&&x.available_updates&&x.a

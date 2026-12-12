@@ -1,0 +1,12 @@
+tent-Type","text/plain"]];res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("pumppu",function(req,res){
+let u=sys().uptime;let h=0;
+for(let k=0;k<ar.length;k++)if(u-ar[k]<3600)h++;
+res.code=200;res.headers=[["Content-Type","text/plain"]];
+res.body=JSON.stringify({on:puOn===true,n:puN,s:Math.round(bw(u)),r:puOn?Math.round(u-am):0,h:h,kw:0.85,b:puBw,l:an,
+input:Shelly.getComponentStatus("input",0).state});
+res.send();
+});
+function bF(key,cb){
+Shelly.call("KVS.Get",{key:key},function(r,err){cb(err===0&

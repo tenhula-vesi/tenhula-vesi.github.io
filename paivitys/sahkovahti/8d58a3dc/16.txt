@@ -1,0 +1,9 @@
+=aA[k];
+if(dq!==null)bs(dq);
+let b="Sähkö palasi"+klo(last.e)+".";
+if(dq!==null)b=klo(last.s)===klo(last.e)?"Sähköt olivat poikki"+klo(last.s)+".":"Sähköt katkesivat"+klo(last.s)+" ja palasivat"+klo(last.e)+".";
+if(last.su!==null)b+=" Katko kesti "+dur(u-last.su)+".";
+else if(last.s&&last.e)b+=" Katko kesti "+dur(last.e-last.s)+".";
+if(bu)b+=" (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
+bq(dq!==null?"Lyhyt sähkökatko":"Sähkö palasi",3,dq!==null?"zap":"white_check_mark",b);
+}

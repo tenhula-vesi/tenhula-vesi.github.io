@@ -1,0 +1,18 @@
+function bv(on,u){
+let bu=(gv2===null);
+gv2=on;
+aB=true;
+let open=ba(GVL);
+if(!on){
+if(!open)aZ(GVL,u);
+}else if(open){
+open.eu=u;open.e=aT(u);
+save(GVL,open);
+}
+if(bu)return;
+if(on)bq("Pumpun moottorinsuoja päällä",3,"white_check_mark",
+"Pumpun moottorinsuoja on taas päällä"+klo(aT(u))+"."+
+(open&&open.su!==null?" Se oli pois "+dur(u-open.su)+".":"")+" Pumppu voi käydä.");
+else bq("Pumpun moottorinsuoja pois päältä",5,"warning",
+"Pumpun moottorinsuoja on pois päältä"+klo(aT(u))+
+": se on laue

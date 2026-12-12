@@ -1,0 +1,22 @@
+w=au;
+if(v<12.5)raw=false;
+else if(v>13.3)raw=true;
+if(raw!==null){
+if(raw===au)av++;
+else{au=raw;av=1;aw=s.uptime;}
+if(av>=2&&raw!==pwr)bt(raw,aw);
+}
+if(pwr===true&&s.uptime-aM>10){
+if(v<13.5){if(!blAt)blAt=s.uptime;}
+else if(blAt){blip(blAt);blAt=0;}
+}
+}
+let g=Shelly.getComponentStatus("input",1).state;
+if(g===true||g===false){
+let on=(g===true);
+if(on===ax)ay++;
+else{ax=on;ay=1;az=s.uptime;}
+if(ay>=3&&on!==gv2)bv(on,az);
+}
+let pi=Shelly.getComponentStatus("input",0);
+if(pi&&(pi.state===true||pi.state===f

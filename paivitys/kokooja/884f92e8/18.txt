@@ -1,0 +1,13 @@
+le",until:ay()+min*60};
+if(k==="r"){
+if(man.r!==null&&man.r.on&&az())Shelly.call("Switch.Set",{id:0,on:true,toggle_after:min*60});
+else if(q.tila==="auto"&&st.t!==null)Shelly.call("Switch.Set",{id:0,on:az()});
+}
+let rad=k==="r"?aU(st.t):az();
+aT(rad);
+aN();
+aL=Math.min(aL,ay()-120);
+res.code=200;
+res.body=q.tila==="auto"?name+": automaatti":
+name+" "+(q.tila==="paalle"?"päälle":"pois")+" "+min+" min, sitten automaatti"+
+(k==="f"&&q.tila==="paalle"&&rad?" (estetty niin kauan kuin patteri on päällä)":"")

@@ -1,0 +1,16 @@
+s:st.ts},bw:ap,bwd:at,
+man:{r:aW("r"),f:aW("f")},upd:upd,
+fanc:{h:ad&&ag,c:ad&&!ag,t:ae,lim:[FAN.h_on,FAN.h_off,FAN.t_on,FAN.t_off,FAN.t_min]}};
+let r=Shelly.getComponentStatus("switch",0);
+let kr=r.aenergy.total/1000;
+o.radiator={on:r.output,w:r.apower,kwh:r2(kr)};
+cur[4]=r2(kr);
+let bh=kr;
+bf("192.168.50.18","/rpc/Switch.GetStatus?id=0",function(f){
+if(f){
+let kf=f.aenergy.total/1000;
+o.fan={on:f.output,w:f.apower,kwh:r2(kf)};
+av=f.output;
+cur[5]=r2(kf);bh+=kf;
+}
+bf("192.168.50.22","/rpc/Switch.GetStatus?

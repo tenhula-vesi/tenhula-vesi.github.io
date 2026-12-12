@@ -1,0 +1,17 @@
+ja eikä hälytyksiä ennen kuin sähkö palaa.");
+}
+function rest(a){let n=[];for(let k=1;k<a.length;k++)n.push(a[k]);return n;}
+function bB(s){
+if(!s.unixtime||aa==="")return false;
+if(dmQ.length){
+let x=dmQ[0];
+if(x[1]<=s.unixtime){dmQ=rest(dmQ);return false;}
+ad=true;
+Shelly.call("HTTP.Request",{method:"DELETE",url:"https://ntfy.sh/"+aa+"/"+x[0],timeout:30},function(r,err){
+ad=false;
+if(err===0&&r&&dmQ.length&&dmQ[0][0]===x[0])dmQ=rest(dmQ);
+});
+return true;
+}
+if(ag&&dm!==null&&s.uptime>=ah){
+ag=false;a

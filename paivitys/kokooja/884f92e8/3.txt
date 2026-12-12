@@ -1,0 +1,15 @@
+lt":3,high:4,urgent:5};
+function aE(aF,m){
+return JSON.stringify({topic:aF,title:m.title,message:m.body,priority:PRIO[m.prio],tags:[m.tags],
+click:"https://tenhula-vesi.github.io/",actions:[{action:"view",label:"Avaa Kaivohuone",url:"https://tenhula-vesi.github.io/"}]});
+}
+let hu=0;
+function aG(){let t=ax();return hu>0&&(!t||t<hu);}
+function aH(aI,prio,tags,body){
+if(aG()){aJ(aI);print("huoltotila, ei ilmoitusta: "+aI);return;}
+if(aq.length>=5){
+let n=[];
+for(let k=1;k<aq.length;k++)n.push(aq[k]);
+aq=n;
+}
+a

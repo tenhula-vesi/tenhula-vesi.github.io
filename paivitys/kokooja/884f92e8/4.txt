@@ -1,0 +1,20 @@
+q.push({title:aI,prio:prio,tags:tags,body:body});
+print(aI+": "+body);
+}
+function aJ(aI){Shelly.call("HTTP.POST",{url:"http://"+"192.168.50.110"+"/script/1/hal",body:aI,timeout:5});}
+function aK(){
+if(as||aq.length===0||ac==="")return;
+let m=aq[0];
+as=true;
+Shelly.call("HTTP.Request",{method:"POST",url:"https://ntfy.sh/",body:aE(ac,m),timeout:10},
+function(r,err){
+as=false;
+if(err===0&&r&&r.code===200){
+let n=[];
+for(let k=0;k<aq.length;k++)if(aq[k]!==m)n.push(aq[k]);
+aq=n;
+aJ(m.title);
+}
+});
+}
+let aL=-1e9;

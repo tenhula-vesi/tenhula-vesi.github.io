@@ -1,0 +1,20 @@
+")dm=JSON.parse(d);
+bF("pu",function(pv){
+if(pv&&pv.slice(0,1)==="["){let x=JSON.parse(pv);puN=x[0];puS=x[1];}
+bF("bl",function(b){
+if(b&&b.slice(0,1)==="[")bl=b.slice(1,b.length-1);
+bF("huolto",function(h){
+if(h)hu=JSON.parse(h);
+aG=sys().uptime;
+stAt=aG+30;ae=aG+45;
+Timer.set(1000,true,tick);
+});
+});
+});
+});
+});
+});
+});
+});
+});
+});

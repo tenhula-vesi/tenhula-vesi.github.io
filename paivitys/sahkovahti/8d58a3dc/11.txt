@@ -1,0 +1,16 @@
+eck_mark","Ilmoitukset ovat taas päällä. Tila nyt: sähkö "+
+(pwr?"päällä":"POIKKI")+", moottorinsuoja "+(gv2===null?"ei tietoa":(gv2?"päällä":"POIS"))+".");
+}
+function bo(s){
+if(hu>0&&s.unixtime&&s.unixtime>=hu){bn();return;}
+if(bk||s.uptime<bj)return;
+bj=s.uptime+30;bk=true;
+Shelly.call("KVS.Get",{key:"huolto"},function(r,err){
+bk=false;
+if(err!==0||!r)return;
+let v=JSON.parse(r.value);let now=sys().unixtime;
+if(v>0&&(!now||v>now)){if(v!==hu){hu=v;ae=0;aO=0;aB=true;}}
+else if(hu>0)bn();
+});
+}
+fu

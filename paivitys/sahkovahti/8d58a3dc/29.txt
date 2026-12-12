@@ -1,0 +1,24 @@
+aN=true;
+Shelly.call("HTTP.GET",{url:"http://"+"192.168.50.162"+"/script/1/tila?huolto="+hu,timeout:10},function(r,err){
+aN=false;
+if(err===0&&r&&r.code===200){
+aP=0;
+if(aQ){
+aQ=false;
+bq("Ohjaus vastaa taas",3,"white_check_mark","Patterin ja puhaltimen ohjaus vastaa taas.");
+}
+return;
+}
+if(r){bE(r.code);return;}
+aN=true;
+Shelly.call("HTTP.GET",{url:"http://"+aR()+"/",timeout:10},function(g,gerr){
+aN=false;
+if(gerr===0&&g)bE(0);
+});
+});
+}
+function bE(code){
+aP++;
+if(aP>=2&&!aQ){
+aQ=true;
+bq("Ohjaus ei vasta
