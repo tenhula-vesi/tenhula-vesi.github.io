@@ -98,7 +98,7 @@ body.viewer #setup,body.viewer #cfg{display:none!important}
 .row label{flex:1}
 input[type=text],input[type=number],select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--text);font-size:1em}
 input[type=text]{width:100%}
-input[type=number]{width:90px}
+input[type=number],input[inputmode=decimal]{width:90px}
 input[type=checkbox]{width:22px;height:22px}
 button{padding:10px 14px;border-radius:10px;border:0;background:var(--btn);color:#fff;font-size:.95em;font-weight:600;margin-right:6px}
 button.alt{background:var(--btnalt);color:var(--btnalttxt)}
@@ -146,18 +146,18 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <div class="row"><label for="gv2_mon">Valvo pumpun moottorinsuojaa (pois, jos moottorinsuojaa ei ole vielä kytketty)</label><input id="gv2_mon" type="checkbox"></div>
   <div class="row"><label for="bw_mon">Valvo suodattimen huuhtelua (pois, jos suodatin ei ole käytössä)</label><input id="bw_mon" type="checkbox"></div>
   <div class="row"><label for="pump_mon">Pumpun käyntitieto (virtakytkin asennettu Unin IN1:een)</label><input id="pump_mon" type="checkbox"></div>
-  <div class="row"><label>Pakkasvaroitus alle (°C)</label><input id="frost" type="number" step="0.5"></div>
+  <div class="row"><label>Pakkasvaroitus alle (°C)</label><input id="frost" type="text" inputmode="decimal" autocomplete="off"></div>
   <div class="row"><label>Kostea yli (%)</label><input id="humid" type="number"></div>
-  <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="number" step="0.5"></div>
-  <div class="row"><label>Suodattimen huuhteluväli (vrk)</label><input id="bw_days" type="number" min="1" step="0.5"></div>
+  <div class="row"><label>Suodattimen huuhtelu yli (W)</label><input id="backwash" type="text" inputmode="decimal" autocomplete="off"></div>
+  <div class="row"><label>Suodattimen huuhteluväli (vrk)</label><input id="bw_days" type="text" inputmode="decimal" autocomplete="off"></div>
   <div class="row"><label for="bw_anchor">Tiedossa oleva huuhtelu (ajastus lasketaan tästä)</label><input id="bw_anchor" type="datetime-local"></div>
 
   <h2>Sähkön hinta</h2>
   <div class="label">Hinnat sisältävät alv:n. Lisää sähkövero siirron hintaan. Perusmaksut ovat koko mökin liittymän.</div>
-  <div class="row"><label>Sähkö (c/kWh)</label><input id="p_en" type="number" min="0" step="0.01"></div>
-  <div class="row"><label>Sähkön perusmaksu (€/kk)</label><input id="p_en_kk" type="number" min="0" step="0.01"></div>
-  <div class="row"><label>Siirto (c/kWh)</label><input id="p_tr" type="number" min="0" step="0.01"></div>
-  <div class="row"><label>Siirron perusmaksu (€/kk)</label><input id="p_tr_kk" type="number" min="0" step="0.01"></div>
+  <div class="row"><label>Sähkö (c/kWh)</label><input id="p_en" type="text" inputmode="decimal" autocomplete="off"></div>
+  <div class="row"><label>Sähkön perusmaksu (€/kk)</label><input id="p_en_kk" type="text" inputmode="decimal" autocomplete="off"></div>
+  <div class="row"><label>Siirto (c/kWh)</label><input id="p_tr" type="text" inputmode="decimal" autocomplete="off"></div>
+  <div class="row"><label>Siirron perusmaksu (€/kk)</label><input id="p_tr_kk" type="text" inputmode="decimal" autocomplete="off"></div>
 
   <h2>Katsojaversio</h2>
   <div class="label">Linkki seuraajille: sama näkymä ilman asetuksia, mukana nykyiset valintasi ja ntfy-topicit. Topicit ovat linkin #-osassa, jota selain ei lähetä palvelimelle. Lähetä linkki vain seuraajille; seuraaja avaa sen ja lisää aloitusnäyttöön.</div>
@@ -886,13 +886,14 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   var NUMS=['refresh_min','stale_warn','stale_bad','ht_stale','ht_bad','frost','humid','backwash','bw_days','p_en','p_en_kk','p_tr','p_tr_kk'];
   function fill_setup(){
     $('topic').value=store('topic')||'';$('atopic').value=store('atopic')||'';$('ctopic').value=store('ctopic')||'';
-    ['theme','fs','cols'].concat(NUMS).forEach(function(k){$(k).value=cfg[k]});
+    ['theme','fs','cols'].concat(NUMS).forEach(function(k){$(k).value=NUMS.indexOf(k)>=0?String(cfg[k]).replace(".",","):cfg[k]});   // desimaalit pilkulla
     $('compact').checked=!!cfg.compact;$('gv2_mon').checked=cfg.gv2_mon!==false;$('bw_mon').checked=cfg.bw_mon!==false;$('pump_mon').checked=!!cfg.pump_mon;
     $('bw_anchor').value=cfg.bw_anchor>0?(function(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())})(new Date(cfg.bw_anchor*1000)):'';
     build_order();
   }
   function read_setup(){
-    var n=function(id,def){var v=parseFloat($(id).value);return isFinite(v)?v:def};
+    var n=function(id,def){var v=parseFloat(String($(id).value).replace(",","."));   // pilkku tai piste
+     return isFinite(v)?v:def};
     cfg.theme=$('theme').value;cfg.fs=n('fs',16);cfg.cols=n('cols',2);cfg.compact=$('compact').checked;
     cfg.refresh_min=Math.max(1,n('refresh_min',1));
     cfg.stale_warn=Math.max(1,n('stale_warn',20));cfg.stale_bad=Math.max(cfg.stale_warn,n('stale_bad',60));
