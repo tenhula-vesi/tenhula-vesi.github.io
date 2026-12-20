@@ -1,0 +1,14 @@
+let aa="";
+let ab="";
+let OUT={p:"o",keep:20,ch:10,b:[],list:[],total:0};
+let GVL={p:"g",keep:10,ch:5,b:[],list:[],total:0};
+let AL={p:"a",keep:30,ch:15,b:[],list:[],total:0};
+function ac(t){
+if(t==="Sähköt poikki")return 1;
+if(t==="Sähkö palasi")return 2;
+if(t==="Pumpun moottorinsuoja pois päältä")return 3;
+if(t==="Pumpun moottorinsuoja päällä")return 4;
+if(t==="Ohjaus ei vastaa")return 5;
+if(t==="Ohjaus vastaa taas")return 6;
+if(t==="Sähkövahti käynnistyi uudelleen")return 7;
+if(t==="Mökki e

@@ -1,0 +1,20 @@
+k];
+if(m!==null&&ay()>=m.until)return null;
+return m;
+}
+function aW(k){let m=aV(k);return m===null?null:[m.on?1:0,Math.round(m.until-ay())];}
+function aX(){
+let d=aA();
+if(d===0){Timer.set(5000,false,aX);return;}
+Shelly.call("KVS.Get",{key:"d"+(d%16)},function(r,err){
+if(err===0&&r&&r.value){
+let x=JSON.parse(r.value);
+if(x&&x[0]===d){cur=x;while(cur.length<13)cur.push(0);}
+}
+aj=true;
+});
+}
+aD("ntfy_tila",function(a){
+if(a)aa=a;else print("KVS-avain puuttuu: ntfy_tila");
+aD("ntfy_pakkanen",function(b){
+if(b

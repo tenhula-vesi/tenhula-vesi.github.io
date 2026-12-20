@@ -1,0 +1,22 @@
+blAt=0;
+let bu=(pwr===null);
+pwr=on;
+aM=u;
+aB=true;
+let last=ba(OUT);
+let open=last!==null;
+if(!on){
+if(bu&&open)return;
+aZ(OUT,u);
+ai=false;
+bq("Sähköt poikki",5,"rotating_light",
+"Sähköt katkesivat kaivohuoneessa"+klo(aT(u))+"."+
+(aT(u)?" Reititin ja sähkövahti toimivat akulla arviolta"+klo(aT(u)+16*3600)+" asti.":""));
+aA[aA.length-1].at=u+10;
+return;
+}
+if(!open)return;
+last.eu=u;last.e=aT(u);
+save(OUT,last);
+let dq=null;
+for(let k=0;k<aA.length;k++)if(aA[k].title==="Sähköt poikki"&&aA[k]!==aC)dq

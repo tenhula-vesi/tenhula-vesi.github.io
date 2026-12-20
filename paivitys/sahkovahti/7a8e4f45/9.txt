@@ -1,0 +1,14 @@
+));
+}
+for(let k=0;k<L.list.length;k++)if(L.list[k].s&&(L.list[k].e||L.list[k].eu===null))add(ent(L.list[k]));
+return"["+t+"]";
+}
+let vNow=null;let vMin=null;let vMax=null;
+function r1(x){return Math.round(x*10)/10;}
+function bf(){
+let b='{"v":1,"type":"outages","ts":'+sys().unixtime+',"down":'+(pwr===false)+',"gv2on":'+gv2+
+',"hu":'+hu+',"bat":'+16+',"volt":'+(vNow===null?"null":JSON.stringify([r1(vNow),r1(vMin),r1(vMax)]));
+b+=',"bl":[';b+=bl;
+b+='],"list":';b+=be(OUT);
+b+=',"gv2":';b+=be(GVL);
+b+=',"al":'

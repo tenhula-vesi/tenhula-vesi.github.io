@@ -1,0 +1,15 @@
+.id,j.time]);
+}
+});
+return true;
+}
+if(s.uptime<ae)return false;
+ad=true;
+let m={title:"Mökki ei vastaa",prio:4,tags:"warning",
+body:"Kaivohuoneesta ei ole tullut tietoja yli 2 tuntiin. Mökin sähkö ja akku, mobiiliyhteys tai reititin voi olla poikki."};
+Shelly.call("HTTP.Request",{method:"POST",url:"https://ntfy.sh/",body:bg(aa,m,bp(s)),timeout:30},function(r,err){
+ad=false;
+let now=sys();
+let b=(err===0&&r&&r.code===200)?bd(r):"";
+if(b.slice(0,1)!=="{"){ae=now.uptime+120;af=true;return;}
+let j=JSON.pars

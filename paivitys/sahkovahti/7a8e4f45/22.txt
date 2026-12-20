@@ -1,0 +1,17 @@
+alse)){
+let on=(pi.state===true);
+if(on===aj)ak++;
+else{aj=on;ak=1;al=s.uptime;}
+if(ak>=2&&on!==puOn)by(on,al);
+}
+bz(s.uptime);
+if(aI&&pwr!==null&&(gv2!==null||s.uptime>60)){
+aI=false;
+bq("Sähkövahti käynnistyi uudelleen",3,"arrows_counterclockwise",
+"Sähkövahti käynnistettiin uudelleen, koska WiFi-yhteys reitittimeen oli poikki. Tila nyt: sähkö "+
+(pwr?"päällä":"POIKKI")+", GV2 "+(gv2===null?"ei tietoa":(gv2?"päällä":"POIS"))+".");
+}
+bc();
+if(s.unixtime&&s.uptime-aH>=3600)aB=true;
+bo(s);
+pump

@@ -1,0 +1,17 @@
+if(aA[k]!==m)n.push(aA[k]);
+aA=n;
+}
+function pump(s){
+if(busy||s.uptime<aD)return;
+let m=null;let bh=aa;let st=false;
+if(aA.length){m=aA[0];if(m.at&&s.uptime<m.at)return;}
+else if(aB&&s.uptime>=stAt&&s.unixtime&&pwr!==null){st=true;bh=ab;m={title:"",body:bf()};}
+if(m===null)return;
+if(bh===""){
+print("ntfy-topic puuttuu KVS:stä, viesti hylätään");
+if(st)aB=false;else bs(m);
+return;
+}
+busy=true;aC=m;
+Shelly.call("HTTP.Request",m.title?{method:"POST",url:"https://ntfy.sh/",body:bg(bh,m),timeout:30}
+:{meth

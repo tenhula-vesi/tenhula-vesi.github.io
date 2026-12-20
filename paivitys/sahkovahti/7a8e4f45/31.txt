@@ -1,0 +1,9 @@
+tStatus("input",1).state+
+", gv2: "+gv2+", katkoja: "+OUT.total+", gv2-pois: "+GVL.total+", halytyksia: "+AL.total+", jonossa: "+aA.length+
+", epaonnistuneita: "+aE+", viimeisin onnistunut lahetys: "+(s.uptime-aG)+" s sitten"+
+", topicit: "+(aa?"halytys ok":"HALYTYS PUUTTUU")+", "+(ab?"tila ok":"TILA PUUTTUU");
+res.send();
+});
+HTTPServer.registerEndpoint("hal",function(req,res){
+if(typeof req.body==="string"&&req.body.length>0&&req.body.length<80)bC(req.body,sys().unixtime);
+res.code=200;res.headers=[["Cont

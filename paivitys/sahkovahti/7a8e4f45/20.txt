@@ -1,0 +1,18 @@
+vasti",5,"rotating_light",
+"Kaivopumppu on käynyt yhtäjaksoisesti "+dur(u-am)+". Syy voi olla vuoto, putkirikko tai jäätynyt putki. "+
+"Tarkista kaivohuone ja putket; tarvittaessa käännä moottorinsuoja pois.");
+}
+if(ap&&u-ao>=1800){
+ao=u;ap=false;
+aV("pu",JSON.stringify([puN,Math.round(bw(u))]));
+}
+}
+function tick(){
+if(aJ)return;
+let s=sys();
+let v=Shelly.getComponentStatus("voltmeter",100).voltage;
+if(typeof v==="number"){
+vNow=v;
+if(vMin===null||v<vMin)vMin=v;
+if(vMax===null||v>vMax)vMax=v;
+let ra

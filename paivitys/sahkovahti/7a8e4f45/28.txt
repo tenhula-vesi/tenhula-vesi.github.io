@@ -1,0 +1,21 @@
+e(b);
+let old=dm;
+dm=[j.id,j.time];
+aV("dm",JSON.stringify(dm));
+ae=now.uptime+7200;if(af){af=false;ag=true;}
+if(old===null)return;
+if(old[1]<=now.unixtime)bC("Mökki ei vastaa",old[1]);
+if(old[1]<=now.unixtime)bq("Yhteys mökille palasi",3,"white_check_mark","Kaivohuoneesta tulee taas tietoja.");
+else dmQ.push(old);
+});
+m=null;
+return true;
+}
+function bC(br,t){
+aZ(AL,t?null:sys().uptime,t,ac(br));
+aB=true;
+}
+function bD(s){
+if(aN||s.uptime<aO)return;
+aO=s.uptime+600;
+if(pwr!==true||s.uptime-aM<600)return;

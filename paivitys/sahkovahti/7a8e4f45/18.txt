@@ -1,0 +1,21 @@
+nnut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+function bw(u){return puS+(puOn?u-am:0);}
+function bx(){
+let t=sys().time;
+if(typeof t!=="string")return-1;
+let p=t.split(":");
+return parseFloat(p[0])*60+parseFloat(p[1]);
+}
+function by(on,u){
+let bu=(puOn===null);
+puOn=on;ap=true;
+if(bu){if(on)am=u;return;}
+if(on){
+am=u;puN++;
+let m=bx();puBw=m>=115&&m<=135;
+let h=[];
+for(let k=(ar.length>=30?1:0);k<ar.length;k++)if(u-ar[k]<3600)h.push(ar[k]);
+h.push(u);ar=h;
+if(h.length>20&&u-as>3600){
+as

@@ -1,0 +1,4 @@
+-1;tell("?kesto="+Math.round(ad-ab));}
+}else ad=-1;
+}
+});

@@ -1,0 +1,27 @@
+od:"POST",url:"https://ntfy.sh/"+bh,body:m.body,timeout:30},
+function(r,err){
+busy=false;aC=null;
+let now=sys().uptime;
+if(err===0&&r&&r.code===200){
+aE=0;aG=now;aD=now+1;
+if(st){aB=false;aH=now;}else bs(m);
+}else{
+aE++;
+if(aE===1)aF=now;
+let w=15;
+for(let k=1;k<aE&&w<300;k++)w=w*2;
+aD=now+(w>300?300:w);
+}
+});
+if(st)m.body="";
+}
+let bl="";let blAt=0;
+function blip(u){
+let t=aT(u);
+if(!t)return;
+if(bl.length>=20*11-1)bl=bl.slice(11);
+bl+=(bl===""?"":",")+t;
+aV("bl","["+bl+"]");
+aB=true;
+}
+function bt(on,u){

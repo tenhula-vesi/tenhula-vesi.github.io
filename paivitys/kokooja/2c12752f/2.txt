@@ -1,0 +1,20 @@
+ction aB(){
+if(cur===null)return;
+Shelly.call("KVS.Set",{key:"d"+(cur[0]%16),value:JSON.stringify(cur)});
+ai=ax();
+}
+function aC(){
+let d=aA();
+if(!aj||d===0)return false;
+if(cur===null||cur[0]!==d){
+if(cur!==null)aB();
+let old=cur;
+cur=[d,1000,-1000,0,0,0,0,0,0,0,0,0,0];
+if(old!==null){cur[4]=old[4];cur[5]=old[5];cur[6]=old[6];cur[11]=old[11];cur[12]=old[12];}
+}
+return true;
+}
+function aD(key,cb){
+Shelly.call("KVS.Get",{key:key},function(r,err){cb(err===0&&r?r.value:null);});
+}
+let PRIO={min:1,low:2,"defau

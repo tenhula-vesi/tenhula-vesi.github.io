@@ -1,0 +1,11 @@
+",4,"warning",
+"Ohjaus ei vastannut "+2+" peräkkäiseen tarkistukseen ("+Math.round(600/60)+
+" min välein), vaikka sähköt ovat päällä"+(code?" (ohjelma pysähtynyt, HTTP "+code+")":" (patterin älypistorasia ei vastaa)")+
+". Patterin ja puhaltimen ohjaus ja lämpötilaseuranta eivät toimi.");
+}
+}
+HTTPServer.registerEndpoint("tila",function(req,res){
+let s=sys();
+res.code=200;
+res.body="jannite: "+Shelly.getComponentStatus("voltmeter",100).voltage+
+", sahko: "+pwr+", input "+1+": "+Shelly.getComponen

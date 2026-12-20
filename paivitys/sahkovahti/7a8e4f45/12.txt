@@ -1,0 +1,20 @@
+nction bp(s){
+if(!bm(s)||!s.unixtime)return"4h";
+let m=Math.round((hu-s.unixtime)/60)+240;
+return(m>4320?4320:m)+"m";
+}
+function bq(br,prio,tags,body){
+if(bm(sys())){bC(br,null);print("huoltotila, ei ilmoitusta: "+br);return;}
+if(aA.length>=10){
+let n=[];
+for(let k=1;k<aA.length;k++)n.push(aA[k]);
+aA=n;
+}
+let i=aA.length>=3?body.indexOf(". "):-1;
+aA.push({title:br,prio:prio,tags:tags,body:i>0?body.slice(0,i+1):body});
+bC(br,null);
+print(br+": "+body);
+}
+function bs(m){
+let n=[];
+for(let k=0;k<aA.length;k++)

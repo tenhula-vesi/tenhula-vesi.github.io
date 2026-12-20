@@ -1,0 +1,13 @@
+i vastaa")return 8;
+if(t==="Yhteys mökille palasi")return 9;
+if(t==="Akku loppumassa")return 10;
+if(t==="Lämpö- ja kosteustieto puuttuu")return 11;
+if(t==="Lämpö- ja kosteustieto palasi")return 12;
+if(t==="Patteri ei lämmitä")return 13;
+if(t==="Suodatin ei ole huuhdellut")return 14;
+if(t==="Pakkasvaroitus")return 15;
+if(t==="Pumppu käy jatkuvasti")return 16;
+if(t==="Pumppu pysähtyi")return 17;
+if(t==="Pumppu käynnistyy liian tiheään")return 18;
+if(t==="Lyhyt sähkökatko")return 19;
+if(t==="Huol

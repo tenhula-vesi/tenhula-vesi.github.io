@@ -1,0 +1,18 @@
+=u;
+bq("Pumppu käynnistyy liian tiheään",4,"warning",
+"Kaivopumppu on käynnistynyt "+h.length+" kertaa tunnin aikana (suurin sallittu "+20+"). "+
+"Syy voi olla vuoto tai painesäiliön esipaine. Tarkista putket ja painesäiliö.");
+}
+}else{
+puS+=u-am;an=Math.round(u-am);
+if(aq){
+aq=false;
+bq("Pumppu pysähtyi",3,"white_check_mark",
+"Kaivopumppu pysähtyi"+klo(aT(u))+" käytyään yhtäjaksoisesti "+dur(u-am)+".");
+}
+}
+}
+function bz(u){
+if(puOn&&!aq&&u-am>(puBw?3600:1800)){
+aq=true;
+bq("Pumppu käy jatku

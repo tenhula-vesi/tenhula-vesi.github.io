@@ -1,0 +1,10 @@
+h);
+if(ax()-ai>1800)aB();
+send(o);
+});
+});
+});
+});
+return true;
+}
+Timer.set(30000,true,aR);

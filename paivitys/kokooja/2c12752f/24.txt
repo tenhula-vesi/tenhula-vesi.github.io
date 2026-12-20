@@ -1,0 +1,17 @@
+=0",function(p){
+if(p){
+let kp=p.aenergy.total/1000;
+o.filter={w:p.apower,kwh:r2(kp)};
+cur[6]=r2(kp);bh+=kp;
+}
+bf("192.168.1.103","/rpc/Input.GetStatus?id=1",function(g){
+if(g)o.gv2=g.state;
+bf("192.168.1.103","/script/1/pumppu",function(u){
+if(u&&typeof u.s==="number"){
+let ku=u.s*u.kw/3600;
+o.pump={on:u.on,n:u.n,r:u.r,h:u.h,kw:u.kw,kwh:r2(ku)};
+if(u.on&&u.b&&u.r>=600&&!au){au=true;bd(ax()-u.r);}
+if(!u.on&&au){au=false;if(typeof u.l==="number")be(u.l);}
+cur[11]=r2(ku);cur[12]=u.n;bh+=ku;
+}
+o.total_kwh=r2(b
