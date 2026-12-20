@@ -1,0 +1,18 @@
+);
+aH("Suodatin ei ole huuhdellut","default","warning",
+"Huuhtelusta "+(""+Math.round((now-ap)/43200)/2).split(".").join(",")+" vrk. Tarkista suodatin.");
+}
+}
+aK();
+}
+function aS(on){
+av=on;
+let q=on?"true&toggle_after="+1200:"false";
+Shelly.call("HTTP.GET",{url:"http://"+"192.168.1.101"+"/rpc/Switch.Set?id=0&on="+q,timeout:5});
+}
+function aT(rad){
+if(st.h!==null){if(st.h>=FAN.h_on)ad=true;if(st.h<=FAN.h_off)ad=false;}
+if(st.t!==null){
+if(st.t>=FAN.t_on)ae=true;
+if(st.t<=FAN.t_off)ae=false;
+if(st.t<FAN.t_mi

@@ -1,0 +1,24 @@
+dy_b64==="string"?atob(r.body_b64):"");
+let c0=b.slice(0,1);
+if(c0!=="{"&&c0!=="["){cb(null);return;}
+cb(JSON.parse(b));
+});
+}
+function send(o){
+if(aa==="")return;
+Shelly.call("KVS.GetMany",{match:"d*"},function(r,err){
+let hist=[];
+if(err===0&&r&&r.items){
+for(let k in r.items){
+let x=JSON.parse(r.items[k].value);
+if(x&&x[0]!==cur[0])hist.push(x);
+}
+}
+hist.push(cur);
+o.hist=hist;
+Shelly.call("HTTP.POST",{url:"https://ntfy.sh/"+aa,body:JSON.stringify(o)});
+});
+}
+function bg(){
+if(!aC())return false;
+let o={

@@ -1,0 +1,20 @@
+", nyt: "+ax()+", halytysjonossa: "+aq.length+
+", viimeisin huuhtelu: "+ap+", kasiohjaus: "+JSON.stringify({r:aW("r"),f:aW("f")})+", huolto: "+hu;
+res.send();
+});
+let bb=0;
+let bc=0;
+function bd(t){
+if(t&&bc&&t-bc<7200&&t>=bc-7200)return;
+if(t)bc=t;
+if(aC())cur[7]=cur[7]+1;
+if(t){ap=t;ar=false;Shelly.call("KVS.Set",{key:"bw_last",value:JSON.stringify(t)});}
+aN();
+}
+function be(s){
+let now=ax();
+if(!(s>=0&&s<86400))return;
+let old=0;
+if(now&&bc&&bb>bc&&now-bb<7200){if(s<=at)return;old=at;}
+at=s;bb=now||0;
+Sh

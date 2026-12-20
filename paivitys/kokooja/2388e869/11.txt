@@ -1,0 +1,26 @@
+)ab=b;else print("KVS-avain puuttuu: ntfy_pakkanen");
+aD("ntfy_halytys",function(c){
+if(c)ac=c;else print("KVS-avain puuttuu: ntfy_halytys");
+aD("fan",function(f){
+if(f){
+let x=JSON.parse(f);
+for(let k in FAN)if(typeof x[k]==="number")FAN[k]=x[k];
+}
+aD("bw_last",function(w){
+if(w)ap=JSON.parse(w);
+aD("bw_dur",function(u){
+if(u)at=JSON.parse(u);
+aD("bw_al",function(a){
+if(a&&ap!==null&&JSON.parse(a)===ap)ar=true;
+aD("huolto",function(h){
+if(h)hu=JSON.parse(h);
+aX();
+});
+});
+});
+});
+});
+});
+});
+});
+function a

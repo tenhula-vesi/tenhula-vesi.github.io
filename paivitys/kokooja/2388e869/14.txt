@@ -1,0 +1,17 @@
+f(t>5)ah=false;
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("kosteus",function(req,res){
+let h=parseFloat(req.query.split("=")[1]);
+st.h=Math.round(h);st.ts=ax();st.hn=st.hn+1;
+aY();
+if(aC()&&h>cur[3])cur[3]=Math.round(h);
+aT(az());
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("puhallin",function(req,res){
+res.code=200;
+if(req.query){
+let n={h_on:FAN.h_on,h_off:FAN.h_off,t_on:FAN.t_on,t_off:FAN.t_off,t_min:FAN.t_min};
+let ba=req.query.split("&");
+for(let 

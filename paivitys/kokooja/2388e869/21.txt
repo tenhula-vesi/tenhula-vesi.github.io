@@ -1,0 +1,13 @@
+elly.call("KVS.Set",{key:"bw_dur",value:JSON.stringify(s)});
+if(aC())cur[10]=cur[10]+s-old;
+aN();
+}
+HTTPServer.registerEndpoint("huuhtelu",function(req,res){
+if(req.query&&req.query.indexOf("kesto=")===0)be(Math.round(parseFloat(req.query.split("=")[1])));
+else bd(ax());
+res.code=200;res.body="ok";res.send();
+});
+function bf(ip,path,cb){
+Shelly.call("HTTP.GET",{url:"http://"+ip+path,timeout:5},function(r,err){
+if(err!==0||!r||r.code!==200){cb(null);return;}
+let b=typeof r.body==="string"?r.body:(typeof r.bo

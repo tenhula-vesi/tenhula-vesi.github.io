@@ -1,0 +1,21 @@
+ower+" W. Tarkista patteri.");
+}
+}
+HTTPServer.registerEndpoint("lampo",function(req,res){
+let t=parseFloat(req.query.split("=")[1]);
+st.t=r1(t);st.ts=ax();st.n=st.n+1;
+aY();
+if(aC()){
+if(t<cur[1])cur[1]=r1(t);
+if(t>cur[2])cur[2]=r1(t);
+}
+let rad=aU(t);
+aT(rad);
+aZ(rad,st.t);
+if(t<3&&!ah&&ab!==""){
+ah=true;
+Shelly.call("HTTP.POST",{url:"https://ntfy.sh/",body:aE(ab,{title:"Pakkasvaroitus",
+prio:"high",tags:"snowflake",body:"Kaivohuoneessa on "+t+" °C. Tarkista patteri ja ovi."})});
+aJ("Pakkasvaroitus");
+}
+i

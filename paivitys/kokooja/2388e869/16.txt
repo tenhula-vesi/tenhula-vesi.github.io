@@ -1,0 +1,10 @@
+, pois <= "+FAN.h_off+" %, vain kun lampo >= "+FAN.t_min+
+" C. Lampoohjaus: paalle >= "+FAN.t_on+" C, pois <= "+FAN.t_off+
+" C. Puhallin kay, jos jompikumpi ohjaus on paalla, mutta ei koskaan patterin ollessa paalla."+
+" Nyt: t="+st.t+", h="+st.h+", kosteusohjaus "+(ad&&ag?"paalla":"pois")+", lampoohjaus "+(ae?"paalla":"pois")+
+", patteri "+(az()?"paalla":"pois")+", puhallin "+(af?"paalla":"pois")+".";
+res.send();
+});
+function kasi(req,res){
+let q={laite:"",tila:"",min:"60"};
+let ba=(req.query||"").split("&

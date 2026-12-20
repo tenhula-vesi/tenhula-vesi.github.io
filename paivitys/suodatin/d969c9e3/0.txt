@@ -1,0 +1,18 @@
+let aa=false;
+let ab=0;
+let ac=-1;
+let ad=0;
+function up(){return Shelly.getComponentStatus("sys").uptime;}
+function tell(q){Shelly.call("HTTP.GET",{url:"http://"+"192.168.1.100"+"/script/1/huuhtelu"+q,timeout:5});}
+Timer.set(2000,true,function(){
+let s=Shelly.getComponentStatus("switch",0);
+if(!s||typeof s.apower!=="number")return;
+let p=s.apower;
+let u=up();
+if(p>4){
+if(ac<0)ac=u;
+ad=u;
+if(!aa&&u-ac>=10){aa=true;ab=ac;tell("");}
+}else{
+ac=-1;
+if(aa&&u-ad>=900){aa=false;tell("?kesto="+Math.round(ad-ab));}

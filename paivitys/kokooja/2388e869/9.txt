@@ -1,0 +1,29 @@
+n)ag=false;
+if(st.t>=FAN.t_min+1)ag=true;
+}
+let m=aV("f");
+let want=(m!==null?m.on:((ad&&ag)||ae))&&!rad;
+if(want||want!==af)aS(want);
+if(want!==af)aN();
+af=want;
+}
+function aU(t){
+let was=az();
+let rad=was;
+let m=aV("r");
+if(m){
+rad=m.on;
+if(!m.on&&t!==null&&t<3)rad=true;
+}else if(t!==null){
+if(t<6)rad=true;
+if(t>9)rad=false;
+}
+if(rad!==was){
+let p={id:0,on:rad};
+if(rad&&m&&m.on)p.toggle_after=Math.max(1,Math.round(m.until-ay()));
+Shelly.call("Switch.Set",p);aN();
+}
+return rad;
+}
+function aV(k){
+let m=man[
