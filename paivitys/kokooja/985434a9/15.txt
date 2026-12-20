@@ -1,0 +1,17 @@
+.round(h);
+aU(aA());
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("puhallin",function(req,res){
+res.code=200;
+if(req.query){
+let n={h_on:FAN.h_on,h_off:FAN.h_off,t_on:FAN.t_on,t_off:FAN.t_off,t_min:FAN.t_min};
+let bc=req.query.split("&");
+for(let k=0;k<bc.length;k++){
+let kv=bc[k].split("=");
+if(typeof n[kv[0]]==="number")n[kv[0]]=parseFloat(kv[1]);
+}
+let ok=n.h_on<=100&&n.h_off>=0&&n.h_off<n.h_on&&n.t_on<=50&&n.t_off>=-20&&n.t_off<n.t_on&&
+n.t_min>=-20&&n.t_min<=30;
+if(ok){
+FAN=n;

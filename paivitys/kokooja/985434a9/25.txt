@@ -1,0 +1,19 @@
+.state;
+bh("192.168.1.103","/script/1/pumppu",function(u){
+if(u&&typeof u.s==="number"){
+let ku=u.s*u.kw/3600;
+o.pump={on:u.on,n:u.n,r:u.r,h:u.h,kw:u.kw,kwh:r2(ku)};
+if(u.on&&u.b&&u.r>=240&&!au){au=true;bf(ay()-u.r);}
+if(!u.on&&au){au=false;if(typeof u.l==="number")bg(u.l);}
+cur[11]=r2(ku);cur[12]=u.n;bj+=ku;
+}
+o.total_kwh=r2(bj);
+if(ay()-ai>1800)aC();
+send(o);
+});
+});
+});
+});
+return true;
+}
+Timer.set(30000,true,aS);

@@ -1,0 +1,23 @@
+
+if(!m.on&&t!==null&&t<3)rad=true;
+}else if(t!==null){
+if(t<6)rad=true;
+if(t>9)rad=false;
+}
+if(rad!==was){
+let p={id:0,on:rad};
+if(rad&&m&&m.on)p.toggle_after=Math.max(1,Math.round(m.until-az()));
+Shelly.call("Switch.Set",p);aO();
+}
+return rad;
+}
+function aX(k){
+let m=man[k];
+if(m!==null&&az()>=m.until)return null;
+return m;
+}
+function aY(k){let m=aX(k);return m===null?null:[m.on?1:0,Math.round(m.until-az())];}
+function aZ(){
+let d=aB();
+if(d===0){Timer.set(5000,false,aZ);return;}
+Shelly.call("KVS.Get",{key

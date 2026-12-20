@@ -1,0 +1,14 @@
+lice(hi+7)));
+if(v>=0&&v!==hu){hu=v;Shelly.call("KVS.Set",{key:"huolto",value:JSON.stringify(v)});}
+}
+if(q.indexOf("laite=")>=0){kasi(req,res);return;}
+res.code=200;
+res.body="lampo-lukemia: "+st.n+", kosteus-lukemia: "+st.hn+", t="+st.t+", h="+st.h+
+", viimeisin: "+st.ts+", nyt: "+ay()+", halytysjonossa: "+aq.length+
+", viimeisin huuhtelu: "+ap+", kasiohjaus: "+JSON.stringify({r:aY("r"),f:aY("f")})+", huolto: "+hu;
+res.send();
+});
+let bd=0;
+let be=0;
+function bf(t){
+if(t&&be&&t-be<7200&&t>=be-7200)return;

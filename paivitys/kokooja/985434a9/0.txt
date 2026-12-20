@@ -1,0 +1,23 @@
+let aa="";
+let ab="";
+let ac="";
+let FAN={h_on:75,h_off:65,t_on:25,t_off:22,t_min:10};
+let ad=false;let ae=false;let af=false;let ag=false;
+let man={r:null,f:null};
+let st={t:null,h:null,ts:0,n:0,hn:0,up:null};
+let ah=false;
+let cur=null;
+let ai=0;
+let aj=false;
+let ak=false;
+let al=null;
+let am=null;let an=0;let ao=false;
+let ap=null;let ar=false;
+let aq=[];let as=false;
+let at=null;
+let au=false;
+let av=null;
+let aw=false;
+let ax=null;
+function ay(){return Shelly.getComponentStatus("sys").unixtime;}
+funct

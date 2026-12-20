@@ -1,0 +1,24 @@
+pdates&&x.available_updates.stable)l.push(devs[k][0]+" "+x.available_updates.stable.version);
+next(k+1);
+});
+};
+next(0);
+}
+function aS(){
+let up=az();
+aR(up);
+if(up-aM>=600||(aN!==null&&up-aN>=15&&up-aM>=120)){
+if(bi()){aM=up;aN=null;}
+}
+if(al===null)al=up;
+if(ax!==null&&aD()){
+let dt=up-ax;
+if(dt>0&&dt<=60){
+if(aA())cur[8]=cur[8]+dt;
+if(aw)cur[9]=cur[9]+dt;
+}
+}
+ax=up;
+if(man.r!==null&&up>=man.r.until){man.r=null;aO();aU(aW(st.t));}
+if(man.f!==null&&up>=man.f.until){man.f=null;aO();aU(aA());}
+if(!ak&&up-(st

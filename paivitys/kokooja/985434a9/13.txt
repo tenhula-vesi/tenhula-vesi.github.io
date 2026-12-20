@@ -1,0 +1,17 @@
+an=t;return;}
+if(!ao&&az()-am>=3600&&t<an+0.5){
+ao=true;
+aI("Patteri ei lämmitä","high","fire",
+"Patteri on ollut päällä "+Math.round((az()-am)/60)+" min, mutta lämpötila on "+t+
+" °C (alussa "+an+" °C). Patterin teho nyt "+Shelly.getComponentStatus("switch",0).apower+" W. Tarkista patteri.");
+}
+}
+HTTPServer.registerEndpoint("lampo",function(req,res){
+let t=parseFloat(req.query.split("=")[1]);
+st.t=r1(t);st.ts=ay();st.n=st.n+1;
+ba();
+if(aD()){
+if(t<cur[1])cur[1]=r1(t);
+if(t>cur[2])cur[2]=r1(t);
+}
+l

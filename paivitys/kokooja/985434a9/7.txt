@@ -1,0 +1,14 @@
+.up===null?al:st.up)>9000){
+ak=true;
+aI("Lämpö- ja kosteustieto puuttuu","high","warning",
+"Lämpö- ja kosteusmittari ei ole lähettänyt lukemia "+Math.round(9000/60)+" minuuttiin. Patteria ja puhallinta ei ohjata, "+
+"patteri on nyt "+(aA()?"päällä":"POIS")+". Tarkista mittari (virta ja WiFi).");
+}
+let now=ay();
+if(now&&aj){
+if(ap===null){
+ap=now;
+Shelly.call("KVS.Set",{key:"bw_last",value:JSON.stringify(ap)});
+}else if(!ar&&now-ap>3.5*86400){
+ar=true;
+Shelly.call("KVS.Set",{key:"bw_al",value:JSON.s

@@ -1,0 +1,15 @@
+;
+aU(rad);
+aO();
+aM=Math.min(aM,az()-120);
+res.code=200;
+res.body=q.tila==="auto"?name+": automaatti":
+name+" "+(q.tila==="paalle"?"päälle":"pois")+" "+min+" min, sitten automaatti"+
+(k==="f"&&q.tila==="paalle"&&rad?" (estetty niin kauan kuin patteri on päällä)":"")+
+(k==="r"&&q.tila==="pois"&&rad?" (pakkassuoja pitää patterin päällä)":"");
+res.send();
+}
+HTTPServer.registerEndpoint("tila",function(req,res){
+let q=req.query||"";let hi=q.indexOf("huolto=");
+if(hi>=0){
+let v=Math.round(parseFloat(q.s

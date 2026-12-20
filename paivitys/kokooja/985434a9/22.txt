@@ -1,0 +1,18 @@
+split("=")[1])));
+else bf(ay());
+res.code=200;res.body="ok";res.send();
+});
+function bh(ip,path,cb){
+Shelly.call("HTTP.GET",{url:"http://"+ip+path,timeout:5},function(r,err){
+if(err!==0||!r||r.code!==200){cb(null);return;}
+let b=typeof r.body==="string"?r.body:(typeof r.body_b64==="string"?atob(r.body_b64):"");
+let c0=b.slice(0,1);
+if(c0!=="{"&&c0!=="["){cb(null);return;}
+cb(JSON.parse(b));
+});
+}
+function send(o){
+if(aa==="")return;
+Shelly.call("KVS.GetMany",{match:"d*"},function(r,err){
+let hist=[];
+if(err

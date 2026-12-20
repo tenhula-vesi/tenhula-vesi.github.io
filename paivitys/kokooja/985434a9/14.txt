@@ -1,0 +1,17 @@
+et rad=aW(t);
+aU(rad);
+bb(rad,st.t);
+if(t<3&&!ah&&ab!==""){
+ah=true;
+Shelly.call("HTTP.POST",{url:"https://ntfy.sh/",body:aF(ab,{title:"Pakkasvaroitus",
+prio:"high",tags:"snowflake",body:"Kaivohuoneessa on "+t+" °C. Tarkista patteri ja ovi."})});
+aK("Pakkasvaroitus");
+}
+if(t>5)ah=false;
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("kosteus",function(req,res){
+let h=parseFloat(req.query.split("=")[1]);
+st.h=Math.round(h);st.ts=ay();st.hn=st.hn+1;
+ba();
+if(aD()&&h>cur[3])cur[3]=Math

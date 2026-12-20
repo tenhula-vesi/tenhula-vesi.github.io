@@ -1,0 +1,18 @@
+:"d"+(d%16)},function(r,err){
+if(err===0&&r&&r.value){
+let x=JSON.parse(r.value);
+if(x&&x[0]===d){cur=x;while(cur.length<13)cur.push(0);}
+}
+aj=true;
+});
+}
+aE("ntfy_tila",function(a){
+if(a)aa=a;else print("KVS-avain puuttuu: ntfy_tila");
+aE("ntfy_pakkanen",function(b){
+if(b)ab=b;else print("KVS-avain puuttuu: ntfy_pakkanen");
+aE("ntfy_halytys",function(c){
+if(c)ac=c;else print("KVS-avain puuttuu: ntfy_halytys");
+aE("fan",function(f){
+if(f){
+let x=JSON.parse(f);
+for(let k in FAN)if(typeof x[k]==="number")FAN[

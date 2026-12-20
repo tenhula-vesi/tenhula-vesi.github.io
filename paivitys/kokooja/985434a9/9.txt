@@ -1,0 +1,22 @@
+st.t<FAN.t_min)ag=false;
+if(st.t>=FAN.t_min+1)ag=true;
+}
+let m=aX("f");
+let want=(m!==null?m.on:((ad&&ag)||ae))&&!rad;
+if(want||want!==af)aT(want);
+if(want!==af)aO();
+af=want;
+if(!want)bh("192.168.1.101","/rpc/Switch.GetStatus?id=0",function(f){if(f){aw=f.output;aV(f.output,rad);}});
+}
+function aV(on,rad){
+if(!on||af){av=null;return;}
+if(av===null)av=az();
+let m=aX("f");
+if(rad||(m!==null&&!m.on)||az()-av>=3600){av=null;aT(false);}
+}
+function aW(t){
+let was=aA();
+let rad=was;
+let m=aX("r");
+if(m){
+rad=m.on;
