@@ -758,7 +758,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var tin=ser(function(m){return m.ht&&m.ht.t},'#f2711c'),tout=ser(function(m){return outAt(m.ts)},'#4c6ef5','Ulkona'),wx=tout.pts.length>0&&tin.pts.length>0;
     if(wx)tin.name='Sisällä';
     chart('ch_temp',wx?[tin,tout]:[tin],1,2,{unit:'°C',bands:bands,H:wx?190:140,
-      note:wx?'Ulkolämpötila: Open-Meteo'+(cfg.wx&&cfg.wx.n?', '+esc(cfg.wx.n):'')+'. Sääpalvelun arvio, ei mitattu mökillä.':'',lines:[
+      note:wx?'Ulkolämpötila: Open-Meteo'+(cfg.wx&&cfg.wx.n?', '+esc(cfg.wx.n):''):'',lines:[
         [RAD_LIM[1],'Lämmitys pois '+RAD_LIM[1]+' °C','#c2570c','2 3'],[RAD_LIM[0],'Lämmitys päälle '+RAD_LIM[0]+' °C','#c2570c','6 3'],
         [cfg.frost,'Pakkasraja '+num(cfg.frost,cfg.frost%1?1:0)+' °C','var(--bad)','6 3'],
         [fl4[3],'Puhallin pois '+fl4[3]+' °C','#0b8585','2 3',4],[fl4[2],'Puhallin päälle '+fl4[2]+' °C','#0b8585','6 3',7]]},
