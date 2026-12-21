@@ -154,11 +154,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   <div class="row"><label for="bw_anchor">Tiedossa oleva huuhtelu (ajastus lasketaan tästä)</label><input id="bw_anchor" type="datetime-local"></div>
 
   <h2>Sähkön hinta</h2>
-  <div class="label">Hinnat sisältävät alv:n. Lisää sähkövero siirron hintaan. Perusmaksut ovat koko mökin liittymän.</div>
+  <div class="label">Hinnat sisältävät alv:n. Lisää sähkövero siirron hintaan. Kuukausimaksuja ei lasketa mukaan.</div>
   <div class="row"><label>Sähkö (c/kWh)</label><input id="p_en" type="text" inputmode="decimal" autocomplete="off"></div>
-  <div class="row"><label>Sähkön perusmaksu (€/kk)</label><input id="p_en_kk" type="text" inputmode="decimal" autocomplete="off"></div>
   <div class="row"><label>Siirto (c/kWh)</label><input id="p_tr" type="text" inputmode="decimal" autocomplete="off"></div>
-  <div class="row"><label>Siirron perusmaksu (€/kk)</label><input id="p_tr_kk" type="text" inputmode="decimal" autocomplete="off"></div>
 
   <h2>Katsojaversio</h2>
   <div class="label">Linkki seuraajille: sama näkymä ilman asetuksia, mukana nykyiset valintasi ja ntfy-topicit. Topicit ovat linkin #-osassa, jota selain ei lähetä palvelimelle. Lähetä linkki vain seuraajille; seuraaja avaa sen ja lisää aloitusnäyttöön.</div>
@@ -197,7 +195,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
   var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
   function tabOf(k){return TAB[k]||'nyt'}
-  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,bw_anchor:1796169600,from:1797804000,p_en:0,p_en_kk:0,p_tr:0,p_tr_kk:0,
+  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,bw_anchor:1796169600,from:1797804000,p_en:0,p_tr:0,
            order:KEYS.slice(),hidden:[]};
   var cfg=load_cfg();
   var lastData=null,demoMode=false,timer=null,tab=local('tab')||'nyt';
@@ -759,9 +757,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     // kuukausiarvio täysien päivien keskiarvosta (tämän päivän rivi on kesken)
     var lastDay=rows.length?rows[rows.length-1].day:0,full=krows.filter(function(r){return r.day<lastDay}),mtxt='';
     if(full.length){
-      var avg=full.reduce(function(a,r){return a+sum3(r.k)},0)/full.length,mk=avg*30.4,me=eur(mk),fixed=(cfg.p_en_kk||0)+(cfg.p_tr_kk||0);
+      var avg=full.reduce(function(a,r){return a+sum3(r.k)},0)/full.length,mk=avg*30.4,me=eur(mk);
       mtxt='<div class="sub" style="margin-top:6px">Kuukausiarvio ('+full.length+' vrk keskiarvo): <b>'+fx(mk,0)+' kWh</b>'
-        +(me!==null?' · energia ja siirto <b>'+feur(me)+' €</b>'+(fixed>0?' + perusmaksut '+feur(fixed)+' € = <b>'+feur(me+fixed)+' €/kk</b>':''):' · hinnat voi asettaa asetuksista')+'</div>';
+        +(me!==null?' · <b>'+feur(me)+' €/kk</b>':' · hinnat voi asettaa asetuksista')+'</div>';
     }
     cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6','#805ad5'])+legend([['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodatin','#06a5d6']].concat(cfg.pump_mon?[['Pumppu','#805ad5']]:[]))+mtxt:NOHIST});
     var rch=rangeChart(rows);
@@ -899,7 +897,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         +'<button class="alt" data-up="'+i+'">↑</button><button class="alt" data-dn="'+i+'">↓</button></div>';
     }).join('');
   }
-  var NUMS=['refresh_min','stale_warn','stale_bad','ht_stale','ht_bad','frost','humid','backwash','bw_days','p_en','p_en_kk','p_tr','p_tr_kk'];
+  var NUMS=['refresh_min','stale_warn','stale_bad','ht_stale','ht_bad','frost','humid','backwash','bw_days','p_en','p_tr'];
   function fill_setup(){
     $('topic').value=store('topic')||'';$('atopic').value=store('atopic')||'';$('ctopic').value=store('ctopic')||'';
     ['theme','fs','cols'].concat(NUMS).forEach(function(k){$(k).value=NUMS.indexOf(k)>=0?String(cfg[k]).replace(".",","):cfg[k]});   // desimaalit pilkulla
@@ -916,7 +914,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cfg.ht_stale=Math.max(5,n('ht_stale',30));cfg.ht_bad=Math.max(cfg.ht_stale,n('ht_bad',150));cfg.gv2_mon=$('gv2_mon').checked;cfg.bw_mon=$('bw_mon').checked;cfg.pump_mon=$('pump_mon').checked;
     cfg.frost=n('frost',3);cfg.humid=n('humid',75);cfg.backwash=n('backwash',6.5);cfg.bw_days=Math.max(1,n('bw_days',3));
     var ba=$('bw_anchor').value?new Date($('bw_anchor').value).getTime()/1000:0;cfg.bw_anchor=isFinite(ba)&&ba>0?ba:0;
-    ['p_en','p_en_kk','p_tr','p_tr_kk'].forEach(function(k){cfg[k]=Math.max(0,n(k,0))});
+    ['p_en','p_tr'].forEach(function(k){cfg[k]=Math.max(0,n(k,0))});
     var h=[];Array.prototype.forEach.call($('order').querySelectorAll('input[type=checkbox]'),function(cb){if(!cb.checked)h.push(cb.getAttribute('data-k'))});
     cfg.hidden=h;
   }
