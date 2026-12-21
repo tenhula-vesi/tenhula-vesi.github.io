@@ -1,0 +1,22 @@
+let m=aq[0];
+as=true;
+Shelly.call("HTTP.Request",{method:"POST",url:"https://ntfy.sh/",body:aI(ac,m),timeout:10},
+function(r,err){
+as=false;
+if(err===0&&r&&r.code===200){
+let n=[];
+for(let k=0;k<aq.length;k++)if(aq[k]!==m)n.push(aq[k]);
+aq=n;
+aN(m.title);
+}
+});
+}
+let aP=-1e9;let aQ=null;
+function aR(){if(aQ===null)aQ=aA();}
+let aS=300;let aT=false;let upd=[];
+function aU(up){
+if(aT||up<aS)return;
+aS=up+21600;aT=true;
+let l=[];
+let a=Shelly.getComponentStatus("sys").available_updates;
+if(a&&a.stable)l.push("

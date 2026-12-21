@@ -1,0 +1,19 @@
+unction ba(k){
+let m=man[k];
+if(m!==null&&aA()>=m.until)return null;
+return m;
+}
+function bb(k){let m=ba(k);return m===null?null:[m.on?1:0,Math.round(m.until-aA())];}
+function bc(){
+let d=aC();
+if(d===0){Timer.set(5000,false,bc);return;}
+Shelly.call("KVS.Get",{key:"d"+(d%16)},function(r,err){
+if(err===0&&r&&r.value){
+let x=JSON.parse(r.value);
+if(x&&x[0]===d){cur=x;while(cur.length<13)cur.push(0);}
+}
+aH("kk",function(a){
+if(a)kk=JSON.parse(a);
+aH("v"+(ym(d)[0]-1),function(b){
+if(b)ax=JSON.parse(b);
+if(kk!==

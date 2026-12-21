@@ -1,0 +1,16 @@
+;
+if(aE()&&h>cur[3])cur[3]=Math.round(h);
+aX(aB());
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("puhallin",function(req,res){
+res.code=200;
+if(req.query){
+let n={h_on:FAN.h_on,h_off:FAN.h_off,t_on:FAN.t_on,t_off:FAN.t_off,t_min:FAN.t_min};
+let bf=req.query.split("&");
+for(let k=0;k<bf.length;k++){
+let kv=bf[k].split("=");
+if(typeof n[kv[0]]==="number")n[kv[0]]=parseFloat(kv[1]);
+}
+let ok=n.h_on<=100&&n.h_off>=0&&n.h_off<n.h_on&&n.t_on<=50&&n.t_off>=-20&&n.t_off<n.t_on&&
+n.t_min>=-

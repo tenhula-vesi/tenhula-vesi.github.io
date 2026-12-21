@@ -1,0 +1,17 @@
+.1.101","/rpc/Switch.GetStatus?id=0",function(f){
+if(f){
+let kf=f.aenergy.total/1000;
+o.fan={on:f.output,w:f.apower,kwh:r2(kf)};
+aw=f.output;
+aY(f.output,r.output);
+cur[5]=r2(kf);kv[1]=cur[5];kw[1]=kf;bp+=kf;
+}
+bk("192.168.1.102","/rpc/Switch.GetStatus?id=0",function(p){
+if(p){
+let kp=p.aenergy.total/1000;
+o.filter={w:p.apower,kwh:r2(kp)};
+cur[6]=r2(kp);kv[2]=cur[6];kw[2]=kp;bp+=kp;
+}
+bk("192.168.1.103","/rpc/Input.GetStatus?id=1",function(g){
+if(g)o.gv2=g.state;
+bk("192.168.1.103","/script/1/pumppu",functi

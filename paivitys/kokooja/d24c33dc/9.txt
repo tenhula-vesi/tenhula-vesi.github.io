@@ -1,0 +1,19 @@
+äällä":"POIS")+". Tarkista mittari (virta ja WiFi).");
+}
+let now=az();
+if(now&&aj){
+if(ap===null){
+ap=now;
+Shelly.call("KVS.Set",{key:"bw_last",value:JSON.stringify(ap)});
+}else if(!ar&&now-ap>3.5*86400){
+ar=true;
+Shelly.call("KVS.Set",{key:"bw_al",value:JSON.stringify(ap)});
+aL("Suodatin ei ole huuhdellut","default","warning",
+"Huuhtelusta "+(""+Math.round((now-ap)/43200)/2).split(".").join(",")+" vrk. Tarkista suodatin.");
+}
+}
+aO();
+}
+function aW(on){
+aw=on;
+let q=on?"true&toggle_after="+1200:"false";

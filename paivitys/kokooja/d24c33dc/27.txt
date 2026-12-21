@@ -1,0 +1,16 @@
+("HTTP.POST",{url:"https://ntfy.sh/"+aa,body:JSON.stringify(o)});
+});
+}
+function bo(){
+if(!aE())return false;
+let o={v:1,ts:az(),ht:{t:st.t,h:st.h,ts:st.ts},bw:ap,bwd:at,
+man:{r:bb("r"),f:bb("f")},upd:upd,
+fanc:{h:ad&&ag,c:ad&&!ag,t:ae,lim:[FAN.h_on,FAN.h_off,FAN.t_on,FAN.t_off,FAN.t_min]}};
+let r=Shelly.getComponentStatus("switch",0);
+let kr=r.aenergy.total/1000;
+o.radiator={on:r.output,w:r.apower,kwh:r2(kr)};
+cur[4]=r2(kr);
+let bp=kr;
+let kv=[r2(kr),null,null,null];
+let kw=[kr,null,null,null];
+bk("192.168

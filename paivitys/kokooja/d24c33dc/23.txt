@@ -1,0 +1,18 @@
+&t-bh<7200&&t>=bh-7200)return;
+if(t)bh=t;
+if(aE())cur[7]=cur[7]+1;
+if(t){ap=t;ar=false;Shelly.call("KVS.Set",{key:"bw_last",value:JSON.stringify(t)});}
+aR();
+}
+function bj(s){
+let now=az();
+if(!(s>=0&&s<86400))return;
+let old=0;
+if(now&&bh&&bg>bh&&now-bg<7200){if(s<=at)return;old=at;}
+at=s;bg=now||0;
+Shelly.call("KVS.Set",{key:"bw_dur",value:JSON.stringify(s)});
+if(aE())cur[10]=cur[10]+s-old;
+aR();
+}
+HTTPServer.registerEndpoint("huuhtelu",function(req,res){
+if(req.query&&req.query.indexOf("kesto=")===0)bj(M

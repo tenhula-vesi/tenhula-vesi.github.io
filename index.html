@@ -278,6 +278,8 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function tfmt(t){var d=new Date(t*1000);return d.getDate()+'.'+(d.getMonth()+1)+'. '+pad2(d.getHours())+':'+pad2(d.getMinutes())}
   function dfmt(sec){if(sec<60)return sec+' s';var m=Math.round(sec/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+pad2(m%60)+' min'}
   var GAP=1500; // s: yli 25 min väli = ei dataa
+  var GAP2T=0;   // tätä vanhemmat pisteet ovat kokoojan puolen tunnin lukemia (h24): aukko vasta yli 40 min
+  function gp(t){return t<=GAP2T?2400:GAP}
   // kosketus: jokainen kaavio rekisteröi pick(x) → {x, text} (x viewBox-koordinaatteina)
   var CH={},chN=0;
   function chReg(W,H,T,ph,pick){var id='c'+(chN++);CH[id]={W:W,H:H,T:T,ph:ph,pick:pick};
@@ -287,7 +289,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     opt=opt||{};
     var W=320,H=opt.H||140,L=34,R=8,T=8,B=20,x0=now-span,pw=W-L-R,ph=H-T-B,vals=[];
     series.forEach(function(se){se.pts.forEach(function(p){vals.push(p[1])})});
-    if(!vals.length)return '<div class="sub">Ei dataa viimeiseltä 12 tunnilta.</div>';
+    if(!vals.length)return '<div class="sub">Ei dataa viimeiseltä '+Math.round(span/3600)+' tunnilta.</div>';
     var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
     // ohjausrajat [arvo, teksti, väri, viivatyyli, vain lähellä]: aina näkyvissä, paitsi [4] = vain, kun arvot ovat max [4] rajan alapuolella
     var top=Math.max.apply(null,series[0].pts.map(function(p){return p[1]})),lines=(opt.lines||[]).filter(function(l){return typeof l[0]==='number'&&(!l[4]||top>=l[0]-l[4])});
@@ -304,7 +306,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var reg=chReg(W,H,T,ph,function(x){
       var t=x0+(x-L)/pw*span,best=null;
       times.forEach(function(tt){if(tt>=x0&&(best===null||Math.abs(tt-t)<Math.abs(best-t)))best=tt});
-      if(best===null||Math.abs(best-t)>GAP)return null;
+      if(best===null||Math.abs(best-t)>gp(best))return null;
       var parts=[];
       series.forEach(function(se){se.pts.forEach(function(p){if(p[0]===best)parts.push((se.name?se.name+' ':'')+fx(p[1],dec))})});
       if(!parts.length)return null;
@@ -316,13 +318,13 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       o+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end">'+fx(v,tdec)+'</text>'}
     for(var k=0;k<=4;k++){var t=x0+span*k/4;o+='<text x="'+X(t)+'" y="'+(H-5)+'" text-anchor="'+(k==0?'start':k==4?'end':'middle')+'">'+hm(t)+'</text>'}
     // aukot (ei dataa)
-    for(var j=1;j<times.length;j++){if(times[j]-times[j-1]>GAP&&times[j]>x0){out.gap=true;o+='<rect class="gap" x="'+X(times[j-1])+'" y="'+T+'" width="'+(X(times[j])-X(times[j-1]))+'" height="'+ph+'"/>'}}
+    for(var j=1;j<times.length;j++){if(times[j]-times[j-1]>gp(times[j])&&times[j]>x0){out.gap=true;o+='<rect class="gap" x="'+X(times[j-1])+'" y="'+T+'" width="'+(X(times[j])-X(times[j-1]))+'" height="'+ph+'"/>'}}
     if(times.length&&now-times[times.length-1]>GAP){out.gap=true;o+='<rect class="gap" x="'+X(times[times.length-1])+'" y="'+T+'" width="'+(X(now)-X(times[times.length-1]))+'" height="'+ph+'"/>'}
     lines.forEach(function(l){o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(l[0])+'" y2="'+Y(l[0])+'" stroke="'+l[2]+'" stroke-dasharray="'+l[3]+'" stroke-width="1.2"/>'});
     series.forEach(function(se){
       var d='',prev=null;
       se.pts.forEach(function(p){
-        d+=(prev===null||p[0]-prev>GAP?'M':'L')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)+' ';prev=p[0]});
+        d+=(prev===null||p[0]-prev>gp(p[0])?'M':'L')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)+' ';prev=p[0]});
       o+='<path d="'+d+'" fill="none" stroke="'+se.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
       var lp=se.pts[se.pts.length-1];if(lp)o+='<circle cx="'+X(lp[0])+'" cy="'+Y(lp[1])+'" r="3" fill="'+se.color+'"/>';
     });
@@ -725,17 +727,26 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cards.alerts=card({k:'alerts',label:NAMES.alerts,wide:true,html:ah});
 
     // --- graafit ---
-    var span=12*3600,times=msgs.map(function(m){return m.ts});
-    function ser(fn,color,name){var pts=[];msgs.forEach(function(m){var v=fn(m);if(typeof v==='number'&&isFinite(v))pts.push([m.ts,v])});return {pts:pts,color:color,name:name}}
+    // 24 h: ntfy säilyttää viestit 12 h, vanhempi osa kokoojan puolen tunnin lukemista (h24 = [loppu, t x10, h, patteri W, puhallin W, suodatin+pumppu W])
+    var cm=msgs.slice(),h24=null;GAP2T=0;
+    for(var q=msgs.length-1;q>=0&&!h24;q--)if(Array.isArray(msgs[q].h24))h24=msgs[q].h24;
+    if(h24){
+      var hc=function(i){return String(h24[i]).split(',').map(function(v){return v===''?null:+v})},H=[1,2,3,4,5].map(hc),hn=H[0].length,t1=msgs.length?msgs[0].ts-300:now,vm=[];
+      for(var q=0;q<hn;q++){var ts=h24[0]-(hn-1-q)*1800;if(ts>=t1||ts<now-86400)continue;
+        vm.push({ts:ts,h24v:1,ht:{t:H[0][q]===null?null:H[0][q]/10,h:H[1][q]},radiator:{on:H[2][q]>20,w:H[2][q]},fan:{on:H[3][q]>3,w:H[3][q]},oth:H[4][q]})}
+      if(vm.length&&vm[0].ts<=now-13*3600){cm=vm.concat(msgs);GAP2T=t1}   // 24 h vain, jos lukemia on selvästi yli 12 h:n takaa
+    }
+    var span=GAP2T?24*3600:12*3600,SPAN=GAP2T?'24 h':'12 h',times=cm.map(function(m){return m.ts});
+    function ser(fn,color,name){var pts=[];cm.forEach(function(m){var v=fn(m);if(typeof v==='number'&&isFinite(v))pts.push([m.ts,v])});return {pts:pts,color:color,name:name}}
     var bands=[];
-    msgs.forEach(function(m,i){if(m.radiator&&m.radiator.on){var e=i+1<msgs.length?msgs[i+1].ts:now;if(e-m.ts<=GAP)bands.push([m.ts,e])}});
+    cm.forEach(function(m,i){if(m.radiator&&m.radiator.on){var e=i+1<cm.length?cm[i+1].ts:now;if(e-m.ts<=gp(e))bands.push([m.h24v?e-1800:m.ts,e])}});
     var GAPTXT='<div class="sub">Punainen alue: ei tietoa.</div>';
     function chart(k,series,dec,minR,opt,leg){opt.out={};var h=lineChart(series,times,now,span,dec,minR,opt);
       var l=leg.filter(function(x){return !x[2]||opt.out[x[2]]}).map(function(x){return [x[0],x[1]]});
-      cards[k]=card({k:k,label:NAMES[k],wide:true,html:h+(l.length?legend(l):'')+(opt.out.gap?GAPTXT:'')+(opt.note?'<div class="sub">'+opt.note+'</div>':'')})}
+      cards[k]=card({k:k,label:NAMES[k].replace('12 h',SPAN),wide:true,html:h+(l.length?legend(l):'')+(opt.out.gap?GAPTXT:'')+(opt.note?'<div class="sub">'+opt.note+'</div>':'')})}
     // puhaltimen käyntijaksot
     var fbands=[];
-    msgs.forEach(function(m,i){if(m.fan&&m.fan.on){var e=i+1<msgs.length?msgs[i+1].ts:now;if(e-m.ts<=GAP)fbands.push([m.ts,e,'#0fa3a3'])}});
+    cm.forEach(function(m,i){if(m.fan&&m.fan.on){var e=i+1<cm.length?cm[i+1].ts:now;if(e-m.ts<=gp(e))fbands.push([m.h24v?e-1800:m.ts,e,'#0fa3a3'])}});
     // huuhtelut: alku = bw, kesto = myöhemmän viestin bwd (päättymisen jälkeen); käynnissä -> nyt
     var bws={};
     msgs.forEach(function(m){if(typeof m.bw==='number'&&m.bw>0){var x=bws[m.bw]||(bws[m.bw]={s:m.bw,e:null});
@@ -756,8 +767,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         [fl4[0],'Puhallin päälle '+fl4[0]+' %','#0b8585','6 3'],[fl4[1],'Puhallin pois '+fl4[1]+' %','#0b8585','2 3']]
         .concat(cfg.humid!==fl4[0]?[[cfg.humid,'Kosteusraja '+cfg.humid+' %','#2d8cf0','6 3']]:[])},
       [['Puhallin käy','rgba(15,163,163,.35)','band']]);
-    chart('ch_pow',[ser(function(m){return m.radiator&&m.radiator.w},'#e53e3e','Patteri'),ser(function(m){return m.fan&&m.fan.w},'#0fa3a3','Puhallin')],0,20,
-      {unit:'W',bands:wbands},[['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodattimen huuhtelu','rgba(6,165,214,.35)','band']]);
+    // suodatin ja pumppu: h24:ssä keskiteho, viesteistä suodattimen teho + pumpun teho käydessä
+    var oth=ser(function(m){if(m.h24v)return m.oth;if(!m.filter&&!m.pump)return null;return (m.filter?m.filter.w||0:0)+(m.pump&&m.pump.on?(m.pump.kw||0)*1000:0)},'#805ad5','Suodatin ja pumppu');
+    chart('ch_pow',[ser(function(m){return m.radiator&&m.radiator.w},'#e53e3e','Patteri'),ser(function(m){return m.fan&&m.fan.w},'#0fa3a3','Puhallin')].concat(oth.pts.length?[oth]:[]),0,20,
+      {unit:'W',bands:wbands,note:GAP2T?'Yli 12 h vanha osa: puolen tunnin keskiteho.':''},[['Patteri','#e53e3e'],['Puhallin','#0fa3a3']].concat(oth.pts.length?[['Suodatin ja pumppu','#805ad5']]:[]).concat([['Suodattimen huuhtelu','rgba(6,165,214,.35)','band']]));
     var NOHIST='<div class="sub">Päivittäinen kulutus näkyy, kun historiaa on kertynyt vähintään kahdelta päivältä.</div>';
     var rows=dailyRows(d.hist),krows=rows.filter(function(r){return r.k});
     cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6','#805ad5'])+legend([['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodatin','#06a5d6']].concat(cfg.pump_mon?[['Pumppu','#805ad5']]:[]))+(cfg.prices.length?'<div class="sub">Palkin yllä päivän hinta euroina.</div>':''):NOHIST});
@@ -858,7 +871,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function wxLoad(){
     if(!cfg.wx){WX=null;return}
     if(Date.now()/1000-wxTs<1800&&WX)return;   // enintään 30 min välein
-    fetch('https://api.open-meteo.com/v1/forecast?latitude='+cfg.wx.la+'&longitude='+cfg.wx.lo+'&hourly=temperature_2m&past_hours=14&forecast_hours=2&timeformat=unixtime')
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+cfg.wx.la+'&longitude='+cfg.wx.lo+'&hourly=temperature_2m&past_hours=26&forecast_hours=2&timeformat=unixtime')
       .then(function(r){if(!r.ok)throw 0;return r.json()})
       .then(function(j){WX=j.hourly.time.map(function(t,i){return [t,j.hourly.temperature_2m[i]]}).filter(function(p){return typeof p[1]==='number'});
         wxTs=Date.now()/1000;if(!demoMode&&lastData)redraw()})

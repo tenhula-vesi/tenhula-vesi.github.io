@@ -1,0 +1,19 @@
+;
+if(t>cur[2])cur[2]=r1(t);
+}
+let rad=aZ(t);
+aX(rad);
+be(rad,st.t);
+if(t<3&&!ah&&ab!==""){
+ah=true;
+Shelly.call("HTTP.POST",{url:"https://ntfy.sh/",body:aI(ab,{title:"Pakkasvaroitus",
+prio:"high",tags:"snowflake",body:"Kaivohuoneessa on "+t+" °C. Tarkista patteri ja ovi."})});
+aN("Pakkasvaroitus");
+}
+if(t>5)ah=false;
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("kosteus",function(req,res){
+let h=parseFloat(req.query.split("=")[1]);
+st.h=Math.round(h);st.ts=az();st.hn=st.hn+1;
+bd()

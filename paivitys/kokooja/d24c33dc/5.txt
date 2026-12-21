@@ -1,0 +1,17 @@
+ttps://tenhula-vesi.github.io/"}]});
+}
+let hu=0;
+function aK(){let t=az();return hu>0&&(!t||t<hu);}
+function aL(aM,prio,tags,body){
+if(aK()){aN(aM);print("huoltotila, ei ilmoitusta: "+aM);return;}
+if(aq.length>=5){
+let n=[];
+for(let k=1;k<aq.length;k++)n.push(aq[k]);
+aq=n;
+}
+aq.push({title:aM,prio:prio,tags:tags,body:body});
+print(aM+": "+body);
+}
+function aN(aM){Shelly.call("HTTP.POST",{url:"http://"+"192.168.1.103"+"/script/1/hal",body:aM,timeout:5});}
+function aO(){
+if(as||aq.length===0||ac==="")return;
