@@ -539,13 +539,15 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       if(fc){
         var rs=[];if(fc.h)rs.push('kosteus');if(fc.t)rs.push('lämpö');
         if(mF)why=(mF[0]?'käsin päälle':'käsin pois')+', '+fmtDur(mF[1])+(mF[0]&&!f.on&&d.radiator&&d.radiator.on?' (estetty: patteri päällä)':'');
-        else if(f.on)why=rs.length?'käy: '+rs.join(' ja '):'manuaalinen';
+        else if(f.on&&!rs.length)why='käynnistetty pistorasian napista';
         else if(rs.length&&d.radiator&&d.radiator.on)why='estetty: patteri päällä';
         else if(fc.c)why='kosteusohjaus estetty: alle '+fc.lim[4]+' °C';
-        else why='ei tarvetta';
-        why='<b>'+why+'</b><br>';
+        if(why)why='<b>'+why+'</b><br>';
       }
-      var lim=fc&&fc.lim?'käynnistyy: yli '+fc.lim[0]+' % tai '+fc.lim[2]+' °C':'';
+      // kuten patterilla: seuraavaksi tuleva raja (päällä: sammumisraja sen ohjauksen mukaan, joka pitää päällä)
+      var lim='';
+      if(fc&&fc.lim&&!mF){if(!f.on)lim='käynnistyy: yli '+fc.lim[0]+' % tai '+fc.lim[2]+' °C';
+        else if(fc.h||fc.t)lim='sammuu: '+[fc.h?'alle '+fc.lim[1]+' %':'',fc.t?'alle '+fc.lim[3]+' °C':''].filter(function(x){return x}).join(' ja ')}
       cards.fan=card({k:'fan',label:NAMES.fan,value:f.on?'päällä':'pois',cls:'ok',sub:why+[f.on?num(f.w,0)+' W':'',onTxt(9),lim].filter(function(x){return x}).join('<br>')});
     }else{
       if(fresh)add('warn','Puhallin ei vastaa ohjaukselle.');
