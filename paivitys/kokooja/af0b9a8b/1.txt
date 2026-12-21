@@ -1,0 +1,15 @@
+s("sys").unixtime;}
+function aA(){return Shelly.getComponentStatus("sys").uptime;}
+function aB(){return Shelly.getComponentStatus("switch",0).output;}
+function r1(x){return Math.round(x*10)/10;}
+function r2(x){return Math.round(x*100)/100;}
+function aC(){
+let s=Shelly.getComponentStatus("sys");
+if(!s.unixtime||!s.time)return 0;
+let p=s.time.split(":");
+let loc=parseFloat(p[0])*3600+parseFloat(p[1])*60;
+let d=loc-(s.unixtime%86400);
+d=Math.round(d/900)*900;
+if(d<-43200)d+=86400;
+if(d>50400)d-=86400;
+return M

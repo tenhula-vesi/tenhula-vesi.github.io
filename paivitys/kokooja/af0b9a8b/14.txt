@@ -1,0 +1,28 @@
+tion(w){
+if(w)ap=JSON.parse(w);
+aH("bw_dur",function(u){
+if(u)at=JSON.parse(u);
+aH("bw_al",function(a){
+if(a&&ap!==null&&JSON.parse(a)===ap)ar=true;
+aH("huolto",function(h){
+if(h)hu=JSON.parse(h);
+bc();
+});
+});
+});
+});
+});
+});
+});
+});
+function bd(){
+st.up=aA();
+if(ak){
+ak=false;
+aL("Lämpö- ja kosteustieto palasi","default","white_check_mark","Lämpö- ja kosteusmittari lähettää taas lukemia.");
+}
+}
+function be(rad,t){
+if(!rad){am=null;ao=false;return;}
+if(am===null){am=aA();an=t;return;}
+if(!ao&&aA()-a

@@ -1,0 +1,20 @@
+.1.101"],["Suodatin","192.168.1.102"],["Sähkövahti","192.168.1.103"]];
+let next=function(k){
+if(k>=devs.length){aT=false;upd=l;return;}
+bk(devs[k][1],"/rpc/Sys.GetStatus",function(x){
+if(x&&x.available_updates&&x.available_updates.stable)l.push(devs[k][0]+" "+x.available_updates.stable.version);
+next(k+1);
+});
+};
+next(0);
+}
+function aV(){
+let up=aA();
+aU(up);
+if(up-aP>=600||(aQ!==null&&up-aQ>=15&&up-aP>=120)){
+if(bm()){aP=up;aQ=null;}
+}
+if(al===null)al=up;
+if(ay!==null&&aE()){
+let dt=up-ay;
+if(dt>0&&dt<=6

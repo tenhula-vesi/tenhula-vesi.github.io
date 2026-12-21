@@ -1,0 +1,16 @@
+());
+res.code=200;res.body="ok";res.send();
+});
+function bk(ip,path,cb){
+Shelly.call("HTTP.GET",{url:"http://"+ip+path,timeout:5},function(r,err){
+if(err!==0||!r||r.code!==200){cb(null);return;}
+let b=typeof r.body==="string"?r.body:(typeof r.body_b64==="string"?atob(r.body_b64):"");
+let c0=b.slice(0,1);
+if(c0!=="{"&&c0!=="["){cb(null);return;}
+cb(JSON.parse(b));
+});
+}
+function bl(a){let o=[a[0]];for(let k=5;k<17;k++)o.push(r1(a[k]));return o;}
+function send(o){
+if(aa==="")return;
+Shelly.call("KVS.GetMany",

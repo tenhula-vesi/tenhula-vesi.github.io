@@ -1,0 +1,14 @@
+0){
+if(aB())cur[8]=cur[8]+dt;
+if(aw)cur[9]=cur[9]+dt;
+}
+}
+ay=up;
+if(man.r!==null&&up>=man.r.until){man.r=null;aR();aX(aZ(st.t));}
+if(man.f!==null&&up>=man.f.until){man.f=null;aR();aX(aB());}
+if(!ak&&up-(st.up===null?al:st.up)>9000){
+ak=true;
+aL("Lämpö- ja kosteustieto puuttuu","high","warning",
+"Lämpö- ja kosteusmittari ei ole lähettänyt lukemia "+Math.round(9000/60)+" minuuttiin. Patteria ja puhallinta ei ohjata, "+
+"patteri on nyt "+(aB()?"päällä":"POIS")+". Tarkista mittari (virta ja WiFi).");
+}

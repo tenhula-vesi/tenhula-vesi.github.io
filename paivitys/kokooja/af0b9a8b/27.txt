@@ -1,0 +1,16 @@
+r[6]=r2(kp);kv[2]=cur[6];bn+=kp;
+}
+bk("192.168.1.103","/rpc/Input.GetStatus?id=1",function(g){
+if(g)o.gv2=g.state;
+bk("192.168.1.103","/script/1/pumppu",function(u){
+if(u&&typeof u.s==="number"){
+let ku=u.s*u.kw/3600;
+o.pump={on:u.on,n:u.n,r:u.r,h:u.h,kw:u.kw,kwh:r2(ku)};
+if(u.on&&u.b&&u.r>=240&&!au){au=true;bi(az()-u.r);}
+if(!u.on&&au){au=false;if(typeof u.l==="number")bj(u.l);}
+cur[11]=r2(ku);kv[3]=cur[11];cur[12]=u.n;bn+=ku;
+}
+o.total_kwh=r2(bn);
+aG(kv);
+o.kk=ax===null?[bl(kk)]:[bl(ax),bl(kk)];
+if(az()-a

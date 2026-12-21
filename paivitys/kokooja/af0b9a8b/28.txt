@@ -1,0 +1,12 @@
+i>1800){
+aD();
+Shelly.call("KVS.Set",{key:"kk",value:JSON.stringify(kk)});
+}
+send(o);
+});
+});
+});
+});
+return true;
+}
+Timer.set(30000,true,aV);

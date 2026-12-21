@@ -1,0 +1,20 @@
+=c?JSON.parse(c):null;
+if(x&&x[0]===20807&&x.length>=13)kk=aF(ym(20807)[0],[x[4],x[5],x[6],x[11]]);
+aj=true;
+});
+});
+});
+});
+}
+aH("ntfy_tila",function(a){
+if(a)aa=a;else print("KVS-avain puuttuu: ntfy_tila");
+aH("ntfy_pakkanen",function(b){
+if(b)ab=b;else print("KVS-avain puuttuu: ntfy_pakkanen");
+aH("ntfy_halytys",function(c){
+if(c)ac=c;else print("KVS-avain puuttuu: ntfy_halytys");
+aH("fan",function(f){
+if(f){
+let x=JSON.parse(f);
+for(let k in FAN)if(typeof x[k]==="number")FAN[k]=x[k];
+}
+aH("bw_last",func

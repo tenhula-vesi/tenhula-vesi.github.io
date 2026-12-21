@@ -1,0 +1,12 @@
+ad&&ag?"paalla":"pois")+", lampoohjaus "+(ae?"paalla":"pois")+
+", patteri "+(aB()?"paalla":"pois")+", puhallin "+(af?"paalla":"pois")+".";
+res.send();
+});
+function kasi(req,res){
+let q={laite:"",tila:"",min:"60"};
+let bf=(req.query||"").split("&");
+for(let k=0;k<bf.length;k++){let kv=bf[k].split("=");if(kv.length===2)q[kv[0]]=kv[1];}
+let k=q.laite==="patteri"?"r":(q.laite==="puhallin"?"f":"");
+let min=Math.round(parseFloat(q.min));
+res.code=400;
+if(k===""||(q.tila!=="paalle"&&q.tila!=="pois"&&q.tila!=="auto

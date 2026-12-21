@@ -77,6 +77,8 @@ body.compact .tabs button{padding:6px}
 .ch .tipt{fill:var(--text);font-size:10px;font-weight:600}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75em;color:var(--dim);margin-top:4px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.price{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
+input[type=date]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--inp);color:var(--text);font-size:1em}
 table.tab{width:100%;border-collapse:collapse;font-size:.82em;margin-top:4px}
 table.tab th{color:var(--dim);font-weight:600;text-align:right;padding:4px 2px}
 table.tab td{text-align:right;padding:5px 2px;border-top:1px solid var(--line)}
@@ -89,7 +91,7 @@ details.al summary b{flex:1;font-weight:600}
 details.al .sub{margin:4px 0 0 1.2em}
 body.viewer #setup,body.viewer #cfg{display:none!important}
 .k-pwr{--ac:#e8590c}.k-pwr_log{--ac:#7048e8}.k-sys{--ac:#4c6ef5}.k-alerts{--ac:#d93a36}
-.k-ch_temp{--ac:#f2711c}.k-ch_hum{--ac:#2d8cf0}.k-ch_pow{--ac:#e53e3e}.k-d_kwh{--ac:#d4a017}.k-d_temp{--ac:#f2711c}.k-d_tab{--ac:#667585}
+.k-ch_temp{--ac:#f2711c}.k-ch_hum{--ac:#2d8cf0}.k-ch_pow{--ac:#e53e3e}.k-d_kwh,.k-d_kk{--ac:#d4a017}.k-d_temp{--ac:#f2711c}.k-d_tab{--ac:#667585}
 .k-temp{--ac:#f2711c}.k-hum{--ac:#2d8cf0}.k-radiator{--ac:#e53e3e}.k-fan{--ac:#0fa3a3}.k-gv2{--ac:#8b5cf6}.k-filter{--ac:#06a5d6}.k-total{--ac:#d4a017}
 .setup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;display:none}
 .setup.show{display:block}
@@ -155,8 +157,13 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 
   <h2>Sähkön hinta</h2>
   <div class="label">Hinnat sisältävät alv:n. Lisää sähkövero siirron hintaan. Kuukausimaksuja ei lasketa mukaan.</div>
-  <div class="row"><label>Sähkö (c/kWh)</label><input id="p_en" type="text" inputmode="decimal" autocomplete="off"></div>
-  <div class="row"><label>Siirto (c/kWh)</label><input id="p_tr" type="text" inputmode="decimal" autocomplete="off"></div>
+  <div class="label">Kun hinta vaihtuu, lisää uusi rivi ja sen alkamispäivä (mennyt tai tuleva). Älä muuta vanhaa riviä.</div>
+  <div id="prices"></div>
+  <button id="p_add" class="alt" type="button">+ Lisää hinta</button>
+
+  <h2>Ulkolämpötila</h2>
+  <div class="label">Kunnan nimi, esim. Mikkeli. Lämpötila haetaan Open-Meteo-sääpalvelusta ja näkyy kuvaajassa. Tyhjä = ei käytössä.</div>
+  <div class="row"><label>Mökin paikkakunta</label><input id="wx" type="text" autocomplete="off"></div>
 
   <h2>Katsojaversio</h2>
   <div class="label">Linkki seuraajille: sama näkymä ilman asetuksia, mukana nykyiset valintasi ja ntfy-topicit. Topicit ovat linkin #-osassa, jota selain ei lähetä palvelimelle. Lähetä linkki vain seuraajille; seuraaja avaa sen ja lisää aloitusnäyttöön.</div>
@@ -190,12 +197,12 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function local(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
-  var KEYS=['pwr','temp','hum','radiator','fan','gv2','filter','total','sys','alerts','ch_temp','ch_hum','ch_pow','pwr_log','gv2_log','al_log','d_kwh','d_temp','d_tab','ctl'];
-  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_temp:'Lämpötila päivittäin',d_tab:'Päivätaulukko'};
+  var KEYS=['pwr','temp','hum','radiator','fan','gv2','filter','total','sys','alerts','ch_temp','ch_hum','ch_pow','pwr_log','gv2_log','al_log','d_kwh','d_kk','d_temp','d_tab','ctl'];
+  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_kk:'Kulutus kuukausittain',d_temp:'Lämpötila päivittäin',d_tab:'Päivätaulukko'};
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
-  var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_temp:'historia',d_tab:'historia'};
+  var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_kk:'historia',d_temp:'historia',d_tab:'historia'};
   function tabOf(k){return TAB[k]||'nyt'}
-  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,bw_anchor:1796169600,from:1797804000,p_en:0,p_tr:0,
+  var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,wx:null,bw_anchor:1796169600,from:1797804000,prices:[],
            order:KEYS.slice(),hidden:[]};
   var cfg=load_cfg();
   var lastData=null,demoMode=false,timer=null,tab=local('tab')||'nyt';
@@ -206,6 +213,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     try{s=JSON.parse(store('cfg')||'{}')}catch(e){s={}}
     for(k in DEF)c[k]=(s[k]!==undefined)?s[k]:DEF[k];
     if(c.backwash===50)c.backwash=DEF.backwash;   // vanha oletus: Orwa ARS-250 ottaa vain 5-8 W
+    // vanha yksi hinta (p_en, p_tr) -> hintalistan ensimmäinen rivi käyttöönotosta alkaen
+    if(!Array.isArray(c.prices))c.prices=[];
+    if(!s.prices&&((s.p_en||0)+(s.p_tr||0)>0))c.prices=[{d:'2026-12-21',e:s.p_en||0,t:s.p_tr||0}];
     // varmista että kaikki kortit ovat järjestyksessä
     var o=[];c.order.forEach(function(x){if(KEYS.indexOf(x)>=0&&o.indexOf(x)<0)o.push(x)});
     KEYS.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});
@@ -245,7 +255,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function num(v,d){return (typeof v==='number'&&isFinite(v))?fx(v,d):'–'}
   function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',ctl:'🎛️',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',al_log:'🔔',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_temp:'📊',d_tab:'🗓️'};
+  var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',ctl:'🎛️',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',al_log:'🔔',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_kk:'🗓️',d_temp:'📊',d_tab:'🗓️'};
   // kortti = {k,label,value,sub,cls,ageCls,wide,html}; html muodostetaan vasta asettelussa
   function card(o){return o}
   // Iso alkukirjain jokaisen rivin (<br>) alkuun, tagit ohitetaan: "pois" -> "Pois", "<b>ei tarvetta</b>" -> "<b>Ei tarvetta</b>"
@@ -270,12 +280,12 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
 
   function lineChart(series,times,now,span,dec,minRange,opt){
     opt=opt||{};
-    var W=320,H=140,L=34,R=8,T=8,B=20,x0=now-span,pw=W-L-R,ph=H-T-B,vals=[];
+    var W=320,H=opt.H||140,L=34,R=8,T=8,B=20,x0=now-span,pw=W-L-R,ph=H-T-B,vals=[];
     series.forEach(function(se){se.pts.forEach(function(p){vals.push(p[1])})});
     if(!vals.length)return '<div class="sub">Ei dataa viimeiseltä 12 tunnilta.</div>';
     var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
     // ohjausrajat [arvo, teksti, väri, viivatyyli, vain lähellä]: aina näkyvissä, paitsi [4] = vain, kun arvot ovat max [4] rajan alapuolella
-    var top=mx,lines=(opt.lines||[]).filter(function(l){return typeof l[0]==='number'&&(!l[4]||top>=l[0]-l[4])});
+    var top=Math.max.apply(null,series[0].pts.map(function(p){return p[1]})),lines=(opt.lines||[]).filter(function(l){return typeof l[0]==='number'&&(!l[4]||top>=l[0]-l[4])});
     lines.forEach(function(l){mn=Math.min(mn,l[0]);mx=Math.max(mx,l[0])});
     if(mx-mn<minRange){var c=(mx+mn)/2;mn=c-minRange/2;mx=c+minRange/2}
     var allpos=Math.min.apply(null,vals)>=0;var padv=(mx-mn)*0.05;mn-=padv;mx+=padv;if(allpos&&mn<0)mn=0;
@@ -431,11 +441,14 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var y=null,w=null;
     h.forEach(function(r){if(r[0]===day-1)y=r;if(r[0]<=day-7)w=r});
     if(!w&&h[0][0]<day)w=h[0];
-    return {today:y?diff(y):null,week:w?{k:diff(w),days:day-w[0]}:null};
+    return {day:day,today:y?diff(y):null,week:w?{k:diff(w),days:day-w[0]}:null};
   }
   function sum3(k){var t=0;for(var i=0;i<k.length;i++)t+=k[i]||0;return t}   // patteri+puhallin+suodatin(+pumppu)
-  // hinta: energia + siirto (c/kWh -> €); null, jos hintoja ei ole asetettu
-  function eur(kwh){var c=(cfg.p_en||0)+(cfg.p_tr||0);return c>0?kwh*c/100:null}
+  // hinnat: cfg.prices = [{d:'VVVV-KK-PP' alkaen, e: sähkö, t: siirto (c/kWh)}], vanhin ensin. Ennen ensimmäistä päivää sen hinta.
+  function dayNo(s){var p=String(s).split('-');return Math.round(Date.UTC(+p[0],p[1]-1,+p[2])/86400000)}
+  function priceAt(day){var c=null;cfg.prices.forEach(function(p,i){if(i===0||dayNo(p.d)<=day)c=p.e+p.t});return c}
+  // kulutus päiviltä a..b (päivänumerot): hintojen keskiarvo päivien mukaan -> €; null, jos hintoja ei ole
+  function eur(kwh,a,b){if(!cfg.prices.length)return null;var s=0,n=0;for(var x=a;x<=Math.max(a,b===undefined?a:b);x++){s+=priceAt(x);n++}return kwh*s/n/100}
   function feur(v){return v<10?fx(v,2):fx(v,0)}
 
   // ---------- hälytystopic ----------
@@ -618,10 +631,10 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     // kulutus: tänään (vuorokauden alusta) ja viikko (7 vrk, tai lyhyempi jakso kunnes historiaa kertyy)
     var tval='–',tsub='näkyy vuorokauden kuluttua';
     if(use.today){
-      var te=eur(sum3(use.today));
+      var tday=use.day,te=eur(sum3(use.today),tday);
       tval=num(sum3(use.today),2)+' <small>kWh tänään'+(te!==null?' · '+feur(te)+' €':'')+'</small>';
       tsub='';
-      if(use.week&&use.week.days>1){var we=eur(sum3(use.week.k));
+      if(use.week&&use.week.days>1){var we=eur(sum3(use.week.k),use.day-use.week.days+1,use.day);
         tval+='<br>'+num(sum3(use.week.k),1)+' <small>kWh '+(use.week.days>=7?'viikossa':use.week.days+' vrk')+(we!==null?' · '+feur(we)+' €':'')+'</small>'}
       else tsub='viikon kulutus kertyy';
     }
@@ -730,7 +743,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var GAPTXT='<div class="sub">Punainen alue: ei tietoa.</div>';
     function chart(k,series,dec,minR,opt,leg){opt.out={};var h=lineChart(series,times,now,span,dec,minR,opt);
       var l=leg.filter(function(x){return !x[2]||opt.out[x[2]]}).map(function(x){return [x[0],x[1]]});
-      cards[k]=card({k:k,label:NAMES[k],wide:true,html:h+(l.length?legend(l):'')+(opt.out.gap?GAPTXT:'')})}
+      cards[k]=card({k:k,label:NAMES[k],wide:true,html:h+(l.length?legend(l):'')+(opt.out.gap?GAPTXT:'')+(opt.note?'<div class="sub">'+opt.note+'</div>':'')})}
     // puhaltimen käyntijaksot
     var fbands=[];
     msgs.forEach(function(m,i){if(m.fan&&m.fan.on){var e=i+1<msgs.length?msgs[i+1].ts:now;if(e-m.ts<=GAP)fbands.push([m.ts,e,'#0fa3a3'])}});
@@ -741,11 +754,15 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var wbands=Object.keys(bws).map(function(k){var x=bws[k];return [x.s,x.e||Math.min(now,x.s+1800),'#06a5d6']});
     // ohjauksen rajat: patteri kokooja.js RAD_ON/RAD_OFF, puhallin tilaviestistä [h_on, h_off, t_on, t_off]
     var RAD_LIM=[6,9],fl4=(d.fanc&&d.fanc.lim)||[75,65,25,22];
-    chart('ch_temp',[ser(function(m){return m.ht&&m.ht.t},'#f2711c')],1,2,{unit:'°C',bands:bands,lines:[
+    // ulkolämpötila sääpalvelusta samoihin aikoihin kuin tilaviestit
+    var tin=ser(function(m){return m.ht&&m.ht.t},'#f2711c'),tout=ser(function(m){return outAt(m.ts)},'#4c6ef5','Ulkona'),wx=tout.pts.length>0&&tin.pts.length>0;
+    if(wx)tin.name='Sisällä';
+    chart('ch_temp',wx?[tin,tout]:[tin],1,2,{unit:'°C',bands:bands,H:wx?190:140,
+      note:wx?'Ulkolämpötila: Open-Meteo'+(cfg.wx&&cfg.wx.n?', '+esc(cfg.wx.n):'')+'. Sääpalvelun arvio, ei mitattu mökillä.':'',lines:[
         [RAD_LIM[1],'Lämmitys pois '+RAD_LIM[1]+' °C','#c2570c','2 3'],[RAD_LIM[0],'Lämmitys päälle '+RAD_LIM[0]+' °C','#c2570c','6 3'],
         [cfg.frost,'Pakkasraja '+num(cfg.frost,cfg.frost%1?1:0)+' °C','var(--bad)','6 3'],
         [fl4[3],'Puhallin pois '+fl4[3]+' °C','#0b8585','2 3',4],[fl4[2],'Puhallin päälle '+fl4[2]+' °C','#0b8585','6 3',7]]},
-      [['Patteri päällä','rgba(242,113,28,.3)','band']]);
+      (wx?[['Sisällä','#f2711c'],['Ulkona','#4c6ef5']]:[]).concat([['Patteri päällä','rgba(242,113,28,.3)','band']]));
     chart('ch_hum',[ser(function(m){return m.ht&&m.ht.h},'#2d8cf0')],0,10,{unit:'%',bands:fbands,lines:[
         [fl4[0],'Puhallin päälle '+fl4[0]+' %','#0b8585','6 3'],[fl4[1],'Puhallin pois '+fl4[1]+' %','#0b8585','2 3']]
         .concat(cfg.humid!==fl4[0]?[[cfg.humid,'Kosteusraja '+cfg.humid+' %','#2d8cf0','6 3']]:[])},
@@ -754,18 +771,23 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       {unit:'W',bands:wbands},[['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodattimen huuhtelu','rgba(6,165,214,.35)','band']]);
     var NOHIST='<div class="sub">Päivittäinen kulutus näkyy, kun historiaa on kertynyt vähintään kahdelta päivältä.</div>';
     var rows=dailyRows(d.hist),krows=rows.filter(function(r){return r.k});
-    // kuukausiarvio täysien päivien keskiarvosta (tämän päivän rivi on kesken)
-    var lastDay=rows.length?rows[rows.length-1].day:0,full=krows.filter(function(r){return r.day<lastDay}),mtxt='';
-    if(full.length){
-      var avg=full.reduce(function(a,r){return a+sum3(r.k)},0)/full.length,mk=avg*30.4,me=eur(mk);
-      mtxt='<div class="sub" style="margin-top:6px">Kuukausiarvio ('+full.length+' vrk keskiarvo): <b>'+fx(mk,0)+' kWh</b>'
-        +(me!==null?' · <b>'+feur(me)+' €/kk</b>':' · hinnat voi asettaa asetuksista')+'</div>';
-    }
-    cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6','#805ad5'])+legend([['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodatin','#06a5d6']].concat(cfg.pump_mon?[['Pumppu','#805ad5']]:[]))+mtxt:NOHIST});
+    cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6','#805ad5'])+legend([['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodatin','#06a5d6']].concat(cfg.pump_mon?[['Pumppu','#805ad5']]:[])):NOHIST});
+    // kuukaudet ja vuosi: tilaviestin kk = [[vuosi, kWh tammi..joulu], ...] (uusin viimeisenä)
+    var KK=['Tammikuu','Helmikuu','Maaliskuu','Huhtikuu','Toukokuu','Kesäkuu','Heinäkuu','Elokuu','Syyskuu','Lokakuu','Marraskuu','Joulukuu'],nd=new Date(now*1000),kh='',mid=false,today=dayNo(nd.getFullYear()+'-'+(nd.getMonth()+1)+'-'+nd.getDate());
+    (Array.isArray(d.kk)?d.kk:[]).slice().reverse().forEach(function(y){
+      var sum=0,es=0,rw='';
+      function row(n,v,e,b){var q=b?'th':'td';return '<tr><'+q+'>'+n+'</'+q+'><'+q+'>'+fx(v,1)+' kWh</'+q+'>'+(e!==null?'<'+q+'>'+fx(e,2)+' €</'+q+'>':'')+'</tr>'}
+      for(var i=11;i>=0;i--){var v=y[i+1]||0,on=y[0]===nd.getFullYear()&&i===nd.getMonth();sum+=v;
+        // kuukauden päivät: laskennan alusta (cfg.from) kuun loppuun tai tähän päivään
+        var a=Math.max(Date.UTC(y[0],i,1)/86400000,cfg.from?Math.round((cfg.from+7200)/86400):0),b=Math.min(Date.UTC(y[0],i+1,1)/86400000-1,today),e=eur(v,a,b);
+        if(e!==null)es+=e;
+        if(v>0||on){rw+=row(KK[i]+(on?' <small>(kesken)</small>':''),v,e);if(e!==null)cfg.prices.forEach(function(p,q){var x=dayNo(p.d);if(q&&x>a&&x<=b)mid=true})}}
+      kh+=row('Vuosi '+y[0],sum,cfg.prices.length?es:null,true)+rw});
+    cards.d_kk=card({k:'d_kk',label:NAMES.d_kk,wide:true,html:kh?'<table class="tab">'+kh+'</table><div class="sub">Laskenta alkoi 21.12.2026.'+(mid?' Kesken kuukauden vaihtunut hinta on jaettu päivien mukaan.':'')+'</div>':'<div class="sub">Tieto tulee, kun ohjaus on päivitetty.</div>'});
     var rch=rangeChart(rows);
     cards.d_temp=card({k:'d_temp',label:NAMES.d_temp,wide:true,html:rch?rch+'<div class="sub">Palkki = päivän alin ja ylin lämpötila.</div>':'<div class="sub">Ei päivähistoriaa.</div>'});
     var tr=rows.slice(-10).reverse().map(function(r){
-      var kw=r.k?fx(sum3(r.k),2):'–',ke=r.k?eur(sum3(r.k)):null;
+      var kw=r.k?fx(sum3(r.k),2):'–',ke=r.k?eur(sum3(r.k),r.day):null;
       if(ke!==null)kw+='<br><small>'+feur(ke)+' €</small>';
       return '<tr><td>'+dlabel(r.day)+'</td><td>'+(r.tmin!==null?fx(r.tmin,1)+' … '+fx(r.tmax,1):'–')+'</td><td>'+(r.hmax!==null?r.hmax.toFixed(0):'–')+'</td><td>'+kw+'</td><td>'+(r.on?fmtHm(r.on[0])+(r.on[1]?' / '+fmtHm(r.on[1]):''):'–')+'</td><td>'+(r.bw||0)+'</td>'+(cfg.pump_mon?'<td>'+(r.pn!==null?r.pn+' ×<br><small>'+(r.k&&d.pump&&d.pump.kw?Math.round(r.k[3]/d.pump.kw*60)+' min':'')+'</small>':'–')+'</td>':'')+'</tr>'}).join('');
     cards.d_tab=card({k:'d_tab',label:NAMES.d_tab,wide:true,html:rows.length?'<table class="tab"><tr><th>Päivä</th><th>°C</th><th>Kost. max %</th><th>kWh</th><th>Päällä</th><th>Huuhtelut</th>'+(cfg.pump_mon?'<th>Pumppu</th>':'')+'</tr>'+tr+'</table><div class="sub">Päällä = patteri / puhallin (h:mm).</div>':'<div class="sub">Ei päivähistoriaa.</div>'});
@@ -840,8 +862,34 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   }
 
   var lastMsgs=[],lastOuts=null,lastAl=null;
+  // ---------- ulkolämpötila (Open-Meteo, ei tunnuksia). Paikka asetuksista cfg.wx={n,la,lo}, noin 10 km tarkkuudella ----------
+  var WX=null,wxTs=0;   // WX = [[unixtime, °C], ...] tunnin välein
+  function outAt(t){
+    if(!WX)return null;
+    for(var i=1;i<WX.length;i++){var a=WX[i-1],b=WX[i];if(t>=a[0]&&t<=b[0])return Math.round((a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))*10)/10}
+    return null}
+  function wxLoad(){
+    if(!cfg.wx){WX=null;return}
+    if(Date.now()/1000-wxTs<1800&&WX)return;   // enintään 30 min välein
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+cfg.wx.la+'&longitude='+cfg.wx.lo+'&hourly=temperature_2m&past_hours=14&forecast_hours=2&timeformat=unixtime')
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(j){WX=j.hourly.time.map(function(t,i){return [t,j.hourly.temperature_2m[i]]}).filter(function(p){return typeof p[1]==='number'});
+        wxTs=Date.now()/1000;if(!demoMode&&lastData)redraw()})
+      .catch(function(){});   // ilman säätietoa kuvaajassa on vain sisälämpötila
+  }
+  function wxSet(name){   // paikkakunnan nimi -> koordinaatit
+    if(name===(cfg.wx?cfg.wx.n:''))return;
+    if(!name){cfg.wx=null;WX=null;save_cfg();redraw();return}
+    function fail(t){fill_setup();$('wx').value=name;$('msg').textContent=t;$('setup').classList.add('show')}
+    fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=fi&countryCode=FI')
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(j){var p=j.results&&j.results[0];if(!p){fail('Paikkakuntaa "'+name+'" ei löytynyt. Kokeile kunnan nimeä.');return}
+        cfg.wx={n:p.name,la:Math.round(p.latitude*10)/10,lo:Math.round(p.longitude*10)/10};WX=null;save_cfg();wxLoad()})
+      .catch(function(){fail('Paikkakunnan haku ei onnistunut. Kokeile hetken päästä uudelleen.')});
+  }
+
   function load(){
-    demoMode=false;
+    demoMode=false;wxLoad();
     var topic=store('topic'),atopic=store('atopic');
     if(!topic){$('setup').classList.add('show');fill_setup();$('upd').textContent='Topic puuttuu';
       $('status').className='hero warn';$('status').innerHTML='<div class="big">!</div><div><div class="ht">Asetukset puuttuvat</div><div class="hs">Anna ntfy-tilatopic alla ja tallenna.</div></div>';return}
@@ -877,7 +925,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       cr+=Math.random()*4+1;cf+=Math.random()*.2;cp+=Math.random()*.1;
       hist.push([day-i,+(1+Math.random()*3-i*.1).toFixed(1),+(7+Math.random()*4).toFixed(1),Math.round(60+Math.random()*20),+cr.toFixed(2),+cf.toFixed(2),+cp.toFixed(2),i%3===0?1:0]);
     }
-    var l=msgs[msgs.length-1];l.ts=n-120;l.ht={t:6.4,h:58,ts:n-300};l.radiator={on:true,w:812,kwh:cr};l.fan={on:false,w:0,kwh:cf};l.filter={w:3,kwh:cp};l.total_kwh=cr+cf+cp;l.hist=hist;
+    var l=msgs[msgs.length-1];l.ts=n-120;l.ht={t:6.4,h:58,ts:n-300};l.radiator={on:true,w:812,kwh:cr};l.fan={on:false,w:0,kwh:cf};l.filter={w:3,kwh:cp};l.total_kwh=cr+cf+cp;l.hist=hist;l.kk=[[new Date().getFullYear()].concat([82,74,61,38,14,9,8,9,12,31,58,79].map(function(v,i){return i<=new Date().getMonth()?v:0}))];
     l.bw=n-86400-5*3600;l.fanc={h:false,c:false,t:false,lim:[75,65,25,22,10]};
     var outs={v:1,type:'outages',ts:n-600,down:false,list:[[n-9*86400,n-9*86400+2700],[n-4*86400,n-4*86400+320],[n-2*86400-3600,n-2*86400+1500]],gv2on:true,gv2:[[n-3*86400,n-3*86400+540]]};
     var al=[{ts:n-9*3600,title:'Sähköt poikki',msg:'Verkkovirta katkesi (esimerkki).',lvl:'bad'},{ts:n-9*3600+1500,title:'Sähkö palasi',msg:'Katko kesti 25 min (esimerkki).',lvl:'ok'}];
@@ -897,10 +945,35 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         +'<button class="alt" data-up="'+i+'">↑</button><button class="alt" data-dn="'+i+'">↓</button></div>';
     }).join('');
   }
-  var NUMS=['refresh_min','stale_warn','stale_bad','ht_stale','ht_bad','frost','humid','backwash','bw_days','p_en','p_tr'];
+  var NUMS=['refresh_min','stale_warn','stale_bad','ht_stale','ht_bad','frost','humid','backwash','bw_days'];
+  // hintalista asetuksissa
+  function price_rows(l){
+    var now=new Date(),t=dayNo(now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()),cur=-1;
+    l.forEach(function(p,i){if(p.d&&dayNo(p.d)<=t)cur=i});
+    function f(v){return typeof v==='number'?String(v).replace('.',','):''}
+    $('prices').innerHTML=l.map(function(p,i){return '<div class="price"><div class="row"><label>Alkaen'+(i===cur?' <small>(voimassa nyt)</small>':p.d&&dayNo(p.d)>t?' <small>(tulossa)</small>':'')+'</label><input class="pd" type="date" value="'+esc(p.d||'')+'"></div>'
+      +'<div class="row"><label>Sähkö (c/kWh)</label><input class="pe" type="text" inputmode="decimal" autocomplete="off" value="'+f(p.e)+'"></div>'
+      +'<div class="row"><label>Siirto (c/kWh)</label><input class="pt" type="text" inputmode="decimal" autocomplete="off" value="'+f(p.t)+'"></div>'
+      +'<button class="alt" type="button" data-pdel="'+i+'">Poista tämä hinta</button></div>'}).join('');
+  }
+  // lomakkeen rivit sellaisenaan (tyhjä tai virheellinen luku = null)
+  function price_form(){
+    function v(r,c){var x=r.querySelector(c).value.trim().replace(',','.');return /^\d+(\.\d*)?$/.test(x)?parseFloat(x):null}
+    return Array.prototype.map.call($('prices').querySelectorAll('.price'),function(r){return {d:r.querySelector('.pd').value,e:v(r,'.pe'),t:v(r,'.pt')}});
+  }
+  function price_err(){
+    var seen={},er='';price_form().forEach(function(p){
+      if(!p.d)er='Hinnasta puuttuu alkamispäivä.';else if(p.e===null||p.t===null)er='Täytä hinnalle sekä sähkö että siirto.';
+      else if(seen[p.d])er='Kahdella hinnalla on sama alkamispäivä.';seen[p.d]=1});
+    return er;
+  }
+  $('p_add').onclick=function(){var l=price_form(),z=l[l.length-1];l.push({d:l.length?'':'2026-12-21',e:null,t:z?z.t:null});price_rows(l)};
+  $('prices').addEventListener('click',function(e){var i=e.target.getAttribute('data-pdel');if(i===null)return;var l=price_form();l.splice(+i,1);price_rows(l)});
   function fill_setup(){
+    price_rows(cfg.prices);
     $('topic').value=store('topic')||'';$('atopic').value=store('atopic')||'';$('ctopic').value=store('ctopic')||'';
     ['theme','fs','cols'].concat(NUMS).forEach(function(k){$(k).value=NUMS.indexOf(k)>=0?String(cfg[k]).replace(".",","):cfg[k]});   // desimaalit pilkulla
+    $('wx').value=cfg.wx?cfg.wx.n:'';
     $('compact').checked=!!cfg.compact;$('gv2_mon').checked=cfg.gv2_mon!==false;$('bw_mon').checked=cfg.bw_mon!==false;$('pump_mon').checked=!!cfg.pump_mon;
     $('bw_anchor').value=cfg.bw_anchor>0?(function(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())})(new Date(cfg.bw_anchor*1000)):'';
     build_order();
@@ -914,7 +987,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     cfg.ht_stale=Math.max(5,n('ht_stale',30));cfg.ht_bad=Math.max(cfg.ht_stale,n('ht_bad',150));cfg.gv2_mon=$('gv2_mon').checked;cfg.bw_mon=$('bw_mon').checked;cfg.pump_mon=$('pump_mon').checked;
     cfg.frost=n('frost',3);cfg.humid=n('humid',75);cfg.backwash=n('backwash',6.5);cfg.bw_days=Math.max(1,n('bw_days',3));
     var ba=$('bw_anchor').value?new Date($('bw_anchor').value).getTime()/1000:0;cfg.bw_anchor=isFinite(ba)&&ba>0?ba:0;
-    ['p_en','p_tr'].forEach(function(k){cfg[k]=Math.max(0,n(k,0))});
+    if(!price_err())cfg.prices=price_form().sort(function(a,b){return a.d<b.d?-1:1});
     var h=[];Array.prototype.forEach.call($('order').querySelectorAll('input[type=checkbox]'),function(cb){if(!cb.checked)h.push(cb.getAttribute('data-k'))});
     cfg.hidden=h;
   }
@@ -933,6 +1006,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function schedule(){if(timer)clearInterval(timer);timer=setInterval(function(){if(!demoMode)load()},cfg.refresh_min*60000)}
 
   $('save').onclick=function(){
+    var pe=price_err();if(pe){$('msg').textContent=pe+' Asetuksia ei tallennettu.';return}
     read_setup();save_cfg();
     var v=$('topic').value.trim(),av=$('atopic').value.trim(),cv=$('ctopic').value.trim();
     if(v)store('topic',v);
@@ -940,14 +1014,16 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     apply_theme();schedule();
     $('msg').textContent='Tallennettu.';$('setup').classList.remove('show');
     if(v&&!demoMode)load();else redraw();
+    wxSet($('wx').value.trim());
   };
   $('demo').onclick=function(){read_setup();apply_theme();demoMode=true;redraw()};
   $('reset').onclick=function(){
     var t=$('topic').value,at=$('atopic').value;
-    cfg=JSON.parse(JSON.stringify(DEF));save_cfg();apply_theme();fill_setup();$('topic').value=t;$('atopic').value=at;schedule();redraw();
-    $('msg').textContent='Oletukset palautettu (ntfy-topicit säilyivät).';
+    var keep=[cfg.prices,cfg.wx];cfg=JSON.parse(JSON.stringify(DEF));cfg.prices=keep[0];cfg.wx=keep[1];save_cfg();apply_theme();fill_setup();$('topic').value=t;$('atopic').value=at;schedule();redraw();
+    $('msg').textContent='Oletukset palautettu (ntfy-topicit, hinnat ja paikkakunta säilyivät).';
   };
   $('mkview').onclick=function(){
+    var pe=price_err();if(pe){$('msg').textContent=pe;return}
     read_setup();save_cfg();
     var topic=($('topic').value||'').trim()||store('topic'),atopic=($('atopic').value||'').trim()||store('atopic')||'';
     if(!topic){$('msg').textContent='Anna ensin ntfy-tilatopic ja tallenna.';return}
