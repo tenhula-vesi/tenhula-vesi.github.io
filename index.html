@@ -70,6 +70,7 @@ body.compact .tabs button{padding:6px}
 .ch text{fill:var(--dim);font-size:9px}
 .ch .grid{stroke:var(--line);stroke-width:1}
 .ch .gap{fill:var(--bad);opacity:.16}
+.ch .lim{font-size:8.5px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:2.5px;stroke-linejoin:round}
 .ch .band{fill:#f2711c;opacity:.13}
 .ch .cur{stroke:var(--text);stroke-width:1;opacity:.55}
 .ch .tipbg{fill:var(--card);stroke:var(--line)}
@@ -275,7 +276,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     series.forEach(function(se){se.pts.forEach(function(p){vals.push(p[1])})});
     if(!vals.length)return '<div class="sub">Ei dataa viimeiseltä 12 tunnilta.</div>';
     var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
-    if(typeof opt.hline==='number'&&opt.hline>mn-3){mn=Math.min(mn,opt.hline);mx=Math.max(mx,opt.hline)}
+    // ohjausrajat [arvo, teksti, väri, viivatyyli, vain lähellä]: aina näkyvissä, paitsi [4] = vain, kun arvot ovat max [4] rajan alapuolella
+    var top=mx,lines=(opt.lines||[]).filter(function(l){return typeof l[0]==='number'&&(!l[4]||top>=l[0]-l[4])});
+    lines.forEach(function(l){mn=Math.min(mn,l[0]);mx=Math.max(mx,l[0])});
     if(mx-mn<minRange){var c=(mx+mn)/2;mn=c-minRange/2;mx=c+minRange/2}
     var allpos=Math.min.apply(null,vals)>=0;var padv=(mx-mn)*0.05;mn-=padv;mx+=padv;if(allpos&&mn<0)mn=0;
     // pyöreä asteikko: askel 1/2/5 × 10^n, 2–4 väliä
@@ -302,8 +305,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     // aukot (ei dataa)
     for(var j=1;j<times.length;j++){if(times[j]-times[j-1]>GAP&&times[j]>x0){out.gap=true;o+='<rect class="gap" x="'+X(times[j-1])+'" y="'+T+'" width="'+(X(times[j])-X(times[j-1]))+'" height="'+ph+'"/>'}}
     if(times.length&&now-times[times.length-1]>GAP){out.gap=true;o+='<rect class="gap" x="'+X(times[times.length-1])+'" y="'+T+'" width="'+(X(now)-X(times[times.length-1]))+'" height="'+ph+'"/>'}
-    if(typeof opt.hline==='number'&&opt.hline>=mn&&opt.hline<=mx){out.hline=true;
-      o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(opt.hline)+'" y2="'+Y(opt.hline)+'" stroke="'+(opt.hcolor||'var(--bad)')+'" stroke-dasharray="4 3" stroke-width="1"/>'}
+    lines.forEach(function(l){o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(l[0])+'" y2="'+Y(l[0])+'" stroke="'+l[2]+'" stroke-dasharray="'+l[3]+'" stroke-width="1.2"/>'});
     series.forEach(function(se){
       var d='',prev=null;
       se.pts.forEach(function(p){
@@ -311,6 +313,13 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       o+='<path d="'+d+'" fill="none" stroke="'+se.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
       var lp=se.pts[se.pts.length-1];if(lp)o+='<circle cx="'+X(lp[0])+'" cy="'+Y(lp[1])+'" r="3" fill="'+se.color+'"/>';
     });
+    // rajojen nimet käyrän päälle vasempaan reunaan (uusin arvo on oikealla)
+    // lähekkäiset nimet rinnakkain eri sarakkeisiin, etteivät ne mene päällekkäin
+    var put=[];
+    lines.slice().sort(function(a,b){return b[0]-a[0]}).forEach(function(l){
+      var y=Y(l[0])-2.5,c=0;while(c<2&&put.some(function(q){return q[1]===c&&Math.abs(q[0]-y)<10}))c++;
+      put.push([y,c]);
+      o+='<text class="lim" x="'+(L+3+c*92)+'" y="'+y.toFixed(1)+'" style="fill:'+l[2]+'">'+l[1]+'</text>'});
     return o+reg.tip+'</svg>';
   }
   function legend(items){return '<div class="legend">'+items.map(function(i){return '<span><i style="background:'+i[1]+'"></i>'+i[0]+'</span>'}).join('')+'</div>'}
@@ -732,10 +741,17 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     msgs.forEach(function(m){if(typeof m.bw==='number'&&m.bw>0){var x=bws[m.bw]||(bws[m.bw]={s:m.bw,e:null});
       if(m.ts>m.bw+60&&typeof m.bwd==='number'&&m.bwd<6*3600&&!(m.filter&&m.filter.w>cfg.backwash))x.e=m.bw+m.bwd}});
     var wbands=Object.keys(bws).map(function(k){var x=bws[k];return [x.s,x.e||Math.min(now,x.s+1800),'#06a5d6']});
-    chart('ch_temp',[ser(function(m){return m.ht&&m.ht.t},'#f2711c')],1,2,{unit:'°C',bands:bands,hline:cfg.frost},
-      [['Patteri päällä','rgba(242,113,28,.3)','band'],['Pakkasraja '+cfg.frost+' °C','var(--bad)','hline']]);
-    chart('ch_hum',[ser(function(m){return m.ht&&m.ht.h},'#2d8cf0')],0,10,{unit:'%',bands:fbands,hline:cfg.humid,hcolor:'#2d8cf0'},
-      [['Puhallin käy','rgba(15,163,163,.35)','band'],['Kosteusraja '+cfg.humid+' %','#2d8cf0','hline']]);
+    // ohjauksen rajat: patteri kokooja.js RAD_ON/RAD_OFF, puhallin tilaviestistä [h_on, h_off, t_on, t_off]
+    var RAD_LIM=[6,9],fl4=(d.fanc&&d.fanc.lim)||[75,65,25,22];
+    chart('ch_temp',[ser(function(m){return m.ht&&m.ht.t},'#f2711c')],1,2,{unit:'°C',bands:bands,lines:[
+        [RAD_LIM[1],'Lämmitys pois '+RAD_LIM[1]+' °C','#c2570c','2 3'],[RAD_LIM[0],'Lämmitys päälle '+RAD_LIM[0]+' °C','#c2570c','6 3'],
+        [cfg.frost,'Pakkasraja '+num(cfg.frost,cfg.frost%1?1:0)+' °C','var(--bad)','6 3'],
+        [fl4[3],'Puhallin pois '+fl4[3]+' °C','#0b8585','2 3',4],[fl4[2],'Puhallin päälle '+fl4[2]+' °C','#0b8585','6 3',7]]},
+      [['Patteri päällä','rgba(242,113,28,.3)','band']]);
+    chart('ch_hum',[ser(function(m){return m.ht&&m.ht.h},'#2d8cf0')],0,10,{unit:'%',bands:fbands,lines:[
+        [fl4[0],'Puhallin päälle '+fl4[0]+' %','#0b8585','6 3'],[fl4[1],'Puhallin pois '+fl4[1]+' %','#0b8585','2 3']]
+        .concat(cfg.humid!==fl4[0]?[[cfg.humid,'Kosteusraja '+cfg.humid+' %','#2d8cf0','6 3']]:[])},
+      [['Puhallin käy','rgba(15,163,163,.35)','band']]);
     chart('ch_pow',[ser(function(m){return m.radiator&&m.radiator.w},'#e53e3e','Patteri'),ser(function(m){return m.fan&&m.fan.w},'#0fa3a3','Puhallin')],0,20,
       {unit:'W',bands:wbands},[['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodattimen huuhtelu','rgba(6,165,214,.35)','band']]);
     var NOHIST='<div class="sub">Päivittäinen kulutus näkyy, kun historiaa on kertynyt vähintään kahdelta päivältä.</div>';
