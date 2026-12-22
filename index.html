@@ -55,6 +55,7 @@ header button.gear{flex:none;margin:0;padding:4px 6px;background:transparent;bor
 #panes .ctl:first-child{border-top:0;padding-top:2px}
 .cbtn{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .cbtn button.cb{flex:none;margin:0;padding:7px 10px;font-size:.8em;border-radius:9px;background:var(--btnalt);color:var(--btnalttxt)}
+.k-temp,.k-radiator,.k-hum,.k-fan,.k-pwr,.k-total{cursor:pointer}
 body.compact .card{min-height:0;padding:9px 11px 9px;border-radius:14px}
 body.compact .value{font-size:1.45em;margin:0 0 2px}
 body.compact .ico{width:1.6em;height:1.6em;font-size:.85em}
@@ -89,7 +90,7 @@ details.al summary{cursor:pointer;list-style:none;display:flex;align-items:basel
 details.al summary::-webkit-details-marker{display:none}
 details.al summary b{flex:1;font-weight:600}
 details.al .sub{margin:4px 0 0 1.2em}
-body.viewer #tabs,body.viewer #setup,body.viewer #cfg{display:none!important}
+#tabs,body.viewer #setup,body.viewer #cfg{display:none!important}
 .k-pwr{--ac:#e8590c}.k-pwr_log{--ac:#7048e8}.k-sys{--ac:#4c6ef5}.k-alerts{--ac:#d93a36}
 .k-ch_temp{--ac:#f2711c}.k-ch_hum{--ac:#2d8cf0}.k-ch_pow{--ac:#e53e3e}.k-d_kwh,.k-d_kk{--ac:#d4a017}.k-d_tab{--ac:#667585}
 .k-temp{--ac:#f2711c}.k-hum{--ac:#2d8cf0}.k-radiator{--ac:#e53e3e}.k-fan{--ac:#0fa3a3}.k-gv2{--ac:#8b5cf6}.k-filter{--ac:#06a5d6}.k-total{--ac:#d4a017}
@@ -200,12 +201,11 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   var KEYS=['pwr','total','temp','radiator','hum','fan','gv2','filter','sys','alerts','ctl','ch_temp','ch_hum','ch_pow','d_kwh','d_kk','al_log','pwr_log','gv2_log','d_tab'];
   var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_kk:'Kulutus kuukausittain',d_tab:'Päivätaulukko'};
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
-  var TAB={ch_temp:'graafit',ch_hum:'graafit',ch_pow:'graafit',pwr_log:'historia',gv2_log:'historia',al_log:'historia',d_kwh:'historia',d_kk:'historia',d_tab:'historia'};
   var RAD_LIM=[6,9];   // patterin rajat, kokooja.js RAD_ON/RAD_OFF
-  // Katsoja: kaikki yhdellä sivulla ilman välilehtiä, tekniset ja päällekkäiset kortit pois
+  // Kaikki yhdellä sivulla ilman välilehtiä; katsojalta tekniset ja päällekkäiset kortit pois
   var VHIDE=['alerts','sys','gv2_log','d_tab','ctl'];
-  if(VIEW)TABS=[TABS[0]];
-  function tabOf(k){return VIEW?'nyt':TAB[k]||'nyt'}
+  TABS=[TABS[0]];
+  function tabOf(k){return 'nyt'}
   var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,wx:null,bw_anchor:1796169600,from:1797804000,prices:[],
            order:KEYS.slice(),ov:2,hidden:[]};
   var cfg=load_cfg();
@@ -836,6 +836,15 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     TABS.forEach(function(x){$('p-'+x[0]).classList.toggle('on',x[0]===t)});
   }
   $('tabs').addEventListener('click',function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-tab');if(t)set_tab(t)});
+  // Kortin napautus vie vastaavaan kuvaajaan (tarvittaessa toiselle välilehdelle)
+  var JUMP={temp:'ch_temp',radiator:'ch_temp',hum:'ch_hum',fan:'ch_hum',pwr:'ch_pow',total:'d_kwh'};
+  $('panes').addEventListener('click',function(e){
+    if(!e.target.closest||e.target.closest('button,a,input,select'))return;
+    var c=e.target.closest('.card'),m=c&&/(?:^| )k-(\w+)/.exec(c.className),to=m&&JUMP[m[1]];if(!to)return;
+    var el=document.querySelector('.card.k-'+to);if(!el)return;
+    var t=tabOf(to);if(t!==tab)set_tab(t);
+    el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
 
   function parseNtfy(text){
     var all=[],outs=null;
@@ -940,10 +949,9 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   }
 
   // --- asetuspaneeli ---
-  var TABNAME={};TABS.forEach(function(t){TABNAME[t[0]]=t[1]});
   function build_order(){
     $('order').innerHTML=cfg.order.map(function(k,i){
-      return '<div class="ord"><input type="checkbox" data-k="'+k+'"'+(cfg.hidden.indexOf(k)<0?' checked':'')+'><span>'+NAMES[k]+' <em>'+TABNAME[tabOf(k)]+'</em></span>'
+      return '<div class="ord"><input type="checkbox" data-k="'+k+'"'+(cfg.hidden.indexOf(k)<0?' checked':'')+'><span>'+NAMES[k]+'</span>'
         +'<button class="alt" data-up="'+i+'">↑</button><button class="alt" data-dn="'+i+'">↓</button></div>';
     }).join('');
   }
