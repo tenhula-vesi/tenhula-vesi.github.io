@@ -198,7 +198,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   function local(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
-  var KEYS=['pwr','total','temp','radiator','hum','fan','gv2','filter','sys','alerts','ctl','ch_temp','ch_hum','ch_pow','d_kwh','d_kk','al_log','pwr_log','gv2_log','d_tab'];
+  var KEYS=['pwr','total','temp','radiator','hum','fan','gv2','filter','sys','alerts','ctl','ch_temp','ch_pow','d_kwh','d_kk','ch_hum','al_log','pwr_log','gv2_log','d_tab'];
   var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_kk:'Kulutus kuukausittain',d_tab:'Päivätaulukko'};
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
   var RAD_LIM=[6,9];   // patterin rajat, kokooja.js RAD_ON/RAD_OFF
@@ -207,7 +207,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   TABS=[TABS[0]];
   function tabOf(k){return 'nyt'}
   var DEF={theme:'light',fs:16,cols:2,compact:false,refresh_min:1,stale_warn:20,stale_bad:60,ht_stale:30,ht_bad:150,gv2_mon:true,bw_mon:true,pump_mon:false,frost:3,humid:75,backwash:6.5,bw_days:3,wx:null,bw_anchor:1796169600,from:1797804000,prices:[],
-           order:KEYS.slice(),ov:2,hidden:[]};
+           order:KEYS.slice(),ov:3,hidden:[]};
   var cfg=load_cfg();
   var lastData=null,demoMode=false,timer=null,tab=local('tab')||'nyt';
   if(!TABS.some(function(t){return t[0]===tab}))tab='nyt';
@@ -220,7 +220,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     // vanha yksi hinta (p_en, p_tr) -> hintalistan ensimmäinen rivi käyttöönotosta alkaen
     if(!Array.isArray(c.prices))c.prices=[];
     if(!s.prices&&((s.p_en||0)+(s.p_tr||0)>0))c.prices=[{d:'2026-12-21',e:s.p_en||0,t:s.p_tr||0}];
-    if(s.ov!==2){c.order=KEYS.slice();c.ov=2}   // 21.12.2026 uusi oletusjärjestys: vanha tallennettu korvataan kerran
+    if(s.ov!==3){c.order=KEYS.slice();c.ov=3}   // 22.12.2026 uusi oletusjärjestys: vanha tallennettu korvataan kerran
     // varmista että kaikki kortit ovat järjestyksessä
     var o=[];c.order.forEach(function(x){if(KEYS.indexOf(x)>=0&&o.indexOf(x)<0)o.push(x)});
     KEYS.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});
@@ -736,7 +736,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       var hc=function(i){return String(h24[i]).split(',').map(function(v){return v===''?null:+v})},H=[1,2,3,4,5].map(hc),hn=H[0].length,t1=msgs.length?msgs[0].ts-300:now,vm=[];
       for(var q=0;q<hn;q++){var ts=h24[0]-(hn-1-q)*1800;if(ts>=t1||ts<now-86400)continue;
         vm.push({ts:ts,h24v:1,ht:{t:H[0][q]===null?null:H[0][q]/10,h:H[1][q]},radiator:{on:H[2][q]>20,w:H[2][q]},fan:{on:H[3][q]>3,w:H[3][q]},oth:H[4][q]})}
-      if(vm.length&&vm[0].ts<=now-13*3600){cm=vm.concat(msgs);GAP2T=t1}   // 24 h vain, jos lukemia on selvästi yli 12 h:n takaa
+      if(vm.length&&vm[0].ts<=now-13*3600){cm=vm.concat(msgs);GAP2T=t1+300}   // saumakin (viimeinen h24-piste → 1. ntfy-viesti) saa 40 min   // 24 h vain, jos lukemia on selvästi yli 12 h:n takaa
     }
     var span=GAP2T?24*3600:12*3600,SPAN=GAP2T?'24 h':'12 h',times=cm.map(function(m){return m.ts});
     function ser(fn,color,name){var pts=[];cm.forEach(function(m){var v=fn(m);if(typeof v==='number'&&isFinite(v))pts.push([m.ts,v])});return {pts:pts,color:color,name:name}}
