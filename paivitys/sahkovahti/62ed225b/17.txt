@@ -1,0 +1,19 @@
+o(last.e)+".";
+if(last.su!==null)b+=" Katko kesti "+dur(u-last.su)+".";
+else if(last.s&&last.e)b+=" Katko kesti "+dur(last.e-last.s)+".";
+if(bw)b+=" (Sähkövahti käynnistyi uudelleen, päättymisaika on arvio.)";
+bs(dq!==null?"Lyhyt sähkökatko":"Sähkö palasi",3,dq!==null?"zap":"white_check_mark",b);
+}
+function bx(on,u){
+let bw=(gv2===null);
+gv2=on;
+aD=true;
+let open=bc(GVL);
+if(!on){
+if(!open)bb(GVL,u);
+}else if(open){
+open.eu=u;open.e=aV(u);
+save(GVL,open);
+}
+if(bw)return;
+if(on)bs("Pumpun moottorins

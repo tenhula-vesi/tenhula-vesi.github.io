@@ -1,0 +1,21 @@
+oitusta: "+bt);return;}
+if(aC.length>=10){
+let n=[];
+for(let k=1;k<aC.length;k++)n.push(aC[k]);
+aC=n;
+}
+let i=aC.length>=3?body.indexOf(". "):-1;
+aC.push({title:bt,prio:prio,tags:tags,body:i>0?body.slice(0,i+1):body});
+bE(bt,null);
+print(bt+": "+body);
+}
+function bu(m){
+let n=[];
+for(let k=0;k<aC.length;k++)if(aC[k]!==m)n.push(aC[k]);
+aC=n;
+}
+function pump(s){
+if(busy||s.uptime<aF)return;
+let m=null;let bj=aa;let st=false;
+if(aC.length){m=aC[0];if(m.at&&s.uptime<m.at)return;}
+else if(aD&&s.uptime>=stAt&&s.u

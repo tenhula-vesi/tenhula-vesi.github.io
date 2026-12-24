@@ -1,0 +1,11 @@
+a)")+
+". Patterin ja puhaltimen ohjaus ja lämpötilaseuranta eivät toimi.");
+}
+}
+HTTPServer.registerEndpoint("tila",function(req,res){
+let s=sys();
+res.code=200;
+res.body="jannite: "+Shelly.getComponentStatus("voltmeter",100).voltage+
+", sahko: "+pwr+", input "+1+": "+Shelly.getComponentStatus("input",1).state+
+", gv2: "+gv2+", katkoja: "+OUT.total+", gv2-pois: "+GVL.total+", halytyksia: "+AL.total+", jonossa: "+aC.length+
+", epaonnistuneita: "+aG+", viimeisin onnistunut lahetys: "+(s.uptime-aI)+" s sitte

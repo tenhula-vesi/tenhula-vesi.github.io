@@ -1,0 +1,24 @@
+",i);
+if(e<0||e===v.length-1)break;
+p=k?i+1:1;i=e+1;k++;
+}
+if(k===max&&v.slice(i-3,i)===",0]"){
+L.list.push({s:JSON.parse(v.slice(p,i))[0],e:0,su:null,eu:null,n:L.total-1});
+i=p-1;
+}
+if(i>1)ba(L,c,v.slice(1,i));
+}
+bI(L,c+1,last,done);
+});
+}
+function bJ(L,done){
+bH(L.p+"n",function(n){
+L.total=n?JSON.parse(n):0;
+if(L.total===0){done();return;}
+let last=Math.floor((L.total-1)/L.ch);
+let bw=last-L.keep/L.ch+1;
+bI(L,bw<0?0:bw,last,done);
+});
+}
+bH("ntfy_halytys",function(a){
+if(a)aa=a;else print("KVS-avain puutt

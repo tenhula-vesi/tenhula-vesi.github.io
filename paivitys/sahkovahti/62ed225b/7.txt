@@ -1,0 +1,20 @@
+b.length&&L.b[0][0]<=Math.floor((L.total-1)/L.ch)-L.keep/L.ch)L.b=rest(L.b);
+}
+function ba(L,c,t){
+let i=L.b.length-1;
+if(i>=0&&L.b[i][0]===c)L.b[i][1]+=","+t;else L.b.push([c,t]);
+}
+function bb(L,u,t,e){
+let o={s:t?t:aV(u),e:e?e:0,su:u,eu:null,n:L.total};
+L.total++;
+L.list.push(o);
+save(L,o);
+aX(L.p+"n",JSON.stringify(L.total));
+}
+function bc(L){
+let last=L.list.length?L.list[L.list.length-1]:null;
+return(last!==null&&!last.e&&last.eu===null)?last:null;
+}
+function bd(L){
+let a=L.list;
+for(let k=0;k<a.lengt

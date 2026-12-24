@@ -1,0 +1,14 @@
+me<hu);}
+function bp(){
+hu=0;aX("huolto","0");ae=0;aQ=0;aD=true;
+bs("Huoltotila päättyi",3,"white_check_mark","Ilmoitukset ovat taas päällä. Tila nyt: sähkö "+
+(pwr?"päällä":"POIKKI")+", moottorinsuoja "+(gv2===null?"ei tietoa":(gv2?"päällä":"POIS"))+".");
+}
+function bq(s){
+if(hu>0&&s.unixtime&&s.unixtime>=hu){bp();return;}
+if(bn||s.uptime<bm)return;
+bm=s.uptime+30;bn=true;
+Shelly.call("KVS.Get",{key:"huolto"},function(r,err){
+bn=false;
+if(err!==0||!r)return;
+let v=JSON.parse(r.value);let now=s

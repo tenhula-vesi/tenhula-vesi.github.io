@@ -1,0 +1,17 @@
+ista putket ja painesäiliö.");
+}
+}else{
+puS+=u-ao;ap=Math.round(u-ao);
+if(as){
+as=false;
+bs("Pumppu pysähtyi",3,"white_check_mark",
+"Kaivopumppu pysähtyi"+klo(aV(u))+" käytyään yhtäjaksoisesti "+dur(u-ao)+".");
+}
+}
+}
+function bB(u){
+if(puOn&&!as&&u-ao>(puBw?3600:1800)){
+as=true;
+bs("Pumppu käy jatkuvasti",5,"rotating_light",
+"Kaivopumppu on käynyt yhtäjaksoisesti "+dur(u-ao)+". Syy voi olla vuoto, putkirikko tai jäätynyt putki. "+
+"Tarkista kaivohuone ja putket; tarvittaessa käännä moottorin

@@ -1,0 +1,25 @@
+suoja pois.");
+}
+if(ar&&u-aq>=1800){
+aq=u;ar=false;
+aX("pu",JSON.stringify([puN,Math.round(by(u))]));
+}
+}
+function tick(){
+if(aL)return;
+let s=sys();
+let v=Shelly.getComponentStatus("voltmeter",100).voltage;
+if(typeof v==="number"){
+vNow=v;
+if(vMin===null||v<vMin)vMin=v;
+if(vMax===null||v>vMax)vMax=v;
+let raw=aw;
+if(v<12.5)raw=false;
+else if(v>13.3)raw=true;
+if(raw!==null){
+if(raw===aw)ax++;
+else{aw=raw;ax=1;ay=s.uptime;}
+if(ax>=2&&raw!==pwr)bv(raw,ay);
+}
+if(pwr===true&&s.uptime-aO>10){
+if(v<13.5){if(!blAt)

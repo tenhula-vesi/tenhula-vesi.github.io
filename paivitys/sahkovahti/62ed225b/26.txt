@@ -1,0 +1,16 @@
+af=true;ad=true;
+Shelly.call("HTTP.POST",{url:"http://"+"192.168.1.100"+"/rpc",content_type:"application/json",timeout:10,
+body:'{"id":1,"method":"KVS.Get","params":{"key":"ntfy_pakkanen"}}'},function(r,err){
+ad=false;
+let b=err===0&&r&&r.code===200?bf(r):"";
+if(b.slice(0,1)!=="{")return;
+let j=JSON.parse(b);
+if(j.result&&typeof j.result.value==="string"){DMT=j.result.value;aX("ntfy_pakkanen",DMT);}
+});
+return true;
+}
+if(dmQ.length){
+let x=dmQ[0];
+if(x[1]<=s.unixtime){dmQ=rest(dmQ);return false;}
+ad=true;
+S

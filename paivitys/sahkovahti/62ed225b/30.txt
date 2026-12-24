@@ -1,0 +1,22 @@
+ökille palasi",3,"white_check_mark","Kaivohuoneesta tulee taas tietoja.");
+else dmQ.push(old);
+});
+m=null;
+return true;
+}
+function bE(bt,t){
+bb(AL,t?null:sys().uptime,t,ac(bt));
+aD=true;
+}
+function bF(s){
+if(aP||s.uptime<aQ)return;
+aQ=s.uptime+600;
+if(pwr!==true||s.uptime-aO<600)return;
+aP=true;
+Shelly.call("HTTP.GET",{url:"http://"+"192.168.1.100"+"/script/1/tila?huolto="+hu,timeout:10},function(r,err){
+aP=false;
+if(err===0&&r&&r.code===200){
+aR=0;
+if(aS){
+aS=false;
+bs("Ohjaus vastaa taas",3,"white_check_

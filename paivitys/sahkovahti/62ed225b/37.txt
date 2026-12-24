@@ -1,0 +1,17 @@
+se(h);
+bH("ntfy_pakkanen",function(f){
+if(f)DMT=f;
+aI=sys().uptime;
+stAt=aI+30;ae=aI+45;
+Timer.set(1000,true,tick);
+});
+});
+});
+});
+});
+});
+});
+});
+});
+});
+});

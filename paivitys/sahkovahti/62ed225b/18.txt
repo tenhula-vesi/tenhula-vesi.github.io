@@ -1,0 +1,13 @@
+uoja päällä",3,"white_check_mark",
+"Pumpun moottorinsuoja on taas päällä"+klo(aV(u))+"."+
+(open&&open.su!==null?" Se oli pois "+dur(u-open.su)+".":"")+" Pumppu voi käydä.");
+else bs("Pumpun moottorinsuoja pois päältä",5,"warning",
+"Pumpun moottorinsuoja on pois päältä"+klo(aV(u))+
+": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+function by(u){return puS+(puOn?u-ao:0);}
+function bz(){
+let t=sys().time;
+if(typeof t!=="string")return-1;
+let p=t.split(":");
+return p

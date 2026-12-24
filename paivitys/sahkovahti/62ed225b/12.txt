@@ -1,0 +1,18 @@
+ys().unixtime;
+if(v>0&&(!now||v>now)){
+if(v===hu)return;
+hu=0;
+bs("Huoltotila alkoi",4,"wrench","Ilmoitukset ovat pois"+(now?" "+dur(v-now)+","+klo(v)+" asti":"")+
+". Vain pakkasvaroitus tulee. Jos huollosta ei ole sovittu, ota yhteys ylläpitäjään.");
+hu=v;ae=0;aQ=0;aD=true;
+}
+else if(hu>0)bp();
+});
+}
+function br(s){
+if(!bo(s)||!s.unixtime)return"4h";
+let m=Math.round((hu-s.unixtime)/60)+240;
+return(m>4320?4320:m)+"m";
+}
+function bs(bt,prio,tags,body){
+if(bo(sys())){bE(bt,null);print("huoltotila, ei ilm

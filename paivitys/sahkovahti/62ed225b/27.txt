@@ -1,0 +1,12 @@
+helly.call("HTTP.Request",{method:"DELETE",url:"https://ntfy.sh/"+ag(x)+"/"+x[0],timeout:30},function(r,err){
+ad=false;
+if(err===0&&r&&dmQ.length&&dmQ[0][0]===x[0])dmQ=rest(dmQ);
+});
+return true;
+}
+if(ai&&dm!==null&&s.uptime>=aj){
+ai=false;ad=true;
+Shelly.call("HTTP.GET",{url:"https://ntfy.sh/"+ag(dm)+"/sse?poll=1&scheduled=1&since=all&title=M%C3%B6kki%20ei%20vastaa",timeout:30},function(r,err){
+ad=false;
+if(err!==0||!r||r.code!==200){ai=true;aj=sys().uptime+300;return;}
+let b=bf(r);r=null;let t=sys().unixt

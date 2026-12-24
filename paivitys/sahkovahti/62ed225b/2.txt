@@ -1,0 +1,17 @@
+totila päättyi")return 20;
+if(t==="Huoltotila alkoi")return 21;
+return 99;
+}
+let dm=null;let ad=false;let ae=20;
+let DMT="";let af=false;
+function ag(x){return x[2]===1?DMT:aa;}
+let dmQ=[];
+let ah=true;let ai=false;let aj=0;
+let ak=false;
+let puOn=null;let al=null;let am=0;let an=0;let ao=0;
+let puBw=false;let ap=0;
+let puN=0;let puS=0;let aq=0;let ar=false;let as=false;let au=[];let av=-99999;
+let pwr=null;let aw=null;let ax=0;let ay=0;
+let gv2=null;let az=null;let aA=0;let aB=0;
+let aC=[];
+let aD=true;l

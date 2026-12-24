@@ -1,0 +1,17 @@
+vMin),r1(vMax)]));
+b+=',"bl":[';b+=bl;
+b+='],"list":';b+=bg(OUT);
+b+=',"gv2":';b+=bg(GVL);
+b+=',"al":';b+=bg(AL);
+b+="}";
+vMin=vNow;vMax=vNow;
+return b;
+}
+function bi(bj,m,bk){
+let o={topic:bj,title:m.title,message:m.body,priority:m.prio,tags:[m.tags],
+click:"https://tenhula-vesi.github.io/",actions:[{action:"view",label:"Avaa Kaivohuone",url:"https://tenhula-vesi.github.io/"}]};
+if(bk)o.delay=bk;
+return JSON.stringify(o);
+}
+let hu=0;let bm=30;let bn=false;
+function bo(s){return hu>0&&(!s.unixtime||s.unixti

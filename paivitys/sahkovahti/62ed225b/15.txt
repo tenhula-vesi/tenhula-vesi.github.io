@@ -1,0 +1,34 @@
+(m);
+}else{
+aG++;
+if(aG===1)aH=now;
+let w=15;
+for(let k=1;k<aG&&w<300;k++)w=w*2;
+aF=now+(w>300?300:w);
+}
+});
+if(st)m.body="";
+}
+let bl="";let blAt=0;
+function blip(u){
+let t=aV(u);
+if(!t)return;
+if(bl.length>=20*11-1)bl=bl.slice(11);
+bl+=(bl===""?"":",")+t;
+aX("bl","["+bl+"]");
+aD=true;
+}
+function bv(on,u){
+blAt=0;
+let bw=(pwr===null);
+pwr=on;
+aO=u;
+aD=true;
+let last=bc(OUT);
+let open=last!==null;
+if(!on){
+if(bw&&open)return;
+bb(OUT,u);
+ak=false;
+bs("Sähköt poikki",5,"rotating_light",
+"Sähköt katkesivat

@@ -1,0 +1,11 @@
+nixtime?s.unixtime-o.s:null);
+if(el===null||el<(16-4)*3600)return;
+ak=true;
+bs("Akku loppumassa",4,"battery","Sähkökatko on jatkunut "+dur(el)+". Akku riittää arviolta vielä noin "+
+dur(16*3600-el)+(s.unixtime?" ("+klo(s.unixtime+16*3600-el).slice(1)+")":"")+
+". Sen jälkeen kaivohuoneesta ei tule tietoja eikä hälytyksiä ennen kuin sähkö palaa.");
+}
+function rest(a){let n=[];for(let k=1;k<a.length;k++)n.push(a[k]);return n;}
+function bD(s){
+if(!s.unixtime||aa==="")return false;
+if(DMT===""&&!af){

@@ -1,0 +1,19 @@
+mark","Patterin ja puhaltimen ohjaus vastaa taas.");
+}
+return;
+}
+if(r){bG(r.code);return;}
+aP=true;
+Shelly.call("HTTP.GET",{url:"http://"+aT()+"/",timeout:10},function(g,gerr){
+aP=false;
+if(gerr===0&&g)bG(0);
+});
+});
+}
+function bG(code){
+aR++;
+if(aR>=2&&!aS){
+aS=true;
+bs("Ohjaus ei vastaa",4,"warning",
+"Ohjaus ei vastannut "+2+" peräkkäiseen tarkistukseen ("+Math.round(600/60)+
+" min välein), vaikka sähköt ovat päällä"+(code?" (ohjelma pysähtynyt, HTTP "+code+")":" (patterin älypistorasia ei vasta

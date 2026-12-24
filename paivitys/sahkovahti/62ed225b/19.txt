@@ -1,0 +1,17 @@
+arseFloat(p[0])*60+parseFloat(p[1]);
+}
+function bA(on,u){
+let bw=(puOn===null);
+puOn=on;ar=true;
+if(bw){if(on)ao=u;return;}
+if(on){
+ao=u;puN++;
+let m=bz();puBw=m>=115&&m<=135;
+let h=[];
+for(let k=(au.length>=30?1:0);k<au.length;k++)if(u-au[k]<3600)h.push(au[k]);
+h.push(u);au=h;
+if(h.length>20&&u-av>3600){
+av=u;
+bs("Pumppu käynnistyy liian tiheään",4,"warning",
+"Kaivopumppu on käynnistynyt "+h.length+" kertaa tunnin aikana (suurin sallittu "+20+"). "+
+"Syy voi olla vuoto tai painesäiliön esipaine. Tark

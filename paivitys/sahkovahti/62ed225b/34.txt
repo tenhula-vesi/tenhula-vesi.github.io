@@ -1,0 +1,15 @@
+-Type","text/plain"]];
+res.body=JSON.stringify({on:puOn===true,n:puN,s:Math.round(by(u)),r:puOn?Math.round(u-ao):0,h:h,kw:0.85,b:puBw,l:ap,
+input:Shelly.getComponentStatus("input",0).state});
+res.send();
+});
+function bH(key,cb){
+Shelly.call("KVS.Get",{key:key},function(r,err){cb(err===0&&r?r.value:null);});
+}
+function bI(L,c,last,done){
+if(c>last){done();return;}
+bH(L.p+(c%(L.keep/L.ch)),function(v){
+if(v&&v.slice(0,2)==="[["){
+let max=L.total-c*L.ch;let i=1;let p=1;let k=0;
+while(k<max){
+let e=v.indexOf("]

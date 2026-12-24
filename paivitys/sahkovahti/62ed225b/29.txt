@@ -1,0 +1,14 @@
+itin voi olla poikki."};
+Shelly.call("HTTP.Request",{method:"POST",url:"https://ntfy.sh/",body:bi(f?DMT:aa,m,br(s)),timeout:30},function(r,err){
+ad=false;
+let now=sys();
+let b=(err===0&&r&&r.code===200)?bf(r):"";
+if(b.slice(0,1)!=="{"){ae=now.uptime+120;ah=true;return;}
+let j=JSON.parse(b);
+let old=dm;
+dm=[j.id,j.time,f];
+aX("dm",JSON.stringify(dm));
+ae=now.uptime+7200;if(ah){ah=false;ai=true;}
+if(old===null)return;
+if(old[1]<=now.unixtime)bE("Mökki ei vastaa",old[1]);
+if(old[1]<=now.unixtime)bs("Yhteys m

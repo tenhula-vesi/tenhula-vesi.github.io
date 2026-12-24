@@ -1,0 +1,22 @@
+blAt=s.uptime;}
+else if(blAt){blip(blAt);blAt=0;}
+}
+}
+let g=Shelly.getComponentStatus("input",1).state;
+if(g===true||g===false){
+let on=(g===true);
+if(on===az)aA++;
+else{az=on;aA=1;aB=s.uptime;}
+if(aA>=3&&on!==gv2)bx(on,aB);
+}
+let pi=Shelly.getComponentStatus("input",0);
+if(pi&&(pi.state===true||pi.state===false)){
+let on=(pi.state===true);
+if(on===al)am++;
+else{al=on;am=1;an=s.uptime;}
+if(am>=2&&on!==puOn)bA(on,an);
+}
+bB(s.uptime);
+if(aK&&pwr!==null&&(gv2!==null||s.uptime>60)){
+aK=false;
+bs("Sähkövahti k

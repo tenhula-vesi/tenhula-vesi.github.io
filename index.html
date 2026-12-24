@@ -183,11 +183,19 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   // Katsojatila: linkin #katso=<base64url(JSON {topic,atopic,cfg})>. Muistetaan localStoragessa ('view'),
   // jotta pikakuvake ilman #-osaa pysyy katsojana. #hallinta poistaa katsojatilan tältä laitteelta.
   function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-  function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+  // Tilatopicin ja katsojalinkin tietävä voi lähettää mitä vain: HTML-merkit pois kaikista teksteistä jo luettaessa (24.12.2026)
+  function safeJson(t){return JSON.parse(t,function(k,v){return typeof v==='string'?v.replace(/[<>&"'`]/g,''):v})}
+  function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return safeJson(decodeURIComponent(escape(atob(t))))}
   var VIEW=null;
   try{
     var hm0=location.hash.match(/^#katso=([A-Za-z0-9_-]+)/);
-    if(hm0){VIEW=b64d(hm0[1]);if(!VIEW||!VIEW.topic)VIEW=null;else localStorage.setItem('view',hm0[1])}
+    if(hm0){VIEW=b64d(hm0[1]);if(!VIEW||typeof VIEW.topic!=='string'||!VIEW.topic)VIEW=null;
+      // ylläpitäjän laitteella vieras linkki ei saa vaihtaa näkymää huomaamatta
+      else if(localStorage.getItem('view')!==hm0[1]&&(localStorage.getItem('topic')||localStorage.getItem('ctopic'))
+        &&!window.confirm('Linkki vaihtaa tämän laitteen katsojan näkymään, ja tiedot haetaan linkin osoitteesta. Avaa vain, jos teit linkin itse. Jatketaanko?')){
+        VIEW=null;history.replaceState(null,'',location.pathname+location.search);
+        if(localStorage.getItem('view'))VIEW=b64d(localStorage.getItem('view'))}
+      else localStorage.setItem('view',hm0[1])}
     else if(location.hash==='#hallinta'){localStorage.removeItem('view')}
     else if(localStorage.getItem('view')){VIEW=b64d(localStorage.getItem('view'))}
   }catch(e){VIEW=null}
@@ -258,7 +266,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function fmtHm(s){var m=Math.round(Math.max(0,s||0)/60);return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2)}
   function fx(v,d){return v.toFixed(d).replace('.',',')}
   function num(v,d){return (typeof v==='number'&&isFinite(v))?fx(v,d):'–'}
-  function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function esc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
   var ICONS={temp:'🌡️',hum:'💧',radiator:'🔥',fan:'🌀',gv2:'🛡️',filter:'🚰',total:'⚡',ctl:'🎛️',pwr:'🔌',sys:'🩺',alerts:'🔔',pwr_log:'🕓',gv2_log:'🛡️',al_log:'🔔',ch_temp:'📈',ch_hum:'📈',ch_pow:'📈',d_kwh:'📊',d_kk:'🗓️',d_tab:'🗓️'};
   // kortti = {k,label,value,sub,cls,ageCls,wide,html}; html muodostetaan vasta asettelussa
@@ -442,7 +450,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   // sama järjestys kuin sahkovahti.js TITLES (koodi = indeksi + 1); ALOK = kuittaukset (vihreä)
   var ALTITLES=['Sähköt poikki','Sähkö palasi','Pumpun moottorinsuoja pois päältä','Pumpun moottorinsuoja päällä','Ohjaus ei vastaa','Ohjaus vastaa taas',
     'Sähkövahti käynnistyi uudelleen','Mökki ei vastaa','Yhteys mökille palasi','Akku loppumassa','Lämpö- ja kosteustieto puuttuu','Lämpö- ja kosteustieto palasi',
-    'Patteri ei lämmitä','Suodatin ei ole huuhdellut','Pakkasvaroitus','Pumppu käy jatkuvasti','Pumppu pysähtyi','Pumppu käynnistyy liian tiheään','Lyhyt sähkökatko','Huoltotila päättyi'],ALOK=[2,4,6,7,9,12,17,19,20];
+    'Patteri ei lämmitä','Suodatin ei ole huuhdellut','Pakkasvaroitus','Pumppu käy jatkuvasti','Pumppu pysähtyi','Pumppu käynnistyy liian tiheään','Lyhyt sähkökatko','Huoltotila päättyi','Huoltotila alkoi'],ALOK=[2,4,6,7,9,12,17,19,20];
   var ATITLE={'Sahkot poikki':'Sähköt poikki','Sahko palasi':'Sähkö palasi','GV2 paalla':'Pumpun moottorinsuoja päällä','GV2 pois paalta':'Pumpun moottorinsuoja pois päältä',
     'Sahkovahti kaynnistyi uudelleen':'Sähkövahti käynnistyi uudelleen','Kokooja ei vastaa':'Ohjaus ei vastaa','Kokooja vastaa taas':'Ohjaus vastaa taas',
     'Lampotilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lampotilatieto palasi':'Lämpö- ja kosteustieto palasi','Lämpötilatieto puuttuu':'Lämpö- ja kosteustieto puuttuu','Lämpötilatieto palasi':'Lämpö- ja kosteustieto palasi','Suodatin ei ole huuhdellut':'Suodatin ei ole huuhdellut',
@@ -693,7 +701,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       // hälytyshistoria (sähkövahti tallentaa hälytystopicin viestit; koodi = ALTITLES-indeksi + 1)
       var alh=(outs.al||[]).filter(function(x){return x[0]>=since30}).sort(function(a,b){return b[0]-a[0]});
       var alrows=alh.slice(0,20).map(function(x){var t=ALTITLES[x[1]-1]||'Muu hälytys';
-        return '<tr><td><span class="dot '+(ALOK.indexOf(x[1])>=0?'ok':'bad')+'"></span>'+tfmt(x[0])+'</td><td>'+t+'</td></tr>'}).join('');
+        return '<tr><td><span class="dot '+(ALOK.indexOf(x[1])>=0?'ok':x[1]===21?'warn':'bad')+'"></span>'+tfmt(x[0])+'</td><td>'+t+'</td></tr>'}).join('');
       cards.al_log=card({k:'al_log',label:NAMES.al_log,wide:true,html:Array.isArray(outs.al)
         ?(alh.length?'<div class="sub" style="margin-bottom:4px">'+alh.length+' hälytystä'+(alh.length>20?', näytetään 20 uusinta':'')+'</div><table class="tab">'+alrows+'</table>':'<div class="sub">Ei hälytyksiä viimeisen 30 päivän aikana.</div>')
         :'<div class="sub">Sähkövahti ei ole vielä lähettänyt hälytyshistoriaa.</div>'});
@@ -852,7 +860,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       try{
         var ev=JSON.parse(line);
         if(ev.event!=='message'||!ev.message)return;
-        var d=JSON.parse(ev.message);
+        var d=safeJson(ev.message);
         if(d&&d.v===1&&typeof d.ts==='number'){if(d.type==='outages'){if(!outs||d.ts>=outs.ts)outs=d}else all.push(d)}
       }catch(e){}
     });
