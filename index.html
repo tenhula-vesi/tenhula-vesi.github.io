@@ -774,7 +774,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
       {unit:'W',bands:wbands,note:GAP2T?'Yli 12 h vanha osa: puolen tunnin keskiteho.':''},[['Patteri','#e53e3e'],['Puhallin','#0fa3a3']].concat(oth.pts.length?[['Suodatin ja pumppu','#805ad5']]:[]).concat([['Suodattimen huuhtelu','rgba(6,165,214,.35)','band']]));
     var NOHIST='<div class="sub">Päivittäinen kulutus näkyy, kun historiaa on kertynyt vähintään kahdelta päivältä.</div>';
     var rows=dailyRows(d.hist),krows=rows.filter(function(r){return r.k});
-    cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6','#805ad5'])+legend([['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodatin','#06a5d6']].concat(cfg.pump_mon?[['Pumppu','#805ad5']]:[]))+(cfg.prices.length?'<div class="sub">Palkin yllä päivän hinta euroina.</div>':''):NOHIST});
+    cards.d_kwh=card({k:'d_kwh',label:NAMES.d_kwh,wide:true,html:krows.length?barChart(krows,['#e53e3e','#0fa3a3','#06a5d6','#805ad5'])+legend([['Patteri','#e53e3e'],['Puhallin','#0fa3a3'],['Suodatin','#06a5d6']].concat(cfg.pump_mon?[['Pumppu','#805ad5']]:[])):NOHIST});
     // kuukaudet ja vuosi: tilaviestin kk = [[vuosi, kWh tammi..joulu], ...] (uusin viimeisenä)
     var KK=['Tammikuu','Helmikuu','Maaliskuu','Huhtikuu','Toukokuu','Kesäkuu','Heinäkuu','Elokuu','Syyskuu','Lokakuu','Marraskuu','Joulukuu'],nd=new Date(now*1000),kh='',mid=false,today=dayNo(nd.getFullYear()+'-'+(nd.getMonth()+1)+'-'+nd.getDate());
     (Array.isArray(d.kk)?d.kk:[]).slice().reverse().forEach(function(y){
