@@ -1,0 +1,19 @@
+
+o.radiator={on:r.output,w:r.apower,kwh:r2(kr)};
+cur[4]=r2(kr);
+let bo=kr;
+let kv=[r2(kr),null,null,null];
+let kw=[kr,null,null,null];
+bj("192.168.1.101","/rpc/Switch.GetStatus?id=0",function(f){
+if(f){
+let kf=f.aenergy.total/1000;
+o.fan={on:f.output,w:f.apower,kwh:r2(kf)};
+aw=f.output;
+aX(f.output,r.output);
+cur[5]=r2(kf);kv[1]=cur[5];kw[1]=kf;bo+=kf;
+}
+bj("192.168.1.102","/rpc/Switch.GetStatus?id=0",function(p){
+if(p){
+let kp=p.aenergy.total/1000;
+o.filter={w:p.apower,kwh:r2(kp)};
+cur[6]=r2(kp);kv[2]=cur[

@@ -1,0 +1,18 @@
+null){if(st.h>=FAN.h_on)ad=true;if(st.h<=FAN.h_off)ad=false;}
+if(st.t!==null){
+if(st.t>=FAN.t_on)ae=true;
+if(st.t<=FAN.t_off)ae=false;
+if(st.t<FAN.t_min)ag=false;
+if(st.t>=FAN.t_min+1)ag=true;
+}
+let m=aZ("f");
+let want=(m!==null?m.on:((ad&&ag)||ae))&&!rad;
+if(want||want!==af)aV(want);
+if(want!==af)aQ();
+af=want;
+if(!want)bj("192.168.1.101","/rpc/Switch.GetStatus?id=0",function(f){if(f){aw=f.output;aX(f.output,rad);}});
+}
+function aX(on,rad){
+if(!on||af){av=null;return;}
+if(av===null)av=aA();
+let m=aZ("f");

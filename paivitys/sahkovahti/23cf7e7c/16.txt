@@ -1,0 +1,19 @@
+u voi käydä.");
+else bm("Pumpun moottorinsuoja pois päältä",5,"warning",
+"Pumpun moottorinsuoja on pois päältä"+klo(aV(u))+
+": se on lauennut ylivirrasta tai käännetty käsin pois. Pumppu ei käy.");
+}
+function bs(u){return puS+(puOn?u-ao:0);}
+function bt(){
+let t=sys().time;
+if(typeof t!=="string")return-1;
+let p=t.split(":");
+return parseFloat(p[0])*60+parseFloat(p[1]);
+}
+function bu(on,u){
+let bq=(puOn===null);
+puOn=on;ar=true;
+if(bq){if(on)ao=u;return;}
+if(on){
+ao=u;puN++;
+let m=bt();puBw=m>=1

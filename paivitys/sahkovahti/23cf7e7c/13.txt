@@ -1,0 +1,27 @@
+){
+let t=aV(u);
+if(!t)return;
+if(bl.length>=20*11-1)bl=bl.slice(11);
+bl+=(bl===""?"":",")+t;
+aX("bl","["+bl+"]");
+aD=true;
+}
+function bp(on,u){
+blAt=0;
+let bq=(pwr===null);
+pwr=on;
+aO=u;
+aD=true;
+let last=bc(OUT);
+let open=last!==null;
+if(!on){
+if(bq&&open)return;
+bb(OUT,u);
+ak=false;
+bm("Sähköt poikki",5,"rotating_light",
+"Sähköt katkesivat kaivohuoneessa"+klo(aV(u))+"."+
+(aV(u)?" Reititin ja sähkövahti toimivat akulla arviolta"+klo(aV(u)+16*3600)+" asti.":""));
+aC[aC.length-1].at=u+10;
+return;
+}
+if(

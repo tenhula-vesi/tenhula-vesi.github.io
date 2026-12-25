@@ -1,0 +1,16 @@
+y){
+let n={h_on:FAN.h_on,h_off:FAN.h_off,t_on:FAN.t_on,t_off:FAN.t_off,t_min:FAN.t_min};
+let be=req.query.split("&");
+for(let k=0;k<be.length;k++){
+let kv=be[k].split("=");
+if(typeof n[kv[0]]==="number")n[kv[0]]=parseFloat(kv[1]);
+}
+let ok=n.h_on<=100&&n.h_off>=0&&n.h_off<n.h_on&&n.t_on<=50&&n.t_off>=-20&&n.t_off<n.t_on&&
+n.t_min>=-20&&n.t_min<=30;
+if(ok){
+FAN=n;
+Shelly.call("KVS.Set",{key:"fan",value:JSON.stringify(FAN)});
+aW(aB());
+}else res.code=400;
+}
+res.body=(res.code===400?"VIRHE: pois-rajan on oltav

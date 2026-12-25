@@ -1,0 +1,26 @@
+if(rad||(m!==null&&!m.on)||aA()-av>=3600){av=null;aV(false);}
+}
+function aY(t){
+let was=aB();
+let rad=was;
+let m=aZ("r");
+if(m){
+rad=m.on;
+if(!m.on&&t!==null&&t<3)rad=true;
+}else if(t!==null){
+if(t<6)rad=true;
+if(t>9)rad=false;
+}
+if(rad!==was){
+let p={id:0,on:rad};
+if(rad&&m&&m.on)p.toggle_after=Math.max(1,Math.round(m.until-aA()));
+Shelly.call("Switch.Set",p);aQ();
+}
+return rad;
+}
+function aZ(k){
+let m=man[k];
+if(m!==null&&aA()>=m.until)return null;
+return m;
+}
+function ba(k){let m=aZ(k);return m===null?nu

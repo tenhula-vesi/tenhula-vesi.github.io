@@ -1,0 +1,22 @@
+turn null;
+let p=s.time.split(":");
+let d=parseFloat(p[0])*3600+parseFloat(p[1])*60-(s.unixtime%86400);
+d=Math.round(d/900)*900;
+if(d<-43200)d+=86400;
+if(d>50400)d-=86400;
+return d;
+}
+function klo(t){
+let d=aU(sys());
+if(!t||d===null)return"";
+let x=(t+d)%86400;
+return" klo "+pad(Math.floor(x/3600))+":"+pad(Math.floor((x%3600)/60));
+}
+function dur(sec){
+if(sec<60)return sec+" s";
+let m=Math.round(sec/60);
+if(m<60)return m+" min";
+return Math.floor(m/60)+" h "+pad(m%60)+" min";
+}
+function aV(u){
+let s=sys();

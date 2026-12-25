@@ -1,0 +1,20 @@
+V(u))+" käytyään yhtäjaksoisesti "+dur(u-ao)+".");
+}
+}
+}
+function bv(u){
+if(puOn&&!as&&u-ao>(puBw?3600:1800)){
+as=true;
+bm("Pumppu käy jatkuvasti",5,"rotating_light",
+"Kaivopumppu on käynyt yhtäjaksoisesti "+dur(u-ao)+". Syy voi olla vuoto, putkirikko tai jäätynyt putki. "+
+"Tarkista kaivohuone ja putket; tarvittaessa käännä moottorinsuoja pois.");
+}
+if(ar&&u-aq>=1800){
+aq=u;ar=false;
+aX("pu",JSON.stringify([puN,Math.round(bs(u))]));
+}
+}
+function tick(){
+if(aL)return;
+let s=sys();
+let v=Shelly.g

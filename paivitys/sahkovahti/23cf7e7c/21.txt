@@ -1,0 +1,15 @@
+äällä":"POIKKI")+", GV2 "+(gv2===null?"ei tietoa":(gv2?"päällä":"POIS"))+".");
+}
+be();
+if(s.unixtime&&s.uptime-aJ>=3600)aD=true;
+pump(s);
+bz(s);
+bw(s);
+if(!busy&&!aP&&!aM&&!ad)bx(s);
+if(aG>0&&s.uptime-aH>3600&&!aM&&s.uptime>=aN){
+aM=true;aN=s.uptime+600;
+Shelly.call("HTTP.GET",{url:"http://"+aT()+"/",timeout:10},function(r,err){
+aM=false;
+if(err===0&&r){print("ntfy ei vastaa, mutta reititin vastaa: netti poikki, ei uudelleenkäynnistystä");return;}
+aL=true;
+print("ntfy eikä reititin vastaa, käynnis

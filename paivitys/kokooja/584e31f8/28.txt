@@ -1,0 +1,16 @@
+6];kw[2]=kp;bo+=kp;
+}
+bj("192.168.1.103","/rpc/Input.GetStatus?id=1",function(g){
+if(g)o.gv2=g.state;
+bj("192.168.1.103","/script/1/pumppu",function(u){
+if(u&&typeof u.s==="number"){
+let ku=u.s*u.kw/3600;
+o.pump={on:u.on,n:u.n,r:u.r,h:u.h,kw:u.kw,kwh:r2(ku)};
+if(u.on&&u.b&&u.r>=240&&!au){au=true;bh(az()-u.r);}
+if(!u.on&&au){au=false;if(typeof u.l==="number")bi(u.l);}
+cur[11]=r2(ku);kv[3]=cur[11];kw[3]=ku;cur[12]=u.n;bo+=ku;
+}
+o.total_kwh=r2(bo);
+aG(kv);
+bl(o.ts,kw);
+if(h24.n>0)o.h24=[h24.s*1800,h24.t,h24.h,

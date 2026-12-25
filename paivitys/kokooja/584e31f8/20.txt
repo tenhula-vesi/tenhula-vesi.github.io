@@ -1,0 +1,16 @@
+0;res.send();return;
+}
+let name=k==="r"?"Patteri":"Puhallin";
+if(q.tila==="auto")man[k]=null;
+else man[k]={on:q.tila==="paalle",until:aA()+min*60};
+if(k==="r"){
+if(man.r!==null&&man.r.on&&aB())Shelly.call("Switch.Set",{id:0,on:true,toggle_after:min*60});
+else if(q.tila==="auto"&&st.t!==null)Shelly.call("Switch.Set",{id:0,on:aB()});
+}
+let rad=k==="r"?aY(st.t):aB();
+aW(rad);
+aQ();
+aO=Math.min(aO,aA()-120);
+res.code=200;
+res.body=q.tila==="auto"?name+": automaatti":
+name+" "+(q.tila==="paalle"?"päälle":"pois

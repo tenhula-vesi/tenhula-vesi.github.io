@@ -1,0 +1,17 @@
+
+else{az=on;aA=1;aB=s.uptime;}
+if(aA>=3&&on!==gv2)br(on,aB);
+}
+let pi=Shelly.getComponentStatus("input",0);
+if(pi&&(pi.state===true||pi.state===false)){
+let on=(pi.state===true);
+if(on===al)am++;
+else{al=on;am=1;an=s.uptime;}
+if(am>=2&&on!==puOn)bu(on,an);
+}
+bv(s.uptime);
+if(aK&&pwr!==null&&(gv2!==null||s.uptime>60)){
+aK=false;
+bm("Sähkövahti käynnistyi uudelleen",3,"arrows_counterclockwise",
+"Sähkövahti käynnistettiin uudelleen, koska WiFi-yhteys reitittimeen oli poikki. Tila nyt: sähkö "+
+(pwr?"p

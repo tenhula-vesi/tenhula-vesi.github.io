@@ -1,0 +1,20 @@
+rr){
+as=false;
+if(err===0&&r&&r.code===200){
+let n=[];
+for(let k=0;k<aq.length;k++)if(aq[k]!==m)n.push(aq[k]);
+aq=n;
+aM(m.title);
+}
+});
+}
+let aO=-1e9;let aP=null;
+function aQ(){if(aP===null)aP=aA();}
+let aR=300;let aS=false;let upd=[];
+function aT(up){
+if(aS||up<aR)return;
+aR=up+21600;aS=true;
+let l=[];
+let a=Shelly.getComponentStatus("sys").available_updates;
+if(a&&a.stable)l.push("Patteri "+a.stable.version);
+let devs=[["Puhallin","192.168.1.101"],["Suodatin","192.168.1.102"],["Sähkövahti","192.168.1.10

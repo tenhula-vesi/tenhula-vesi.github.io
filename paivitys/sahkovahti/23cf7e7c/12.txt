@@ -1,0 +1,24 @@
+;else bo(m);
+return;
+}
+busy=true;aE=m;
+Shelly.call("HTTP.Request",m.title?{method:"POST",url:"https://ntfy.sh/",body:bi(bj,m),timeout:30}
+:{method:"POST",url:"https://ntfy.sh/"+bj,body:m.body,timeout:30},
+function(r,err){
+busy=false;aE=null;
+let now=sys().uptime;
+if(err===0&&r&&r.code===200){
+aG=0;aI=now;aF=now+1;
+if(st){aD=false;aJ=now;}else bo(m);
+}else{
+aG++;
+if(aG===1)aH=now;
+let w=15;
+for(let k=1;k<aG&&w<300;k++)w=w*2;
+aF=now+(w>300?300:w);
+}
+});
+if(st)m.body="";
+}
+let bl="";let blAt=0;
+function blip(u

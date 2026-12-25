@@ -1,0 +1,9 @@
+ring"&&req.body.length>0&&req.body.length<80)by(req.body,sys().unixtime);
+res.code=200;res.headers=[["Content-Type","text/plain"]];res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("pumppu",function(req,res){
+let u=sys().uptime;let h=0;
+for(let k=0;k<au.length;k++)if(u-au[k]<3600)h++;
+res.code=200;res.headers=[["Content-Type","text/plain"]];
+res.body=JSON.stringify({on:puOn===true,n:puN,s:Math.round(bs(u)),r:puOn?Math.round(u-ao):0,h:h,kw:0.85,b:puBw,l:ap,
+input:Shelly.getComponentStatus("input",0).

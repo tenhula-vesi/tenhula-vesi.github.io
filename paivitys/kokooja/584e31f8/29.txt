@@ -1,0 +1,14 @@
+h24.r,h24.f,h24.o];
+o.kk=ax===null?[bm(kk)]:[bm(ax),bm(kk)];
+if(az()-ai>1800){
+aD();
+Shelly.call("KVS.Set",{key:"kk",value:JSON.stringify(kk)});
+}
+send(o);
+});
+});
+});
+});
+return true;
+}
+Timer.set(30000,true,aU);

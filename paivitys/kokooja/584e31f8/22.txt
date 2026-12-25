@@ -1,0 +1,21 @@
+
+", viimeisin huuhtelu: "+ap+", kasiohjaus: "+JSON.stringify({r:ba("r"),f:ba("f")});
+res.send();
+});
+let bf=0;
+let bg=0;
+function bh(t){
+if(t&&bg&&t-bg<7200&&t>=bg-7200)return;
+if(t)bg=t;
+if(aE())cur[7]=cur[7]+1;
+if(t){ap=t;ar=false;Shelly.call("KVS.Set",{key:"bw_last",value:JSON.stringify(t)});}
+aQ();
+}
+function bi(s){
+let now=az();
+if(!(s>=0&&s<86400))return;
+let old=0;
+if(now&&bg&&bf>bg&&now-bf<7200){if(s<=at)return;old=at;}
+at=s;bf=now||0;
+Shelly.call("KVS.Set",{key:"bw_dur",value:JSON.stringify(s)});
+i

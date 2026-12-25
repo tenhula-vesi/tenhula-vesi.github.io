@@ -1,0 +1,17 @@
+f(c0!=="{"&&c0!=="["){cb(null);return;}
+cb(JSON.parse(b));
+});
+}
+function h24P(k,v){
+if(h24.n>=48)h24[k]=h24[k].slice(h24[k].indexOf(",")+1);
+h24[k]=h24.n===0?""+v:h24[k]+","+v;
+}
+function bk(t,h,r,f,o){
+h24P("t",t);h24P("h",h);h24P("r",r);h24P("f",f);h24P("o",o);
+if(h24.n<48)h24.n++;
+}
+function h24W(a,b,dt){if(a===null||b===null||b<a)return"";return Math.round((b-a)*1000/dt);}
+function bl(now,kv){
+let s=Math.floor(now/1800);
+let ko=kv[2]===null&&kv[3]===null?null:(kv[2]||0)+(kv[3]||0);
+let k=[now,kv[0],kv[

@@ -1,0 +1,11 @@
+!open)return;
+last.eu=u;last.e=aV(u);
+save(OUT,last);
+let dq=null;
+for(let k=0;k<aC.length;k++)if(aC[k].title==="Sähköt poikki"&&aC[k]!==aE)dq=aC[k];
+if(dq!==null)bo(dq);
+let b="Sähkö palasi"+klo(last.e)+".";
+if(dq!==null)b=klo(last.s)===klo(last.e)?"Sähköt olivat poikki"+klo(last.s)+".":"Sähköt katkesivat"+klo(last.s)+" ja palasivat"+klo(last.e)+".";
+if(last.su!==null)b+=" Katko kesti "+dur(u-last.su)+".";
+else if(last.s&&last.e)b+=" Katko kesti "+dur(last.e-last.s)+".";
+if(bq)b+=" (Sähkövahti k

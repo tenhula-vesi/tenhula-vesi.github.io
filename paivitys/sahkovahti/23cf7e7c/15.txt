@@ -1,0 +1,18 @@
+äynnistyi uudelleen, päättymisaika on arvio.)";
+bm(dq!==null?"Lyhyt sähkökatko":"Sähkö palasi",3,dq!==null?"zap":"white_check_mark",b);
+}
+function br(on,u){
+let bq=(gv2===null);
+gv2=on;
+aD=true;
+let open=bc(GVL);
+if(!on){
+if(!open)bb(GVL,u);
+}else if(open){
+open.eu=u;open.e=aV(u);
+save(GVL,open);
+}
+if(bq)return;
+if(on)bm("Pumpun moottorinsuoja päällä",3,"white_check_mark",
+"Pumpun moottorinsuoja on taas päällä"+klo(aV(u))+"."+
+(open&&open.su!==null?" Se oli pois "+dur(u-open.su)+".":"")+" Pumpp

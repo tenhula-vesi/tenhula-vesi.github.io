@@ -1,0 +1,16 @@
+st(dmQ);
+});
+return true;
+}
+if(ai&&dm!==null&&s.uptime>=aj){
+ai=false;ad=true;
+Shelly.call("HTTP.GET",{url:"https://ntfy.sh/"+ag(dm)+"/sse?poll=1&scheduled=1&since=all&title=M%C3%B6kki%20ei%20vastaa",timeout:30},function(r,err){
+ad=false;
+if(err!==0||!r||r.code!==200){ai=true;aj=sys().uptime+300;return;}
+let b=bf(r);r=null;let t=sys().unixtime;let i=0;
+while(i<b.length){
+let e=b.indexOf("\n",i);if(e<0)e=b.length;
+let l=b.slice(i,e);i=e+1;
+if(l.slice(0,7)!=="data: {")continue;
+let j=JSON.parse(l.slice(6));
+i

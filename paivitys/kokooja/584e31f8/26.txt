@@ -1,0 +1,18 @@
+.items){
+for(let k in r.items){
+let x=JSON.parse(r.items[k].value);
+if(x&&x[0]!==cur[0])hist.push(x);
+}
+}
+hist.push(cur);
+o.hist=hist;
+Shelly.call("HTTP.POST",{url:"https://ntfy.sh/"+aa,body:JSON.stringify(o)});
+});
+}
+function bn(){
+if(!aE())return false;
+let o={v:1,ts:az(),ht:{t:st.t,h:st.h,ts:st.ts},bw:ap,bwd:at,
+man:{r:ba("r"),f:ba("f")},upd:upd,
+fanc:{h:ad&&ag,c:ad&&!ag,t:ae,lim:[FAN.h_on,FAN.h_off,FAN.t_on,FAN.t_off,FAN.t_min]}};
+let r=Shelly.getComponentStatus("switch",0);
+let kr=r.aenergy.total/1000;

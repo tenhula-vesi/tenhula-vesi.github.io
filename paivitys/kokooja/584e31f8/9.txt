@@ -1,0 +1,17 @@
+.Set",{key:"bw_last",value:JSON.stringify(ap)});
+}else if(!ar&&now-ap>3.5*86400){
+ar=true;
+Shelly.call("KVS.Set",{key:"bw_al",value:JSON.stringify(ap)});
+aK("Suodatin ei ole huuhdellut","default","warning",
+"Huuhtelusta "+(""+Math.round((now-ap)/43200)/2).split(".").join(",")+" vrk. Tarkista suodatin.");
+}
+}
+aN();
+}
+function aV(on){
+aw=on;
+let q=on?"true&toggle_after="+1200:"false";
+Shelly.call("HTTP.GET",{url:"http://"+"192.168.1.101"+"/rpc/Switch.Set?id=0&on="+q,timeout:5});
+}
+function aW(rad){
+if(st.h!==

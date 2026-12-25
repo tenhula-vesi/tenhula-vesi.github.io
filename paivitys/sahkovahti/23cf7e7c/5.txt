@@ -1,0 +1,19 @@
+
+if(!s.unixtime||u===null)return 0;
+return Math.round(s.unixtime-(s.uptime-u));
+}
+let kq=[];let aW=false;
+function aX(k,v){
+for(let i=0;i<kq.length;i++)if(kq[i][0]===k){kq[i][1]=v;return;}
+kq.push([k,v]);aY();
+}
+function aY(){
+if(aW||kq.length===0)return;
+let x=kq[0];let n=[];
+for(let i=1;i<kq.length;i++)n.push(kq[i]);
+kq=n;aW=true;
+Shelly.call("KVS.Set",{key:x[0],value:x[1]},function(){aW=false;aY();});
+}
+function ent(x){return"["+x.s+","+(x.e?x.e:(x.eu!==null?-1:0))+"]";}
+function save(L,o){
+let c=Math.fl

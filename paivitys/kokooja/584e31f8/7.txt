@@ -1,0 +1,26 @@
+3"]];
+let next=function(k){
+if(k>=devs.length){aS=false;upd=l;return;}
+bj(devs[k][1],"/rpc/Sys.GetStatus",function(x){
+if(x&&x.available_updates&&x.available_updates.stable)l.push(devs[k][0]+" "+x.available_updates.stable.version);
+next(k+1);
+});
+};
+next(0);
+}
+function aU(){
+let up=aA();
+aT(up);
+if(up-aO>=600||(aP!==null&&up-aP>=15&&up-aO>=120)){
+if(bn()){aO=up;aP=null;}
+}
+if(al===null)al=up;
+if(ay!==null&&aE()){
+let dt=up-ay;
+if(dt>0&&dt<=60){
+if(aB())cur[8]=cur[8]+dt;
+if(aw)cur[9]=cur[9]+dt;
+}
+}
+ay=up;
+if

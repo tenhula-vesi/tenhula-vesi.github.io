@@ -1,0 +1,15 @@
+1],ko];
+if(h24k===null){h24k=k;h24.s=s;return;}
+if(s===h24.s)return;
+for(let i=h24.s+1;i<s-1&&i<h24.s+48;i++)bk("","","","","");
+let dt=(now-h24k[0])/3600;
+bk(st.t===null?"":Math.round(st.t*10),st.h===null?"":Math.round(st.h),
+h24W(h24k[1],k[1],dt),h24W(h24k[2],k[2],dt),h24W(h24k[3],k[3],dt));
+h24k=k;h24.s=s;
+}
+function bm(a){let o=[a[0]];for(let k=5;k<17;k++)o.push(r1(a[k]));return o;}
+function send(o){
+if(aa==="")return;
+Shelly.call("KVS.GetMany",{match:"d*"},function(r,err){
+let hist=[];
+if(err===0&&r&&r

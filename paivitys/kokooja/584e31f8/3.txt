@@ -1,0 +1,13 @@
+ e=Math.floor(z/146097);let a=z-e*146097;
+let y=Math.floor((a-Math.floor(a/1460)+Math.floor(a/36524)-Math.floor(a/146096))/365);
+let m=Math.floor((5*(a-365*y-Math.floor(y/4)+Math.floor(y/100))+2)/153);
+return m<10?[y+e*400,m+2]:[y+e*400+1,m-10];
+}
+function aF(y,r){return[y,r[0],r[1],r[2],r[3],0,0,0,0,0,0,0,0,0,0,0,0];}
+function aG(v){
+let t=ym(cur[0]);
+if(kk===null)kk=aF(t[0],v);
+if(kk[0]!==t[0]){
+Shelly.call("KVS.Set",{key:"v"+kk[0],value:JSON.stringify(kk)});
+ax=kk;
+kk=aF(t[0],[kk[1],kk[2],kk[3],kk[4]]);

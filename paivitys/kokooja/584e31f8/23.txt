@@ -1,0 +1,14 @@
+f(aE())cur[10]=cur[10]+s-old;
+aQ();
+}
+HTTPServer.registerEndpoint("huuhtelu",function(req,res){
+if(req.query&&req.query.indexOf("kesto=")===0)bi(Math.round(parseFloat(req.query.split("=")[1])));
+else bh(az());
+res.code=200;res.body="ok";res.send();
+});
+function bj(ip,path,cb){
+Shelly.call("HTTP.GET",{url:"http://"+ip+path,timeout:5},function(r,err){
+if(err!==0||!r||r.code!==200){cb(null);return;}
+let b=typeof r.body==="string"?r.body:(typeof r.body_b64==="string"?atob(r.body_b64):"");
+let c0=b.slice(0,1);
+i

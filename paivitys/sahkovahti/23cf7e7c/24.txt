@@ -1,0 +1,16 @@
+":"ntfy_pakkanen"}}'},function(r,err){
+ad=false;
+let b=err===0&&r&&r.code===200?bf(r):"";
+if(b.slice(0,1)!=="{")return;
+let j=JSON.parse(b);
+if(j.result&&typeof j.result.value==="string"){DMT=j.result.value;aX("ntfy_pakkanen",DMT);}
+});
+return true;
+}
+if(dmQ.length){
+let x=dmQ[0];
+if(x[1]<=s.unixtime){dmQ=rest(dmQ);return false;}
+ad=true;
+Shelly.call("HTTP.Request",{method:"DELETE",url:"https://ntfy.sh/"+ag(x)+"/"+x[0],timeout:30},function(r,err){
+ad=false;
+if(err===0&&r&&dmQ.length&&dmQ[0][0]===x[0])dmQ=re

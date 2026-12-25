@@ -1,0 +1,25 @@
+ON.parse(u);
+aH("bw_al",function(a){
+if(a&&ap!==null&&JSON.parse(a)===ap)ar=true;
+bb();
+});
+});
+});
+});
+});
+});
+});
+function bc(){
+st.up=aA();
+if(ak){
+ak=false;
+aK("Lämpö- ja kosteustieto palasi","default","white_check_mark","Lämpö- ja kosteusmittari lähettää taas lukemia.");
+}
+}
+function bd(rad,t){
+if(!rad){am=null;ao=false;return;}
+if(am===null){am=aA();an=t;return;}
+if(!ao&&aA()-am>=3600&&t<an+0.5){
+ao=true;
+aK("Patteri ei lämmitä","high","fire",
+"Patteri on ollut päällä "+Math.round((aA()-am

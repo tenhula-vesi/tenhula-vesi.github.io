@@ -1,0 +1,11 @@
+a vielä noin "+
+dur(16*3600-el)+(s.unixtime?" ("+klo(s.unixtime+16*3600-el).slice(1)+")":"")+
+". Sen jälkeen kaivohuoneesta ei tule tietoja eikä hälytyksiä ennen kuin sähkö palaa.");
+}
+function rest(a){let n=[];for(let k=1;k<a.length;k++)n.push(a[k]);return n;}
+function bx(s){
+if(!s.unixtime||aa==="")return false;
+if(DMT===""&&!af){
+af=true;ad=true;
+Shelly.call("HTTP.POST",{url:"http://"+"192.168.1.100"+"/rpc",content_type:"application/json",timeout:10,
+body:'{"id":1,"method":"KVS.Get","params":{"key

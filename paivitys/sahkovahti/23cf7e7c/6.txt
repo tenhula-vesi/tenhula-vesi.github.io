@@ -1,0 +1,16 @@
+oor(o.n/L.ch);let t="";
+for(let k=0;k<L.b.length;k++)if(L.b[k][0]===c)t=L.b[k][1];
+for(let k=0;k<L.list.length;k++)
+if(Math.floor(L.list[k].n/L.ch)===c)t+=(t===""?"":",")+ent(L.list[k]);
+aX(L.p+(c%(L.keep/L.ch)),"["+t+"]");
+aZ(L);
+}
+function aZ(L){
+while(L.list.length){
+let o=L.list[0];
+if(L.list.length<=12&&(o===bc(L)||(!o.s&&o.su!==null)||(!o.e&&o.eu!==null)))break;
+ba(L,Math.floor(o.n/L.ch),ent(o));
+L.list=rest(L.list);
+}
+if(L.b.length&&L.b[0][0]<=Math.floor((L.total-1)/L.ch)-L.keep/L.ch)L.b=rest(L.b);
+}

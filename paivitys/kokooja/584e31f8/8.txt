@@ -1,0 +1,13 @@
+(man.r!==null&&up>=man.r.until){man.r=null;aQ();aW(aY(st.t));}
+if(man.f!==null&&up>=man.f.until){man.f=null;aQ();aW(aB());}
+if(!ak&&up-(st.up===null?al:st.up)>9000){
+ak=true;
+aK("Lämpö- ja kosteustieto puuttuu","high","warning",
+"Lämpö- ja kosteusmittari ei ole lähettänyt lukemia "+Math.round(9000/60)+" minuuttiin. Patteria ja puhallinta ei ohjata, "+
+"patteri on nyt "+(aB()?"päällä":"POIS")+". Tarkista mittari (virta ja WiFi).");
+}
+let now=az();
+if(now&&aj){
+if(ap===null){
+ap=now;
+Shelly.call("KVS

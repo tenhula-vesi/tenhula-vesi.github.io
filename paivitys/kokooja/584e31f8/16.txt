@@ -1,0 +1,18 @@
+tus",
+prio:"high",tags:"snowflake",body:"Kaivohuoneessa on "+t+" °C. Tarkista patteri ja ovi."})});
+aM("Pakkasvaroitus");
+}
+if(t>5)ah=false;
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("kosteus",function(req,res){
+let h=parseFloat(req.query.split("=")[1]);
+st.h=Math.round(h);st.ts=az();st.hn=st.hn+1;
+bc();
+if(aE()&&h>cur[3])cur[3]=Math.round(h);
+aW(aB());
+res.code=200;res.body="ok";res.send();
+});
+HTTPServer.registerEndpoint("puhallin",function(req,res){
+res.code=200;
+if(req.quer

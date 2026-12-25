@@ -1,0 +1,14 @@
+ aJ=0;
+let aK=false;let aL=false;let aM=false;let aN=0;
+let aO=0;
+let aP=false;let aQ=600;let aR=0;let aS=false;
+function sys(){let s=Shelly.getComponentStatus("sys");return{uptime:s.uptime,unixtime:s.unixtime,time:s.time};}
+function aT(){
+let w=Shelly.getComponentStatus("wifi");
+if(!w||typeof w.sta_ip!=="string")return"192.168.50.1";
+let p=w.sta_ip.split(".");
+return p.length===4?p[0]+"."+p[1]+"."+p[2]+".1":"192.168.50.1";
+}
+function pad(n){return(n<10?"0":"")+n;}
+function aU(s){
+if(!s.unixtime||!s.time)re

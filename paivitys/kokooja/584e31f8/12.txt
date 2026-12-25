@@ -1,0 +1,17 @@
+ll:[m.on?1:0,Math.round(m.until-aA())];}
+function bb(){
+let d=aC();
+if(d===0){Timer.set(5000,false,bb);return;}
+Shelly.call("KVS.Get",{key:"d"+(d%16)},function(r,err){
+if(err===0&&r&&r.value){
+let x=JSON.parse(r.value);
+if(x&&x[0]===d){cur=x;while(cur.length<13)cur.push(0);}
+}
+aH("kk",function(a){
+if(a)kk=JSON.parse(a);
+aH("v"+(ym(d)[0]-1),function(b){
+if(b)ax=JSON.parse(b);
+if(kk!==null){aj=true;return;}
+aH("d"+(20807%16),function(c){
+let x=c?JSON.parse(c):null;
+if(x&&x[0]===20807&&x.length>=13)kk=aF(ym(20

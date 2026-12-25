@@ -1,0 +1,9 @@
+"+Shelly.getComponentStatus("voltmeter",100).voltage+
+", sahko: "+pwr+", input "+1+": "+Shelly.getComponentStatus("input",1).state+
+", gv2: "+gv2+", katkoja: "+OUT.total+", gv2-pois: "+GVL.total+", halytyksia: "+AL.total+", jonossa: "+aC.length+
+", epaonnistuneita: "+aG+", viimeisin onnistunut lahetys: "+(s.uptime-aI)+" s sitten"+
+", topicit: "+(aa?"halytys ok":"HALYTYS PUUTTUU")+", "+(ab?"tila ok":"TILA PUUTTUU");
+res.send();
+});
+HTTPServer.registerEndpoint("hal",function(req,res){
+if(typeof req.body==="st

@@ -1,0 +1,25 @@
+"});
+bD(OUT,function(){
+bD(GVL,function(){
+bD(AL,function(){
+bB("dm",function(d){
+if(d&&d.slice(0,1)==="[")dm=JSON.parse(d);
+bB("pu",function(pv){
+if(pv&&pv.slice(0,1)==="["){let x=JSON.parse(pv);puN=x[0];puS=x[1];}
+bB("bl",function(b){
+if(b&&b.slice(0,1)==="[")bl=b.slice(1,b.length-1);
+bB("ntfy_pakkanen",function(f){
+if(f)DMT=f;
+aI=sys().uptime;
+stAt=aI+30;ae=aI+45;
+Timer.set(1000,true,tick);
+});
+});
+});
+});
+});
+});
+});
+});
+});
+});
