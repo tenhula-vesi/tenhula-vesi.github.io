@@ -789,7 +789,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         if(e!==null)es+=e;
         if(v>0||on){rw+=row(KK[i]+(on?' <small>(kesken)</small>':''),v,e);if(e!==null)cfg.prices.forEach(function(p,q){var x=dayNo(p.d);if(q&&x>a&&x<=b)mid=true})}}
       kh+=row('Vuosi '+y[0],sum,cfg.prices.length?es:null,true)+rw});
-    cards.d_kk=card({k:'d_kk',label:NAMES.d_kk,wide:true,html:kh?'<table class="tab">'+kh+'</table><div class="sub">Laskenta alkoi 21.12.2026.'+(mid?' Kesken kuukauden vaihtunut hinta on jaettu päivien mukaan.':'')+'</div>':'<div class="sub">Tieto tulee, kun ohjaus on päivitetty.</div>'});
+    cards.d_kk=card({k:'d_kk',label:NAMES.d_kk,wide:true,html:kh?'<table class="tab">'+kh+'</table>'+(mid?'<div class="sub">Kesken kuukauden vaihtunut hinta on jaettu päivien mukaan.</div>':''):'<div class="sub">Tieto tulee, kun ohjaus on päivitetty.</div>'});
     var tr=rows.slice(-10).reverse().map(function(r){
       var kw=r.k?fx(sum3(r.k),2):'–',ke=r.k?eur(sum3(r.k),r.day):null;
       if(ke!==null)kw+='<br><small>'+feur(ke)+' €</small>';
