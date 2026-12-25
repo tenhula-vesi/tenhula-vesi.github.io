@@ -585,9 +585,17 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
         var pu=d.pump;
         if(pu&&fresh){
           gval=pu.on?'käy':'valmiina';
-          var pt=use.today&&pu.kw?Math.round(use.today[3]/pu.kw*60):null,pn=null;
-          (d.hist||[]).forEach(function(r){if(r&&r.length>=13&&r[0]===(d.hist[d.hist.length-1]||[])[0]-1)pn=pu.n-r[12]});
-          gsub=(pu.on?'käynyt '+dfmt(pu.r)+'<br>':'')+(pn!==null?'tänään '+pn+' käynnistystä'+(pt!==null?', '+pt+' min':''):'käynnistyksiä yhteensä '+pu.n)+'<br>moottorinsuoja päällä';
+          // päivän käynnit sanoiksi: ei käyntejä = vettä ei kulu; vain huuhtelu = enintään 2 käynnistystä ja 30 min
+          // päivänä, jona suodatin huuhteli (mitattu 2 käyntiä, 21 min); muuten vettä on käytetty (tai vuotaa)
+          var pt=use.today&&pu.kw?Math.round(use.today[3]/pu.kw*60):null,pn=null,lr=null;
+          var hp=(d.hist||[]).filter(function(r){return r&&r.length>=13}).sort(function(a,b){return a[0]-b[0]}),hl=hp.length-1;
+          if(hl>0&&hp[hl-1][0]===hp[hl][0]-1&&pu.n>=hp[hl-1][12])pn=pu.n-hp[hl-1][12];
+          for(var hi=1;hi<hl;hi++)if(hp[hi][12]>hp[hi-1][12])lr=hp[hi][0];
+          var ptxt=pn===null?'käynnistyksiä yhteensä '+pu.n
+            :!pn&&!pt?'ei vedenkulutusta'+(lr!==null?'<br>viimeksi käynyt '+dlabel(lr):'')
+            :d.bw&&dmy(d.bw)===dlabel(hp[hl][0])&&pn<=2&&pt!==null&&pt<=30?'vain huuhtelu, '+pt+' min'
+            :'vettä käytetty tänään'+(pt!==null?'<br>pumppu käynyt '+(pt?pt+' min':'alle 1 min'):'');
+          gsub=(pu.on?'käynyt '+dfmt(pu.r):ptxt)+'<br>moottorinsuoja päällä';
           if(pu.on&&pu.r>1800){gcls='bad';add('bad','Pumppu on käynyt yhtäjaksoisesti '+dfmt(pu.r)+'. Vuoto tai putkirikko?')}
           else if(pu.h>20){gcls='warn';add('warn','Pumppu on käynnistynyt '+pu.h+' kertaa tunnin aikana (suurin sallittu 20).')}
         }else if(fresh){gcls='warn';add('warn','Pumpun käyntitieto puuttuu (sähkövahti ei vastaa ohjaukselle).');gsub='käyntitieto puuttuu<br>moottorinsuoja päällä'}
