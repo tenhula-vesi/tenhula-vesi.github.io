@@ -37,8 +37,8 @@ header button.gear{flex:none;margin:0;padding:4px 6px;background:transparent;bor
 .tabs button.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .grid.pane{display:none}.grid.pane.on{display:grid}
 
-.grid{display:grid;grid-template-columns:repeat(var(--cols,2),1fr);gap:8px}
-.card{--ac:#667585;position:relative;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--ac) 30%,var(--line));border-radius:16px;padding:10px 12px 9px;min-height:0;box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 14%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px}
+.card{--ac:#667585;container-type:inline-size;position:relative;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--ac) 30%,var(--line));border-radius:16px;padding:10px 12px 9px;min-height:0;box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 14%,transparent)}
 .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--st,var(--line))}
 .card.ok{--st:var(--ok)}.card.warn{--st:var(--warn)}.card.bad{--st:var(--bad)}
 .card.bad{box-shadow:0 0 0 2px var(--bad),0 2px 12px color-mix(in srgb,var(--bad) 30%,transparent)}
@@ -46,7 +46,7 @@ header button.gear{flex:none;margin:0;padding:4px 6px;background:transparent;bor
 .head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .ico{width:1.8em;height:1.8em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1em;background:color-mix(in srgb,var(--ac) 24%,var(--card));flex:none}
 .label{color:var(--text);font-size:.82em;font-weight:600;letter-spacing:.01em}
-.value{font-size:1.7em;font-weight:800;margin:0 0 2px;color:color-mix(in srgb,var(--ac) 70%,var(--text));letter-spacing:-.02em}
+.value{font-size:min(1.7em,19cqi);font-weight:800;margin:0 0 2px;color:color-mix(in srgb,var(--ac) 70%,var(--text));letter-spacing:-.02em}
 .value small{font-size:.5em;font-weight:600;color:var(--dim)}
 .sub{font-size:.78em;color:var(--dim)}
 .sub b{color:var(--text);font-weight:600}
@@ -57,7 +57,7 @@ header button.gear{flex:none;margin:0;padding:4px 6px;background:transparent;bor
 .cbtn button.cb{flex:none;margin:0;padding:7px 10px;font-size:.8em;border-radius:9px;background:var(--btnalt);color:var(--btnalttxt)}
 .k-temp,.k-radiator,.k-hum,.k-fan,.k-pwr,.k-total{cursor:pointer}
 body.compact .card{min-height:0;padding:9px 11px 9px;border-radius:14px}
-body.compact .value{font-size:1.45em;margin:0 0 2px}
+body.compact .value{font-size:min(1.45em,19cqi);margin:0 0 2px}
 body.compact .ico{width:1.6em;height:1.6em;font-size:.85em}
 body.compact .grid{gap:7px}
 body.compact .hero{padding:10px 12px;gap:10px}
@@ -207,7 +207,7 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
   function local(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
   var KEYS=['pwr','total','temp','radiator','hum','fan','gv2','filter','sys','alerts','ctl','ch_temp','ch_pow','d_kwh','d_kk','ch_hum','al_log','pwr_log','gv2_log','d_tab'];
-  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Sähkönkulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_kk:'Kulutus kuukausittain',d_tab:'Päivätaulukko'};
+  var NAMES={temp:'Lämpötila',hum:'Kosteus',radiator:'Patteri',fan:'Puhallin',gv2:'Pumpun moottorinsuoja',gv2_log:'Moottorinsuoja pois päältä',al_log:'Hälytykset, 30 pv',filter:'Suodatin',total:'Kulutus',ctl:'Käsiohjaus',pwr:'Sähkö',sys:'Järjestelmä',alerts:'Hälytykset, 12 h',pwr_log:'Sähkökatkot',ch_temp:'Lämpötila, 12 h',ch_hum:'Kosteus, 12 h',ch_pow:'Sähköteho, 12 h',d_kwh:'Kulutus päivittäin (kWh)',d_kk:'Kulutus kuukausittain',d_tab:'Päivätaulukko'};
   var TABS=[['nyt','Nyt'],['graafit','Kuvaajat'],['historia','Historia']];
   var RAD_LIM=[6,9];   // patterin rajat, kokooja.js RAD_ON/RAD_OFF
   // Kaikki yhdellä sivulla ilman välilehtiä; katsojalta tekniset ja päällekkäiset kortit pois
@@ -640,12 +640,12 @@ footer{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
     var tval='–',tsub='näkyy vuorokauden kuluttua';
     if(use.today){
       var tday=use.day,te=eur(sum3(use.today),tday);
-      tval=num(sum3(use.today),2)+' <small>kWh tänään</small>';
-      tsub=te!==null?'tänään '+feur(te)+' €':'';
+      // iso luku vain päivälle, muu pienellä: kapealla näytöllä tai isolla tekstillä kortti ei veny
+      tval=num(sum3(use.today),2)+' <small>kWh</small>';
+      tsub='tänään'+(te!==null?' '+feur(te)+' €':'');
       if(use.week&&use.week.days>1){var we=eur(sum3(use.week.k),use.day-use.week.days+1,use.day);
-        tval+='<br>'+num(sum3(use.week.k),1)+' <small>kWh '+(use.week.days>=7?'viikossa':use.week.days+' vrk')+'</small>';
-        if(we!==null)tsub+='<br>'+(use.week.days>=7?'viikossa ':use.week.days+' vrk ')+feur(we)+' €'}
-      else tsub+=(tsub?'<br>':'')+'viikon kulutus kertyy';
+        tsub+='<br>'+(use.week.days>=7?'viikossa ':use.week.days+' vrk ')+num(sum3(use.week.k),1)+'&nbsp;kWh'+(we!==null?', '+feur(we)+'&nbsp;€':'')}
+      else tsub+='<br>viikon kulutus kertyy';
     }
     cards.total=card({k:'total',label:NAMES.total,value:tval,sub:tsub});
 
